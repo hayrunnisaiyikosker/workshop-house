@@ -267,11 +267,17 @@ body {
     font-size: calc(0.8125rem * var(--font-scale));
   }
   .nav-user {
-    font-size: 0.72rem;
-    line-height: 1.15;
-    white-space: normal;
-    max-width: 125px;
-    display: inline-block;
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 1024px) {
+  [data-text-scale="125"] .site-header .header-container,
+  [data-text-scale="150"] .site-header .header-container,
+  [data-text-scale="125"] .main-nav ul,
+  [data-text-scale="150"] .main-nav ul {
+    flex-wrap: wrap;
   }
 }
 
@@ -962,9 +968,27 @@ tbody tr:hover {
 }
 
 .nav-user {
-  font-size: 0.72rem;
-  line-height: 1.15;
+  font-size: 0.875rem;
+  line-height: 1.25;
+  white-space: nowrap;
   color: var(--color-text-muted);
+}
+
+.col-course-title {
+  min-width: 12rem;
+}
+
+@media (max-width: 640px) {
+  .main-nav ul {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.5rem;
+  }
+  .main-nav a, .nav-btn {
+    width: auto;
+    justify-content: center;
+    padding: 0.25rem 0.45rem;
+  }
 }
 
 .btn {

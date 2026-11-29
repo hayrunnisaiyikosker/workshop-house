@@ -66,5 +66,80 @@ describe('Phase 3: User Preferences & Accessibility Settings', () => {
     expect(pageRes.text).toContain('data-high-contrast="true"');
     expect(pageRes.text).toContain('data-reduced-motion="true"');
     expect(pageRes.text).toContain('data-shortcuts-enabled="false"');
+    expect(pageRes.text).not.toContain("shortcuts-dialog').showModal()");
+  });
+
+  it('Handles urlencoded form submission with only text_scale=150 (all checkboxes unchecked)', async () => {
+    const postRes = await learnerAgent
+      .post('/preferences')
+      .type('form')
+      .send('text_scale=150');
+
+    expect(postRes.status).toBe(302);
+    expect(postRes.header.location).toBe('/preferences');
+
+    const dbCheck = await query<{
+      text_scale: string;
+      high_contrast: boolean;
+      reduced_motion: boolean;
+      shortcuts_enabled: boolean;
+    }>('SELECT * FROM user_preferences WHERE user_id = $1', [learnerId]);
+
+    expect(dbCheck.rows[0]!.text_scale).toBe('150');
+    expect(dbCheck.rows[0]!.high_contrast).toBe(false);
+    expect(dbCheck.rows[0]!.reduced_motion).toBe(false);
+    expect(dbCheck.rows[0]!.shortcuts_enabled).toBe(false);
+
+    const pageRes = await learnerAgent.get('/preferences');
+    expect(pageRes.status).toBe(200);
+    expect(pageRes.text).toContain('data-text-scale="150"');
+    expect(pageRes.text).not.toContain("shortcuts-dialog').showModal()");
+  });
+
+  it('Handles urlencoded form submission with text_scale=125 and shortcuts_enabled=true and renders Shortcuts button', async () => {
+    const postRes = await learnerAgent
+      .post('/preferences')
+      .type('form')
+      .send('text_scale=125&shortcuts_enabled=true');
+
+    expect(postRes.status).toBe(302);
+    expect(postRes.header.location).toBe('/preferences');
+
+    const dbCheck = await query<{
+      text_scale: string;
+      high_contrast: boolean;
+      reduced_motion: boolean;
+      shortcuts_enabled: boolean;
+    }>('SELECT * FROM user_preferences WHERE user_id = $1', [learnerId]);
+
+    expect(dbCheck.rows[0]!.text_scale).toBe('125');
+    expect(dbCheck.rows[0]!.high_contrast).toBe(false);
+    expect(dbCheck.rows[0]!.reduced_motion).toBe(false);
+    expect(dbCheck.rows[0]!.shortcuts_enabled).toBe(true);
+
+    const pageRes = await learnerAgent.get('/preferences');
+    expect(pageRes.status).toBe(200);
+    expect(pageRes.text).toContain('data-text-scale="125"');
+    expect(pageRes.text).toContain('data-shortcuts-enabled="true"');
+    expect(pageRes.text).toContain("shortcuts-dialog').showModal()");
+  });
+
+  it('Returns 422 for invalid text_scale=999', async () => {
+    const postRes = await learnerAgent
+      .post('/preferences')
+      .type('form')
+      .send('text_scale=999');
+
+    expect(postRes.status).toBe(422);
+  });
+
+  it('Returns 422 for invalid high_contrast=banana and preserves selected text_scale', async () => {
+    const postRes = await learnerAgent
+      .post('/preferences')
+      .type('form')
+      .send('text_scale=150&high_contrast=banana');
+
+    expect(postRes.status).toBe(422);
+    expect(postRes.text).toContain('value="150" checked');
   });
 });

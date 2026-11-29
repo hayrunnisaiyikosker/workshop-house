@@ -249,6 +249,32 @@ body {
   font-size: var(--font-base);
 }
 
+@media (min-width: 1024px) {
+  .site-header .header-container {
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+  }
+  .brand-link {
+    font-size: 1.1rem;
+  }
+  .main-nav ul {
+    flex-wrap: nowrap;
+    gap: 0.25rem 0.35rem;
+  }
+  .main-nav a, .nav-btn {
+    padding: 0.25rem 0.3rem;
+    min-width: auto;
+    font-size: calc(0.8125rem * var(--font-scale));
+  }
+  .nav-user {
+    font-size: 0.72rem;
+    line-height: 1.15;
+    white-space: normal;
+    max-width: 125px;
+    display: inline-block;
+  }
+}
+
 .site-main {
   max-width: var(--container-max-width);
   margin: 2rem auto;
@@ -592,16 +618,16 @@ tbody tr:hover {
 
 /* CSS-only arch visual: an upward-arched pill shape */
 .hero__visual {
-  height: 220px;
+  height: 120px;
   background: linear-gradient(160deg, var(--color-primary) 0%, #d4712e 100%);
   border-radius: 999px 999px 0 0;
-  order: -1;         /* visual first on mobile */
+  order: 1;         /* visual after text on mobile, on the right on wide screens */
 }
 
 @media (min-width: 768px) {
   .hero__visual {
     height: 320px;
-    order: 1;        /* visual on the right on wide screens */
+    order: 1;
   }
 }
 
@@ -641,6 +667,14 @@ tbody tr:hover {
 
 .alert__actions {
   margin-top: var(--spacing-3);
+}
+
+.quick-strip {
+  background: var(--color-surface-hover);
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius);
+  padding: var(--spacing-2) var(--spacing-3);
+  margin-bottom: var(--spacing-4);
 }
 
 .hero__actions {
@@ -721,10 +755,21 @@ tbody tr:hover {
   border-radius: var(--border-radius);
 }
 
+.session-card__label--full {
+  background: var(--color-error-bg);
+  color: var(--color-error-text);
+  border: 1px solid var(--color-error-border);
+}
+
 .session-card__seats {
   font-size: 0.875rem;
   color: var(--color-text-muted);
   font-weight: 600;
+}
+
+.session-card__seats--full {
+  color: var(--color-error-text);
+  font-weight: 700;
 }
 
 .session-card__title {
@@ -816,6 +861,9 @@ tbody tr:hover {
   .session-grid {
     grid-template-columns: repeat(3, 1fr);
   }
+  .session-grid--two {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 
 
@@ -843,7 +891,7 @@ tbody tr:hover {
   gap: var(--spacing-4);
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   .roles-grid {
     grid-template-columns: repeat(3, 1fr);
   }
@@ -890,4 +938,48 @@ tbody tr:hover {
   text-transform: uppercase;
   color: var(--color-text);
   margin: 0 0 1rem 0;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   Visual polish overrides (header alignment, links, tables, auth)
+   ═══════════════════════════════════════════════════════════════════ */
+
+:where(table a:visited, ul a:visited, ol a:visited) {
+  color: var(--color-link);
+}
+
+.site-header {
+  padding: 1rem 0;
+}
+
+.site-header .header-container {
+  padding: 0 1.5rem;
+}
+
+.brand-link {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.nav-user {
+  font-size: 0.72rem;
+  line-height: 1.15;
+  color: var(--color-text-muted);
+}
+
+.btn {
+  white-space: nowrap;
+}
+
+.btn-secondary:visited {
+  color: var(--color-text);
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.auth-container {
+  max-width: 480px;
+  margin: 0 auto;
 }

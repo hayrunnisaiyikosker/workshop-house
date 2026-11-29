@@ -34,7 +34,7 @@
             <td><strong><a href="/sessions/{{ s.id }}">{{ s.course_title }}</a></strong></td>
             <td>{{ s.trainer_name }}</td>
             <td>{{ s.room }}</td>
-            <td>{{ s.starts_at | formatDate }} &ndash; {{ s.ends_at | formatDate }}</td>
+            <td class="nowrap">{{ s.starts_at | formatDate }} &ndash; {{ s.ends_at | formatDate }}</td>
             <td>{{ s.capacity }}</td>
             <td>
               <strong>{{ s.active_enrollments }}</strong> enrolled / 

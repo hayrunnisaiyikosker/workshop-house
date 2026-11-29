@@ -19,9 +19,8 @@
 
 {# ── Signed-in user quick links ───────────────────────────────────── #}
 {% if currentUser %}
-  <div class="alert alert-info" role="status">
-    <p>Signed in as <strong>{{ currentUser.name }}</strong> ({{ currentUser.role | capitalize }}).</p>
-    <div class="hero__actions alert__actions">
+  <div class="quick-strip" role="region" aria-label="Quick links">
+    <div class="hero__actions">
       {% if currentUser.role == 'coordinator' %}
         <a href="/coordinator/sessions" class="btn btn-secondary">Coordinator Dashboard</a>
       {% elseif currentUser.role == 'trainer' %}
@@ -40,21 +39,27 @@
 
   {% set allSessions = sessions | default([]) %}
 
-  {% if allSessions.length == 0 %}
+  {% if not featuredSession %}
     <div class="empty-state" role="status">
       <p>No upcoming workshops are scheduled yet. Check back soon!</p>
     </div>
 
   {% else %}
-    {# Featured (first) session #}
-    {% set featured = allSessions[0] %}
+    {# Featured session #}
+    {% set featured = featuredSession %}
+    {% set featuredFull = featured.remaining_seats <= 0 %}
     <article class="session-card session-card--featured" aria-labelledby="featured-title">
       <div class="session-card__header">
-        <span class="session-card__label">Next up</span>
-        <span class="session-card__seats">
-          <span aria-hidden="true">&#10033;</span>
-          {{ featured.remaining_seats }} of {{ featured.capacity }} seats left
-        </span>
+        {% if featuredFull %}
+          <span class="session-card__label session-card__label--full">Full</span>
+          <span class="session-card__seats session-card__seats--full">Full (0 of {{ featured.capacity }})</span>
+        {% else %}
+          <span class="session-card__label">Next up</span>
+          <span class="session-card__seats">
+            <span aria-hidden="true">&#10033;</span>
+            {{ featured.remaining_seats }} of {{ featured.capacity }} seats free
+          </span>
+        {% endif %}
       </div>
       <h3 id="featured-title" class="session-card__title">{{ featured.course_title }}</h3>
       <p class="session-card__desc">{{ featured.course_description | truncate(160) }}</p>
@@ -72,19 +77,29 @@
           <dd>{{ featured.trainer_name }}</dd>
         </div>
       </dl>
-      <a href="/sessions/{{ featured.id }}" class="btn btn-primary session-card__cta">View details</a>
+      {% if featuredFull %}
+        <a href="/sessions/{{ featured.id }}" class="btn btn-secondary session-card__cta">Session details</a>
+      {% else %}
+        <a href="/sessions/{{ featured.id }}" class="btn btn-primary session-card__cta">View details</a>
+      {% endif %}
     </article>
 
     {# Remaining sessions as smaller cards #}
-    {% if allSessions.length > 1 %}
-      <div class="session-grid" aria-label="More upcoming sessions">
+    {% if allSessions.length > 0 %}
+      <div class="session-grid{% if allSessions.length <= 2 %} session-grid--two{% endif %}" aria-label="More upcoming sessions">
         {% for session in allSessions %}
-          {% if loop.index > 1 and loop.index <= 4 %}
+          {% if loop.index <= 3 %}
             <article class="session-card" aria-labelledby="session-title-{{ loop.index }}">
               <div class="session-card__header">
-                <span class="session-card__seats">
-                  {{ session.remaining_seats }} / {{ session.capacity }} free
-                </span>
+                {% if session.remaining_seats <= 0 %}
+                  <span class="session-card__seats session-card__seats--full">
+                    Full (0 of {{ session.capacity }})
+                  </span>
+                {% else %}
+                  <span class="session-card__seats">
+                    {{ session.remaining_seats }} of {{ session.capacity }} seats free
+                  </span>
+                {% endif %}
               </div>
               <h3 id="session-title-{{ loop.index }}" class="session-card__title">{{ session.course_title }}</h3>
               <p class="session-card__desc">{{ session.course_description | truncate(80) }}</p>

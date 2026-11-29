@@ -12,8 +12,17 @@ homeRouter.get('/', async (req: Request, res: Response) => {
     .filter((s) => new Date(s.ends_at) >= now)
     .sort((a, b) => new Date(a.starts_at).getTime() - new Date(b.starts_at).getTime());
 
+  // Feature the earliest upcoming session that still has free seats;
+  // if all upcoming sessions are full, feature the earliest one.
+  const featuredSession = upcoming.find((s) => s.remaining_seats > 0) ?? upcoming[0] ?? null;
+  const otherSessions = featuredSession
+    ? upcoming.filter((s) => s.id !== featuredSession.id)
+    : [];
+
   res.render('pages/home.njk', {
     pageTitle: 'Home - Workshop House',
-    sessions: upcoming,
+    featuredSession,
+    sessions: otherSessions,
+    hasUpcoming: upcoming.length > 0,
   });
 });

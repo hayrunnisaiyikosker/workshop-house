@@ -53,7 +53,7 @@
               {% endif %}
             </td>
             <td>
-              <div>{{ e.starts_at | formatDate }}</div>
+              <div class="nowrap">{{ e.starts_at | formatDate }}</div>
               <small style="color: var(--color-text-muted);">{{ e.room }}</small>
             </td>
             <td>{{ e.trainer_name }}</td>
@@ -76,7 +76,7 @@
             </td>
             <td>
               {% if e.can_view_resource %}
-                <a href="{{ e.resource_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="min-height: 36px; padding: 0.25rem 0.6rem;">
+                <a href="{{ e.resource_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary nowrap" style="min-height: 36px; padding: 0.25rem 0.6rem;">
                   Access &rarr;
                 </a>
               {% else %}

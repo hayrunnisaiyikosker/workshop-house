@@ -34,15 +34,15 @@
               <strong><a href="/sessions/{{ s.id }}">{{ s.course_title }}</a></strong>
             </td>
             <td>{{ s.trainer_name }}</td>
-            <td>
+            <td class="nowrap">
               {{ s.starts_at | formatDate }} &ndash; {{ s.ends_at | formatDate }}
             </td>
             <td>{{ s.room }}</td>
             <td>
               {% if s.remaining_seats <= 0 %}
-                <span style="color: var(--color-error-text); font-weight: 700;">Full (0 / {{ s.capacity }})</span>
+                <span style="color: var(--color-error-text); font-weight: 700;">Full (0 of {{ s.capacity }})</span>
               {% else %}
-                <span style="font-weight: 600;">{{ s.remaining_seats }} of {{ s.capacity }} free</span>
+                <span style="font-weight: 600;">{{ s.remaining_seats }} of {{ s.capacity }} seats free</span>
               {% endif %}
             </td>
             <td>

@@ -71,7 +71,7 @@
             <td><strong><a href="/sessions/{{ s.id }}">{{ s.courseTitle }}</a></strong></td>
             <td>{{ s.trainerName }}</td>
             <td>{{ s.room }}</td>
-            <td>{{ s.startsAt | formatDate }}</td>
+            <td class="nowrap">{{ s.startsAt | formatDate }}</td>
             <td>{{ s.activeCount }} / {{ s.capacity }}</td>
             <td>
               <span style="font-weight: 700; color: var(--color-success-text);">

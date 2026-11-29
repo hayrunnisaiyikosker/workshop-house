@@ -118,13 +118,21 @@
     <article class="role-card" aria-labelledby="role-trainer">
       <h3 id="role-trainer" class="role-card__title">Trainers</h3>
       <p class="role-card__desc">Working practitioners who lead small-group sessions and guide every project step by step.</p>
-      <a href="/trainer/sessions" class="btn btn-primary role-card__cta">My sessions</a>
+      {% if currentUser %}
+        <a href="/trainer/sessions" class="btn btn-primary role-card__cta">My sessions</a>
+      {% else %}
+        <a href="/auth/login" class="btn btn-secondary role-card__cta">Sign in as trainer</a>
+      {% endif %}
     </article>
 
     <article class="role-card" aria-labelledby="role-coordinator">
       <h3 id="role-coordinator" class="role-card__title">Coordinators</h3>
       <p class="role-card__desc">Studio hosts who curate monthly schedules, prepare tools, and welcome every group.</p>
-      <a href="/coordinator/sessions" class="btn btn-primary role-card__cta">Manage sessions</a>
+      {% if currentUser %}
+        <a href="/coordinator/sessions" class="btn btn-primary role-card__cta">Manage sessions</a>
+      {% else %}
+        <a href="/auth/login" class="btn btn-secondary role-card__cta">Sign in as coordinator</a>
+      {% endif %}
     </article>
 
   </div>

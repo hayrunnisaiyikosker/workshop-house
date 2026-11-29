@@ -131,8 +131,8 @@ export function createApp(): express.Application {
   app.use('/trainer', trainerRouter);
   app.use('/preferences', preferencesRouter);
   app.use('/dashboard', dashboardRouter);
-  app.use('/', learnerRouter);
   app.use('/', homeRouter);
+  app.use('/', learnerRouter);
 
   // 404 handler
   app.use((req, res) => {

@@ -73,6 +73,18 @@ describe('Authentication & Role-Based Access Control', () => {
     expect(cookie).toContain('SameSite=Lax');
   });
 
+  it('allows guest access to GET / and renders the homepage heading', async () => {
+    const res = await request(app).get('/');
+    expect(res.status).toBe(200);
+    expect(res.text).toContain('Learn a craft by doing, together.');
+  });
+
+  it('redirects unauthenticated users trying to access /my-sessions', async () => {
+    const res = await request(app).get('/my-sessions');
+    expect(res.status).toBe(302);
+    expect(res.header.location).toBe('/auth/login');
+  });
+
   it('redirects unauthenticated users trying to access role-protected pages', async () => {
     const res = await request(app).get('/coordinator/sessions');
     expect(res.status).toBe(302);

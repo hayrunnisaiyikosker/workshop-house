@@ -48,7 +48,7 @@
               </li>
             {% endif %}
             <li>
-              <span class="nav-user"><strong>{{ currentUser.name }}</strong> ({{ currentUser.role }})</span>
+              <span class="nav-user"><span class="visually-hidden">Signed in as </span><strong>{{ currentUser.name }}</strong> ({{ currentUser.role }})</span>
             </li>
             <li>
               <form action="/auth/logout" method="POST" style="display: inline;">

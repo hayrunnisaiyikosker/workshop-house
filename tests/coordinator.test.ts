@@ -30,22 +30,22 @@ describe('Coordinator Courses & Sessions Management', () => {
     const res = await coordinatorAgent.get('/coordinator/courses');
     expect(res.status).toBe(200);
     expect(res.text).toContain('Manage Courses');
-    expect(res.text).toContain('TypeScript');
+    expect(res.text).toContain('Chunky Knitting');
   });
 
   it('allows coordinator to create a course', async () => {
     const res = await coordinatorAgent
       .post('/coordinator/courses/new')
       .send({
-        title: 'Cloud Native Microservices',
-        description: 'Building resilient cloud microservices with Docker, Kubernetes, and Node.js.',
+        title: 'Oil Painting Landscapes',
+        description: 'Paint an oil landscape on a small canvas, with paints and brushes provided.',
       });
 
     expect(res.status).toBe(302);
     expect(res.header.location).toBe('/coordinator/courses');
 
     const check = await query('SELECT id FROM courses WHERE title = $1', [
-      'Cloud Native Microservices',
+      'Oil Painting Landscapes',
     ]);
     expect(check.rows.length).toBe(1);
   });
@@ -80,7 +80,7 @@ describe('Coordinator Courses & Sessions Management', () => {
         trainer_id: trainerId,
         starts_at: startsAt,
         ends_at: endsAt,
-        room: 'Lab 305',
+        room: 'Studio C',
         capacity: 12,
         resource_url: 'https://workshophouse.test/resources/lab305',
       });
@@ -88,7 +88,7 @@ describe('Coordinator Courses & Sessions Management', () => {
     expect(res.status).toBe(302);
     expect(res.header.location).toBe('/coordinator/sessions');
 
-    const check = await query('SELECT id FROM sessions WHERE room = $1', ['Lab 305']);
+    const check = await query('SELECT id FROM sessions WHERE room = $1', ['Studio C']);
     expect(check.rows.length).toBe(1);
   });
 

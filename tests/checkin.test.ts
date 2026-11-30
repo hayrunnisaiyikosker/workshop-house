@@ -26,7 +26,7 @@ describe('Phase 3: QR & Code Check-in Verification', () => {
 
     // Alice near-full session (starts 3 days in future in seed)
     const aliceRes = await query<{ id: string }>(
-      "SELECT s.id FROM sessions s JOIN users u ON u.id = s.trainer_id WHERE u.email = 'alice.trainer@workshophouse.test' AND s.room = 'Lab 202' LIMIT 1"
+      "SELECT s.id FROM sessions s JOIN users u ON u.id = s.trainer_id WHERE u.email = 'alice.trainer@workshophouse.test' AND s.room = 'Craft Hall' LIMIT 1"
     );
     aliceSessionId = aliceRes.rows[0]!.id;
 

@@ -15,9 +15,9 @@ describe('Session Resource Link & Trainer Boundaries', () => {
   beforeAll(async () => {
     await seed();
 
-    // Alice is trainer for course 1 / near-full session (Lab 202) where Fiona is enrolled and Charlie is not
+    // Alice is trainer for course 1 / near-full session (Craft Hall) where Fiona is enrolled and Charlie is not
     const aliceRes = await query<{ id: string }>(
-      "SELECT s.id FROM sessions s JOIN users u ON u.id = s.trainer_id WHERE u.email = 'alice.trainer@workshophouse.test' AND s.room = 'Lab 202' LIMIT 1"
+      "SELECT s.id FROM sessions s JOIN users u ON u.id = s.trainer_id WHERE u.email = 'alice.trainer@workshophouse.test' AND s.room = 'Craft Hall' LIMIT 1"
     );
     aliceSessionId = aliceRes.rows[0]!.id;
 

@@ -42,7 +42,31 @@ export const trainerResourceSchema = z.object({
     .trim()
     .optional()
     .transform((val) => (val === '' ? undefined : val))
-    .pipe(z.string().url('Resource URL must be a valid web address (e.g. https://...)').optional()),
+    .pipe(
+      z
+        .string()
+        .url('Resource URL must be a valid web address (e.g. https://...)')
+        .refine(
+          (val) => {
+            try {
+              const url = new URL(val);
+              return url.protocol === 'http:' || url.protocol === 'https:';
+            } catch {
+              return false;
+            }
+          },
+          {
+            message: 'Resource URL must use http:// or https://',
+          }
+        )
+        .refine(
+          (val) => val.length <= 2048,
+          {
+            message: 'Resource URL must not exceed 2048 characters',
+          }
+        )
+        .optional(),
+    ),
 });
 
 export type TrainerResourceInput = z.infer<typeof trainerResourceSchema>;

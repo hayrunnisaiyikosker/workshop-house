@@ -112,4 +112,74 @@ describe('Session Resource Link & Trainer Boundaries', () => {
     expect(res.text).not.toContain('https://workshophouse.test/alice-materials');
     expect(res.text).toContain('Course materials are restricted to actively enrolled learners');
   });
+
+  // ─── Resource URL validation ────────────────────────────────────────────────
+  it('rejects resource URL with ftp scheme', async () => {
+    const res = await aliceTrainerAgent
+      .post(`/trainer/sessions/${aliceSessionId}/resource`)
+      .send({ resource_url: 'ftp://example.com/materials' });
+
+    expect(res.status).toBe(302);
+    expect(res.header.location).toBe('/trainer/sessions');
+    // Flash error should be set
+    const check = await query<{ resource_url: string | null }>(
+      'SELECT resource_url FROM sessions WHERE id = $1',
+      [aliceSessionId]
+    );
+    expect(check.rows[0]!.resource_url).toBe('https://workshophouse.test/alice-materials');
+  });
+
+  it('rejects resource URL with javascript scheme', async () => {
+    const res = await aliceTrainerAgent
+      .post(`/trainer/sessions/${aliceSessionId}/resource`)
+      .send({ resource_url: 'javascript:alert(1)' });
+
+    expect(res.status).toBe(302);
+    const check = await query<{ resource_url: string | null }>(
+      'SELECT resource_url FROM sessions WHERE id = $1',
+      [aliceSessionId]
+    );
+    expect(check.rows[0]!.resource_url).toBe('https://workshophouse.test/alice-materials');
+  });
+
+  it('accepts resource URL with https scheme', async () => {
+    const res = await aliceTrainerAgent
+      .post(`/trainer/sessions/${aliceSessionId}/resource`)
+      .send({ resource_url: 'https://workshophouse.test/knitting-guide' });
+
+    expect(res.status).toBe(302);
+    expect(res.header.location).toBe('/trainer/sessions');
+
+    const check = await query<{ resource_url: string }>(
+      'SELECT resource_url FROM sessions WHERE id = $1',
+      [aliceSessionId]
+    );
+    expect(check.rows[0]!.resource_url).toBe('https://workshophouse.test/knitting-guide');
+  });
+
+  it('accepts resource URL with http scheme', async () => {
+    const res = await aliceTrainerAgent
+      .post(`/trainer/sessions/${aliceSessionId}/resource`)
+      .send({ resource_url: 'http://workshophouse.test/materials' });
+
+    expect(res.status).toBe(302);
+    const check = await query<{ resource_url: string }>(
+      'SELECT resource_url FROM sessions WHERE id = $1',
+      [aliceSessionId]
+    );
+    expect(check.rows[0]!.resource_url).toBe('http://workshophouse.test/materials');
+  });
+
+  it('rejects empty resource URL (clears it)', async () => {
+    const res = await aliceTrainerAgent
+      .post(`/trainer/sessions/${aliceSessionId}/resource`)
+      .send({ resource_url: '' });
+
+    expect(res.status).toBe(302);
+    const check = await query<{ resource_url: string | null }>(
+      'SELECT resource_url FROM sessions WHERE id = $1',
+      [aliceSessionId]
+    );
+    expect(check.rows[0]!.resource_url).toBeNull();
+  });
 });

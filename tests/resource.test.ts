@@ -81,21 +81,21 @@ describe('Session Resource Link & Trainer Boundaries', () => {
   it('Resource link IS visible to coordinator', async () => {
     const res = await coordinatorAgent.get(`/sessions/${aliceSessionId}`);
     expect(res.status).toBe(200);
-    expect(res.text).toContain('Access Course Materials');
+    expect(res.text).toContain('Access course materials');
     expect(res.text).toContain('https://workshophouse.test/alice-materials');
   });
 
   it('Resource link IS visible to the session trainer (Alice)', async () => {
     const res = await aliceTrainerAgent.get(`/sessions/${aliceSessionId}`);
     expect(res.status).toBe(200);
-    expect(res.text).toContain('Access Course Materials');
+    expect(res.text).toContain('Access course materials');
     expect(res.text).toContain('https://workshophouse.test/alice-materials');
   });
 
   it('Resource link IS visible to actively enrolled learner (Fiona)', async () => {
     const res = await fionaLearnerAgent.get(`/sessions/${aliceSessionId}`);
     expect(res.status).toBe(200);
-    expect(res.text).toContain('Access Course Materials');
+    expect(res.text).toContain('Access course materials');
     expect(res.text).toContain('https://workshophouse.test/alice-materials');
   });
 

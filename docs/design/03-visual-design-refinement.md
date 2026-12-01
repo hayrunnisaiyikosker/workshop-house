@@ -1,9 +1,9 @@
-# Workshop House — Visual Design Refinement Plan
+# Workshop House - Visual Design Refinement Plan
 
 **Project:** Workshop House  
-**Status:** Refinement planning — documentation only. No production code modified.  
-**Branch:** feature/hardening-1  
-**Date:** 2026-11-23  
+**Status:** Refinement planning - documentation only. No production code modified by this document.  
+**Branch:** feature/homepage-redesign  
+**Date:** 2026-11-23 (updated 2026-12-01)  
 **Parent document:** `docs/design/02-design-proposals.md`
 
 ---
@@ -14,11 +14,10 @@ This document defines the next step in the visual design process: refining the c
 
 - Comparing the Cozy Creative Community direction with the recommended Community Bulletin Board direction
 - Establishing a refined visual direction that combines both
-- Planning the next Google Stitch iteration (homepage-focused only)
+- Planning the Homepage Refinement (homepage-focused only)
 - Identifying the next screens to design after the homepage
-- Reviewing accessibility implications of color and visual decisions
+- Reviewing accessibility implications of color and visual decisions with computed contrast ratios
 - Deciding whether the existing design proposal needs updating
-
 
 ---
 
@@ -29,22 +28,28 @@ This document defines the next step in the visual design process: refining the c
 | Dimension | Cozy Creative Community (Stitch) | Community Bulletin Board (Proposal) | Decision |
 |-----------|----------------------------------|-------------------------------------|----------|
 | Background | Warm cream + pastels | Warm cream/off-white | **Retain** warm cream as base |
-| Primary accent | Pastels (peach, butter yellow, sage, powder blue, lilac) | Saturated accessible accents (burnt orange #c2410c, etc.) | **Refine** — Cozy hues used decoratively; saturated colors for interactive elements |
-| Typography | Friendly, rounded | Friendly with clear hierarchy | **Combine** — rounded friendly type with clear scale hierarchy |
-| Imagery | Workshop photography | Minimal purposeful imagery / icons | **Refine** — photography as accent only; icons for functional elements |
-| Components | Soft rounded, pastel-filled | Cards for discovery, tables for management | **Combine** — soft corners retained, but component fills use accessible colors |
-| Layout | Softer, less structured | Defined breakpoints, role-appropriate | **Adopt** — defined breakpoints, cards for learner discovery, tables for staff |
-| Focus rings | Soft, potentially low visibility | 3px solid high-contrast ring | **Adopt** — bulletin board focus standard |
-| Brand character | Warm, creative, community | Warm but functional, professional where needed | **Combine** — welcoming identity with clear authority for admin tasks |
+| Primary accent | Pastels (peach, butter yellow, sage, powder blue, lilac) | Saturated accessible accents (terracotta `#b8441f`) | **Refine** - Cozy hues used decoratively; saturated colors for interactive elements |
+| Typography | Friendly, rounded | Friendly with clear hierarchy | **Combine** - system sans-serif with clear scale hierarchy |
+| Imagery | Workshop photography | Minimal purposeful imagery / icons | **Refine** - photography as accent only on homepage; icons for functional elements |
+| Components | Soft rounded, pastel-filled | Cards for discovery, tables for management | **Combine** - soft corners retained, but component fills use accessible colors |
+| Layout | Softer, less structured | Defined breakpoints, role-appropriate | **Adopt** - defined breakpoints, cards for learner discovery, tables for staff |
+| Focus rings | Soft, potentially low visibility | 3px solid high-contrast ring | **Adopt** - 3px solid ring as a design choice for high visibility |
+| Brand character | Warm, creative, community | Warm but functional, professional where needed | **Combine** - welcoming identity with clear authority for admin tasks |
 
 ### 2.2 Elements to retain, combine, refine, reject
 
 | Element | Source | Decision | Rationale |
 |---------|--------|----------|-----------|
-| Warm cream background | Cozy | **Retain** | Defines the "Workshop House" identity; accessible as a base |
-| Peach / butter yellow / sage / powder blue / lilac | Cozy | **Refine** — decorative only | Pastels fail AA as text/interactive colors; work well as subtle background accents and borders |
-| Friendly rounded typography | Cozy | **Retain** | Matches community/workshop brand; readable at all text scales |
-| Workshop photography | Cozy | **Refine** — accent only | Adds page weight; decorative images need empty alt; use sparingly on homepage |
+| Warm cream background | Cozy | **Retain** | Defines the "Workshop House" identity; accessible as a base (`#fdfaf5`) |
+| Peach / butter yellow / sage / powder blue / lilac | Cozy | **Refine** - decorative only | Pastels fail contrast against cream (1.35:1 to 1.64:1); work well as subtle decorative accents only |
+| Friendly typography | Cozy | **Retain** | Matches community/workshop brand; readable at all text scales |
+| Workshop photography | Cozy | **Refine** - accent only | Adds page weight; decorative images need empty alt (or descriptive alt when informative); use sparingly on homepage |
+| Saturated terracotta primary (`#b8441f`) | Bulletin Board | **Retain** | Passes 4.5:1 on cream (5.19:1) and white (5.41:1); clear interactive color |
+| Cards for discovery, tables for management | Bulletin Board | **Retain** | Role-appropriate; learner needs discovery, staff needs data density |
+| 3px focus ring, high contrast | Bulletin Board | **Retain** | Design choice (not a WCAG AA requirement) for clear keyboard focus visibility |
+| Status badges with text + icon | Existing implementation | **Retain** | Preserves WCAG 1.4.1 Use of Color; do not change to color-only |
+| Soft pastel component fills | Cozy | **Reject** for primary actions | Fails contrast against cream; use saturated colors for buttons, links, focus states |
+| Generic corporate dashboard widgets | Neither | **Reject** | Not aligned with workshop/community identity; avoid |
 
 ---
 
@@ -54,95 +59,132 @@ This document defines the next step in the visual design process: refining the c
 
 | Tier | Role | Example usage |
 |------|------|---------------|
-| **Base** | Warm cream (`#fdfaf5`-adjacent) | Page background, large surface areas |
-| **Surface** | White / off-white | Cards, form backgrounds, modal panels |
-| **Primary** | Saturated warm accent (burnt orange / terracotta family) | Primary buttons, active links, focus rings, key CTAs |
-| **Secondary** | Saturated complementary (deep green or indigo family) | Secondary actions, success states, trainer/coordinator accents |
-| **Semantic** | Error red, success green, warning amber | Form errors, status badges, alerts, capacity warnings |
-| **Decorative** | Cozy pastels (peach, butter yellow, sage, powder blue, lilac) | Section backgrounds, subtle dividers, decorative blobs, hover states on non-critical elements |
-| **Text** | Warm dark brown / charcoal | Body, headings, labels — never pastel |
-| **Text-muted** | Warm gray-brown | Captions, helper text, timestamps |
+| **Base** | Warm cream (`#fdfaf5`) | Page background, large surface areas |
+| **Surface** | White (`#ffffff`) / warm hover (`#f5f0e8`) | Cards, form backgrounds, modal panels |
+| **Primary** | Saturated warm accent (terracotta `#b8441f`, hover `#9a3819`) | Primary buttons, active links, focus rings, key CTAs |
+| **Secondary** | Saturated complementary / dark brown outline | Secondary actions, success states, staff accents |
+| **Semantic** | Error red (`#991b1b`/`#b91c1c`), success green (`#166534`/`#15803d`), warning amber (`#92400e`/`#b45309`) | Form errors, status badges, alerts, capacity warnings |
+| **Decorative** | Cozy pastels (peach `#f6c8c0`, butter yellow `#f4d96b`, sage `#bfd9c2`, powder blue `#c6d9ef`, lilac `#d6bde8`) | Decorative accents only; never for text, borders relied upon for contrast, or interactive states |
+| **Text** | Warm dark brown (`#3f2e1e`) | Body, headings, labels - never pastel |
+| **Text-muted** | Warm gray-brown (`#6b5a4a`) | Captions, helper text, timestamps |
 
 ### 3.2 Accessible primary and secondary colors
 
-- **Primary:** A saturated warm color in the terracotta/burnt orange family — dark enough to pass WCAG AA (4.5:1) against cream background and white surface
-- **Secondary:** A saturated cool color (deep green or indigo) — passes AA against cream and white; used for secondary actions and role differentiation
-- **Text on primary:** White or near-white (must verify contrast)
-- **All decorative pastels:** Never used for text, primary buttons, or focus indicators
+- **Primary:** `#b8441f` (terracotta) - 5.19:1 against `#fdfaf5` cream and 5.41:1 against `#ffffff` white (passes WCAG 2.2 AA 4.5:1 normal text and 3:1 UI). Hover `#9a3819` is 6.83:1 on cream and 7.11:1 on white.
+- **Text on primary:** `#ffffff` on `#b8441f` is 5.41:1; on `#9a3819` is 7.11:1 (passes WCAG 2.2 AA 4.5:1).
+- **Links:** `#9a3819` on cream (6.83:1), hover `#7a2c12` (9.18:1), visited `#7a3b69` (7.59:1).
+- **All decorative pastels:** Never used for text, primary buttons, or focus indicators.
 
 ### 3.3 Decorative color usage
 
 Cozy pastels are retained but demoted from structural to decorative:
 
-- Section background accents on homepage hero and feature cards
-- Subtle border tints on non-interactive containers
-- Hover states on decorative elements only
-- **Never** for: form field borders, status badges, focus rings, primary buttons, error/success indicators
+- Subtle decorative accents on non-interactive homepage sections
+- Never relied upon for text contrast, form field borders, status badges, focus rings, primary buttons, or error/success indicators
 
 ### 3.4 Typography principles
 
-- **Family:** System sans-serif (existing stack: `system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif`) — no new font dependencies
+- **Family:** System sans-serif (existing stack: `system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif`) - no new font dependencies
 - **Scale:** Respect existing text scaling (100% / 125% / 150%) via `data-text-scale` attribute
-- **Hierarchy:** h1 → h2 → h3 → h4 with clear size steps; friendly but not overly rounded
+- **Hierarchy:** `h1` -> `h2` -> `h3` -> `h4` with clear size steps
 - **Weights:** Regular (400) for body, Semibold (600) for buttons and labels, Bold (700) for page titles and critical data
 - **Line height:** 1.5 for body; 1.2 for headings
 
+### 3.5 Photography principles
+
+- **Homepage only:** One hero image (`/images/hero-workshop.jpg`) on the homepage to establish creative identity
+- **Internal pages:** No decorative photography; use icons and typography instead
+- **Alt text:** Decorative images get `alt=""`; informative images (hero workshop photo, QR codes) get descriptive alt text
+- **Performance:** Optimized, compressed images only; no hero video
+
+### 3.6 Layout composition
+
+- **Container:** `max-width: 1024px` centered (existing `--container-max-width` preserved)
+- **Learner pages:** Card-based discovery layout (2-3 columns desktop, 1 column mobile)
+- **Trainer/Coordinator pages:** Table-based management layout with dense data
+- **Breakpoints:** Mobile (< 640px), Tablet (640-1023px), Desktop (>= 1024px)
+- **No sidebars:** Header-only navigation preserved (no architectural changes)
+
 ### 3.7 Card and list philosophy
 
-- **Cards:** Learner-facing discovery (session browsing, role cards on homepage). Soft corners, cream or white surface, subtle border, primary action prominent.
+- **Cards:** Learner-facing discovery (session browsing, non-clickable "How it works" info cards on homepage). Soft corners, cream or white surface, subtle border, primary action prominent where interactive.
 - **Tables:** Staff-facing management (attendance roster, session management, course management). Dense, scannable, row-level actions, `scope="col"` headers.
-- **Never:** Forcing cards onto admin pages or tables onto discovery pages.
+- **Never:** Forcing cards onto admin pages or tables onto management tables.
 
 ### 3.8 Navigation
 
 - **Header:** Brand + role-filtered nav links + sign in/out + shortcuts button + user info (existing `layout.njk` structure)
-- **Visual role signaling:** Subtle accent color shift in header or active nav indicator to show which role context the user is in
+- **Visual role signaling:** Subtle accent or active nav indicator to show current page/context
 - **No breadcrumbs** (not required by SRS; keeps header simple)
 
 ### 3.9 Visual hierarchy
 
-- **Primary actions:** Saturated primary button, full-width on mobile, inline on desktop
-- **Secondary actions:** Outline or ghost button in secondary color
+- **Primary actions:** Saturated primary button (`#b8441f`), full-width on mobile, inline on desktop
+- **Secondary actions:** Outline or secondary button with clear border and dark text
 - **Destructive actions:** Error red, always with confirmation
+
+### 3.10 Brand character
+
+- **Warm but not saccharine:** Cream background + friendly type + sparing photography = welcoming
+- **Functional where it matters:** Saturated colors for buttons, focus rings, capacity warnings, errors = clear authority
+- **Workshop-appropriate:** Creative but not childish; professional but not corporate
 
 ---
 
-## 4. Next Google Stitch Iteration Plan
+## 4. Homepage Refinement
 
 ### 4.1 What should remain (from current Cozy homepage)
 
-- Warm cream background as the page base
-- Friendly, rounded typography for headings and body
-- Workshop photography (hero or small grid) to establish creative identity
-- Soft rounded component corners (4–6px)
-- Pastel hues as decorative accents (not structural)
+- Warm cream background (`#fdfaf5`) as the page base
+- Friendly system typography for headings and body
+- Workshop photography (`hero-workshop.jpg`) to establish creative identity
+- Soft rounded component corners (`6px`)
+- Pastel hues as decorative accents only (not structural)
 
 ### 4.2 What should change
 
-- **Primary button color:** From pastel to saturated burnt orange / terracotta (accessible contrast on cream)
-- **Link colors:** From pastel blue/purple to saturated accessible color with underline
-- **Focus rings:** From soft/low-contrast to 3px solid high-contrast ring
-- **Text colors:** From any pastel text to warm dark brown/charcoal (4.5:1+ against cream)
-- **Component fills:** From pastel-filled cards/buttons to white/cream surfaces with saturated borders or accents
+- **Primary button color:** Saturated terracotta (`#b8441f` / `#9a3819` hover) with white text (5.41:1 / 7.11:1)
+- **Link colors:** Saturated terracotta `#9a3819` with underline (`text-underline-offset: 0.15em`)
+- **Focus rings:** `3px solid #b8441f` with `2px` offset (design choice for high visibility)
+- **Text colors:** Warm dark brown `#3f2e1e` (12.44:1 on cream) and muted `#6b5a4a` (6.33:1 on cream)
+- **Homepage role cards removed:** Replace Learner/Trainer/Coordinator role-selection cards with three non-clickable info cards ("Discover workshops", "Reserve your seat", "Check in with QR"). Role is determined by the user's account, not chosen on the homepage (`requireAuth` only redirects unauthenticated users).
+- **CTA alignment:**
+  - Unauthenticated: primary `"Browse Workshops"` (`/sessions`), secondary `"Sign In"` (`/auth/login`)
+  - Authenticated: `"Continue"` (`/my-sessions` for learners; note `/my-sessions` requires `learner` role via `requireRole('learner')` in `src/routes/learner.ts`, while trainers/coordinators use `/trainer/sessions`, `/coordinator/sessions`, or `/dashboard`)
 
 ### 4.3 What should be added
 
-- Clear visual hierarchy: h1 hero headline, h2 section headers, body text with readable measure
-- Primary CTA button ("Sign In" or "Browse Workshops") in saturated primary color
-- Secondary CTA in outline style
-- Three role entry points (Learner / Trainer / Coordinator) as cards with clear labels
+- Clear visual hierarchy: `h1` hero headline, `h2` section headers, body text with readable measure
+- Verified CTA buttons matching authentication state (`/sessions`, `/auth/login`, `/my-sessions`)
+- Three non-clickable info cards: `"Discover workshops"`, `"Reserve your seat"`, `"Check in with QR"`
 - Accessible focus states on all interactive elements
 - Skip link (visible on focus)
 
 ### 4.4 What should be removed
 
+- Learner/Trainer/Coordinator role-selection cards on the homepage
 - Pastel text on cream backgrounds (fails contrast)
 - Pastel-filled primary buttons (fails contrast, unclear affordance)
-- Generic dashboard widgets or metric cards on homepage (not homepage-appropriate)
-- Overly soft shadows or low-contrast borders
+- Generic dashboard widgets or metric cards on homepage
+- Overly soft shadows or low-contrast borders on interactive elements
 
 ### 4.5 Visual elements to refine
 
+- **Buttons:** Saturated fill (`#b8441f`), white text, clear hover state (`#9a3819`), 44px min-height design target
+- **Inputs:** White surface, dark border (`#8a7461`, 4.42:1 on white), visible focus ring, `aria-invalid` states
+- **Cards:** White/cream surface, subtle border, clear hierarchy
+- **Photography:** Compressed, purposeful, descriptive alt text when informative or `alt=""` if decorative
+
+### 4.6 UX improvements necessary
+
+- Clear CTA hierarchy (primary vs secondary)
+- Accurate workflow entry points matching account-based roles (no misleading role-selection cards)
+- Skip link to `#main-content`
+- Mobile-responsive card stacking
+
+### 4.7 Homepage refinement brief
+
+> Refine the Workshop House homepage in `src/views/pages/home.njk` and `public/css/theme.css`. Keep the warm cream background (`#fdfaf5`), system sans-serif typography, and hero workshop photograph. Use saturated terracotta (`#b8441f` / `#9a3819`) for primary interactive elements and warm dark brown (`#3f2e1e`) for text. For unauthenticated visitors, show primary CTA "Browse Workshops" (`/sessions`) and secondary CTA "Sign In" (`/auth/login`). For authenticated users, show "Continue" (`/my-sessions` for learners, and appropriate staff links for trainers/coordinators). Replace the three role-selection cards with three non-clickable info cards: "Discover workshops", "Reserve your seat", and "Check in with QR". Keep pastels decorative only, preserve `data-text-scale`, `data-high-contrast`, `data-reduced-motion`, skip link, and visible focus rings.
 
 ---
 
@@ -152,44 +194,76 @@ Prioritized by SRS workflow frequency and role coverage:
 
 | Priority | Screen | Role | Why this order | Dependencies |
 |----------|--------|------|----------------|--------------|
-| 1 | Login | All | Entry point for all authenticated workflows (FR-01) | Homepage visual direction established |
-| 2 | Session list (browse) | Learner | Core discovery flow; most frequently used learner screen (FR-06) | Homepage card style established |
-| 3 | Session detail | Learner | Enrollment decision point; capacity, QR, resource visibility (FR-07, FR-13, FR-17) | Session list card component |
-| 4 | My Sessions | Learner | Post-enrollment management; cancel/re-enroll, check-in codes (FR-10, FR-12) | Session detail patterns |
-| 5 | Trainer sessions overview | Trainer | Trainer entry point; assigned sessions, attendance/check-in links (FR-24, FR-13) | Card style from session list |
-| 6 | Check-in terminal | Trainer | Live session workflow; QR/code input prominence (FR-18, FR-19) | Trainer sessions overview |
+| 1 | Login (`/auth/login`) | All | Entry point for all authenticated workflows (FR-01) | Homepage visual direction established |
+| 2 | Session list (`/sessions`) | Learner | Core discovery flow; most frequently used learner screen (FR-06) | Homepage card style established |
+| 3 | Session detail (`/sessions/:id`) | Learner | Enrollment decision point; capacity, QR, resource visibility (FR-07, FR-13, FR-17) | Session list card component |
+| 4 | My Sessions (`/my-sessions`) | Learner | Post-enrollment management; cancel/re-enroll, check-in codes (FR-10, FR-12) | Session detail patterns |
+| 5 | Trainer sessions overview (`/trainer/sessions`) | Trainer | Trainer entry point; assigned sessions, attendance/check-in links (FR-24, FR-13) | Card style from session list |
+| 6 | Check-in terminal (`/trainer/sessions/:id/checkin`) | Trainer | Live session workflow; QR/code input prominence (FR-18, FR-19) | Trainer sessions overview |
+| 7 | Attendance roster (`/trainer/sessions/:id/attendance`) | Trainer | Mark attended/absent/completion (FR-15, FR-16, FR-20) | Trainer sessions overview |
+| 8 | Coordinator dashboard (`/dashboard`) | All (auth) / Coordinator | Program metrics; fill rates, totals (FR-22, FR-23) | Table style from attendance roster |
+| 9 | Course/session management forms (`/coordinator/courses`, `/coordinator/sessions`) | Coordinator | Create/edit with validation (FR-03, FR-04, FR-25) | Dashboard table patterns |
+
+**Dependency note:** The homepage visual direction (colors, typography, buttons, cards) must be locked before refining the session list, because the session list reuses the card component. Login should be refined early because it establishes form patterns (inputs, errors, buttons) reused across all authenticated screens.
 
 ---
 
 ## 6. Accessibility Review
 
-### 6.1 Color combinations requiring contrast testing
+### 6.1 Computed contrast ratios for proposed color combinations
 
-The following combinations **must** be tested against WCAG 2.2 AA (4.5:1 for normal text, 3:1 for large text, 3:1 for UI components) before approval:
+Contrast ratios below were computed using the WCAG 2.x relative luminance formula (`L = 0.2126 R + 0.7152 G + 0.0722 B`). WCAG 2.2 AA requires **4.5:1** for normal text, **3:1** for large text (>= 18pt / 24px or >= 14pt / 18.67px bold), and **3:1** for UI components and graphical objects (SC 1.4.11).
 
-| Combination | Context | Risk level | Required test |
-|-------------|---------|------------|---------------|
-| Burnt orange primary on cream | Primary buttons, links | High | AA 4.5:1 (normal), 3:1 (large/UI) |
-| Burnt orange primary on white | Secondary surfaces | Medium | AA 4.5:1 (normal) |
-| White text on burnt orange | Button text | High | AA 4.5:1 |
-| Warm dark text on cream | Body, headings | Low (expected pass) | Verify anyway |
-| Peach decorative background on cream | Section accents | Low | Verify if text placed on top |
-| Butter yellow decorative background on cream | Section accents | High | Likely fails; do not use for text backgrounds |
-| Sage decorative background on cream | Section accents | Medium | Verify |
-| Error red on cream | Error messages, field borders | Medium | Verify AA for text, 3:1 for UI components |
-| Success green on cream | Success messages, badges | Medium | Verify AA for text, 3:1 for UI components |
-| Focus ring (3px) on cream | Focus indicators | High | Must be visible; 3:1 against adjacent colors |
-| Border color on cream | Input borders, card borders | Medium | 3:1 against adjacent colors (WCAG 1.4.11) |
+| Combination | Context | Computed Ratio | WCAG 2.2 AA Status |
+|-------------|---------|----------------|--------------------|
+| `#b8441f` (primary terracotta) on `#fdfaf5` (cream bg) | Primary buttons, borders | **5.19:1** | Pass (4.5:1 normal text & 3:1 UI) |
+| `#b8441f` (primary terracotta) on `#ffffff` (white surface) | Secondary surfaces | **5.41:1** | Pass (4.5:1 normal text & 3:1 UI) |
+| `#9a3819` (primary hover / link) on `#fdfaf5` (cream bg) | Links, hover states | **6.83:1** | Pass (4.5:1 normal text) |
+| `#9a3819` (primary hover / link) on `#ffffff` (white surface) | Links on cards | **7.11:1** | Pass (AAA 7:1 & AA 4.5:1) |
+| `#7a2c12` (link hover) on `#fdfaf5` (cream bg) | Link hover | **9.18:1** | Pass (AAA) |
+| `#7a3b69` (link visited) on `#fdfaf5` (cream bg) | Visited link | **7.59:1** | Pass (AAA) |
+| `#ffffff` (white text) on `#b8441f` (primary btn) | Primary button text | **5.41:1** | Pass (AA 4.5:1) |
+| `#ffffff` (white text) on `#9a3819` (primary hover btn) | Primary hover button text | **7.11:1** | Pass (AAA) |
+| `#3f2e1e` (warm dark brown) on `#fdfaf5` (cream bg) | Body, headings | **12.44:1** | Pass (AAA) |
+| `#3f2e1e` (warm dark brown) on `#ffffff` (white surface) | Card body, headings | **12.96:1** | Pass (AAA) |
+| `#6b5a4a` (text-muted) on `#fdfaf5` (cream bg) | Captions, metadata | **6.33:1** | Pass (AA 4.5:1) |
+| `#6b5a4a` (text-muted) on `#ffffff` (white surface) | Card metadata | **6.59:1** | Pass (AA 4.5:1) |
+| `#8a7461` (input border) on `#fdfaf5` (cream bg) | Form input borders | **4.24:1** | Pass (SC 1.4.11 3:1 UI) |
+| `#8a7461` (input border) on `#ffffff` (white surface) | Form input borders | **4.42:1** | Pass (SC 1.4.11 3:1 UI) |
+| `#d9c7b3` (card border) on `#fdfaf5` (cream bg) | Decorative card borders | **1.58:1** | Fails 3:1 UI (decorative only; cards also have `#ffffff` surface) |
+| `#b91c1c` (error border) on `#fdfaf5` (cream bg) | Error field borders | **6.21:1** | Pass (4.5:1 & 3:1 UI) |
+| `#991b1b` (error text) on `#fef2f2` (error bg) | Error alerts | **7.60:1** | Pass (AAA) |
+| `#15803d` (success border) on `#fdfaf5` (cream bg) | Success borders | **4.82:1** | Pass (4.5:1 & 3:1 UI) |
+| `#166534` (success text) on `#f0fdf4` (success bg) | Success alerts | **6.81:1** | Pass (AA 4.5:1) |
+| `#b45309` (warning border) on `#fdfaf5` (cream bg) | Warning borders | **4.82:1** | Pass (4.5:1 & 3:1 UI) |
+| `#92400e` (warning text) on `#fffbeb` (warning bg) | Warning alerts | **6.84:1** | Pass (AA 4.5:1) |
+| `#52697f` (info border) on `#eef3f6` (info bg) | Info borders | **5.10:1** | Pass (4.5:1 & 3:1 UI) |
+| `#3f2e1e` (info text) on `#eef3f6` (info bg) | Info text | **11.59:1** | Pass (AAA) |
 
 ### 6.2 Colors that should NOT be used for text or interactive elements
 
-- Butter yellow on cream (likely fails AA)
-- Powder blue on cream (likely fails AA)
-- Sage green on cream (likely fails AA for normal text)
-- Lilac on cream (likely fails AA)
-- Peach on cream (borderline; verify before use)
+All five Cozy pastels fail WCAG 2.2 AA (both 4.5:1 text and 3:1 UI) against `#fdfaf5` cream and are restricted to **decorative use only** (no text, no interactive controls, no focus rings):
+
+- `#f6c8c0` (peach) on `#fdfaf5` cream: **1.45:1**
+- `#f4d96b` (butter yellow) on `#fdfaf5` cream: **1.35:1**
+- `#bfd9c2` (sage) on `#fdfaf5` cream: **1.45:1**
+- `#c6d9ef` (powder blue) on `#fdfaf5` cream: **1.38:1**
+- `#d6bde8` (lilac) on `#fdfaf5` cream: **1.64:1**
 
 ### 6.3 Accessibility principles to preserve
+
+- **Focus ring:** 3px solid `#b8441f` (5.19:1 on cream, 5.41:1 on white) is a **design choice, not a WCAG AA requirement** (WCAG 2.4.13 Focus Appearance is Level AAA, not required for AA).
+- **Touch targets:** `44x44px` is a **design target** for comfortable touch interaction; WCAG 2.2 AA minimum target size (SC 2.5.8 Target Size Minimum) is `24x24px`.
+- **Reduced motion:** `data-reduced-motion="true"` override and `prefers-reduced-motion: reduce` media query preserved.
+- **Skip link:** Visible on focus, links to `#main-content`.
+- **Error messages:** Shown next to fields with `aria-describedby`, not color alone.
+- **Capacity indicators:** Text + color (never color alone), prominent on session cards and detail pages.
+- **Status badges:** Text + icon (existing pattern preserved).
+
+### 6.4 Audit status
+
+- Color pair contrast ratios in Section 6.1 and 6.2: **computed and verified**.
+- Post-redesign Playwright + axe-core accessibility audit and manual keyboard/screen-reader check of the updated homepage: **not yet audited** (must be run after implementation).
 
 ---
 
@@ -206,14 +280,13 @@ The following combinations **must** be tested against WCAG 2.2 AA (4.5:1 for nor
 
 ### 7.2 Where this document lives
 
-This refinement plan (`docs/design/03-visual-design-refinement.md`) sits alongside `02-design-proposals.md` as a focused execution plan for the next Stitch iteration. It does not duplicate the full proposal.
+This refinement plan (`docs/design/03-visual-design-refinement.md`) sits alongside `02-design-proposals.md` as a focused execution plan for the Homepage Refinement. It does not duplicate the full proposal.
 
 ### 7.3 When to update `02-design-proposals.md`
 
 Update the parent proposal only if:
 
-- The refined color palette is finalized with verified contrast ratios (then update Section 14.1)
-- The Stitch homepage iteration produces a finalized visual system that should be locked in
+- The refined color palette or homepage decisions need to be mirrored back into Section 10.1.1 / Section 14.1
 - A design token file or CSS custom property specification is created
 
 ---
@@ -222,80 +295,14 @@ Update the parent proposal only if:
 
 | Decision | Detail |
 |----------|--------|
-| Visual direction | Community Bulletin Board refined with Cozy warmth — saturated accessible accents on warm cream background |
-| Cozy pastels | Decorative only (section backgrounds, subtle accents); never for text, buttons, focus rings |
-| Primary color | Saturated burnt orange / terracotta (verify AA contrast) |
-| Typography | System sans-serif, friendly rounded, clear hierarchy, respects existing text scaling |
-| Photography | Homepage accent only; icons for functional elements |
-| Layout | Cards for learner discovery, tables for staff management; defined breakpoints |
-| Next Stitch step | Homepage refinement only, via focused prompt |
-| Next screens | Login → Session list → Session detail → My Sessions → Trainer overview → Check-in → Attendance → Dashboard → Forms |
-| Contrast testing | Required for all primary/semantic color combinations before approval |
+| Visual direction | Community Bulletin Board refined with Cozy warmth - saturated accessible accents on warm cream background |
+| Cozy pastels | Decorative only (1.35:1 to 1.64:1 on cream); never for text, buttons, focus rings, or interactive states |
+| Primary color | Saturated terracotta (`#b8441f`, 5.19:1 on cream / 5.41:1 on white; white text 5.41:1) |
+| Typography | System sans-serif, clear hierarchy, respects existing `data-text-scale` (100% / 125% / 150%) |
+| Photography | Homepage hero accent only; icons for functional elements |
+| Layout | Cards for learner discovery and non-clickable homepage info cards; tables for staff management; defined breakpoints |
+| Homepage CTAs | Unauthenticated: "Browse Workshops" (`/sessions`) + "Sign In" (`/auth/login`); Authenticated: "Continue" (`/my-sessions` for learners) |
+| Homepage cards | Three non-clickable info cards: "Discover workshops", "Reserve your seat", "Check in with QR" (no role-selection cards) |
+| Next screens | Login -> Session list -> Session detail -> My Sessions -> Trainer overview -> Check-in -> Attendance -> Dashboard -> Forms |
+| Audit status | Color contrasts computed; post-implementation Playwright + axe audit not yet audited |
 | Parent document | `02-design-proposals.md` remains valid; no material changes needed |
-
-- Reduced motion: `data-reduced-motion="true"` override
-- Skip link: visible on focus, links to `#main-content`
-- Touch targets: ≥ 44×44px
-- Error messages: shown next to fields, not color alone
-
-| 7 | Attendance roster | Trainer | Mark attended/absent/completion (FR-15, FR-16, FR-20) | Trainer sessions overview |
-| 8 | Coordinator dashboard | Coordinator | Program metrics; fill rates, totals (FR-22, FR-23) | Table style from attendance roster |
-| 9 | Course/session management forms | Coordinator | Create/edit with validation (FR-03, FR-04, FR-25) | Dashboard table patterns |
-
-**Dependency note:** The homepage visual direction (colors, typography, buttons, cards) must be locked before designing the session list, because the session list reuses the card component. Login should be designed early because it establishes form patterns (inputs, errors, buttons) reused across all authenticated screens.
-
-- **Buttons:** Saturated fill, white text, clear hover state, 44px min height
-- **Inputs:** White surface, dark border, visible focus ring, `aria-invalid` states
-- **Cards:** White/cream surface, subtle border, primary action emphasized
-- **Photography:** Compressed, purposeful, with empty alt if decorative
-
-### 4.6 UX improvements necessary
-
-- Clear CTA hierarchy (primary vs secondary)
-- Role-based entry points that match actual user workflows (SRS Section 2.2)
-- Skip link to main content
-- Error-free form states on homepage (if any forms exist)
-- Mobile-responsive card stacking
-
-### 4.7 Focused Google Stitch prompt
-
-> Refine the Workshop House homepage from the "Cozy Creative Community" direction. Keep the warm cream background, friendly rounded typography, and subtle workshop photography. Change primary interactive elements (buttons, links, focus rings) from pastel to a saturated accessible burnt orange/terracotta color that passes WCAG 2.2 AA contrast against cream. Replace pastel text with warm dark brown/charcoal. Add clear visual hierarchy: hero headline, three role entry cards (Learner, Trainer, Coordinator), primary CTA button, and secondary CTA. Keep pastel peach/yellow/sage as decorative section accents only. Ensure all interactive elements have visible focus states and 44px min touch targets. Do not add dashboard widgets or generic admin components. Homepage only — no internal application screens.
-
-- **Capacity indicators:** Text + color (never color alone), prominent on session cards and detail pages
-- **Status badges:** Text + icon (existing pattern preserved)
-
-### 3.10 Brand character
-
-- **Warm but not saccharine:** Cream background + rounded type + sparing photography = welcoming
-- **Functional where it matters:** Saturated colors for buttons, focus rings, capacity warnings, errors = clear authority
-- **Workshop-appropriate:** Creative but not childish; professional but not corporate
-
-
-### 3.5 Photography principles
-
-- **Homepage only:** One hero image or small workshop photo grid on the homepage to establish creative identity
-- **Internal pages:** No decorative photography; use icons and typography instead
-- **Alt text:** All decorative images get `alt=""`; functional images (QR, avatars) get descriptive alt text
-- **Performance:** Optimized, compressed images only; no hero video
-
-### 3.6 Layout composition
-
-- **Container:** `max-width: 1024px` centered (existing pattern preserved)
-- **Learner pages:** Card-based discovery layout (2–3 columns desktop, 1 column mobile)
-- **Trainer/Coordinator pages:** Table-based management layout with dense data
-- **Breakpoints:** Mobile (< 640px), Tablet (640–1023px), Desktop (≥ 1024px)
-- **No sidebars:** Header-only navigation preserved (no architectural changes)
-
-| Saturated burnt orange primary | Bulletin Board | **Retain** | Passes WCAG AA on cream; clear interactive color |
-| Cards for discovery, tables for management | Bulletin Board | **Retain** | Role-appropriate; learner needs discovery, staff needs data density |
-| 3px focus ring, high contrast | Bulletin Board | **Retain** | Non-negotiable for WCAG 2.2 AA |
-| Status badges with text + icon | Existing implementation | **Retain** | Already WCAG 1.4.1 compliant; do not change to color-only |
-| Soft pastel component fills | Cozy | **Reject** for primary actions | Fails contrast; use saturated colors for buttons, links, focus states |
-| Generic corporate dashboard widgets | Neither | **Reject** | Not aligned with workshop/community identity; avoid |
-
-**Restrictions observed:**
-- No production code, routes, services, database files, or business logic are modified
-- No framework migration
-- Stitch exploration remains focused on the homepage only
-- No generic dashboard aesthetics
-- Neither Cozy nor Community Bulletin Board is blindly approved

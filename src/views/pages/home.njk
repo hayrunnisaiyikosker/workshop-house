@@ -19,8 +19,17 @@
     <h1 class="hero__title">Learn a craft by doing, together.</h1>
     <p class="hero__lead">Small-group workshops in hands-on skills. Book a seat, show up, and make something real.</p>
     <div class="hero__actions">
-      <a href="/sessions" class="btn btn-primary">Browse All Workshops</a>
-      {% if not currentUser %}
+      {% if currentUser %}
+        {% if currentUser.role == 'coordinator' %}
+          <a href="/coordinator/sessions" class="btn btn-primary">Continue</a>
+        {% elseif currentUser.role == 'trainer' %}
+          <a href="/trainer/sessions" class="btn btn-primary">Continue</a>
+        {% else %}
+          <a href="/my-sessions" class="btn btn-primary">Continue</a>
+        {% endif %}
+        <a href="/sessions" class="btn btn-secondary">Browse Workshops</a>
+      {% else %}
+        <a href="/sessions" class="btn btn-primary">Browse Workshops</a>
         <a href="/auth/login" class="btn btn-secondary">Sign In</a>
       {% endif %}
     </div>
@@ -129,35 +138,24 @@
   {% endif %}
 </section>
 
-{# ── Roles section ────────────────────────────────────────────────── #}
-<section class="roles-section" aria-labelledby="roles-heading">
-  <h2 id="roles-heading" class="roles-section__heading">Built for everyone in the studio</h2>
-  <div class="roles-grid">
+{# ── How it works info cards (non-clickable) ──────────────────────── #}
+<section class="info-section" aria-labelledby="how-it-works-heading">
+  <h2 id="how-it-works-heading" class="info-section__heading">How Workshop House works</h2>
+  <div class="info-grid">
 
-    <article class="role-card" aria-labelledby="role-learner">
-      <h3 id="role-learner" class="role-card__title">Learners</h3>
-      <p class="role-card__desc">Browse hands-on workshops and reserve your seat. All materials are ready at the bench.</p>
-      <a href="/sessions" class="btn btn-primary role-card__cta">Explore workshops</a>
+    <article class="info-card info-card--peach" aria-labelledby="info-discover">
+      <h3 id="info-discover" class="info-card__title">Discover workshops</h3>
+      <p class="info-card__desc">Browse upcoming hands-on sessions, check available seats, and review studio details before you book.</p>
     </article>
 
-    <article class="role-card" aria-labelledby="role-trainer">
-      <h3 id="role-trainer" class="role-card__title">Trainers</h3>
-      <p class="role-card__desc">Working practitioners who lead small-group sessions and guide every project step by step.</p>
-      {% if currentUser %}
-        <a href="/trainer/sessions" class="btn btn-primary role-card__cta">My sessions</a>
-      {% else %}
-        <a href="/auth/login" class="btn btn-secondary role-card__cta">Sign in as trainer</a>
-      {% endif %}
+    <article class="info-card info-card--butter" aria-labelledby="info-reserve">
+      <h3 id="info-reserve" class="info-card__title">Reserve your seat</h3>
+      <p class="info-card__desc">Sign in with your account to claim an open spot, view your schedule, or cancel if plans change.</p>
     </article>
 
-    <article class="role-card" aria-labelledby="role-coordinator">
-      <h3 id="role-coordinator" class="role-card__title">Coordinators</h3>
-      <p class="role-card__desc">Studio hosts who curate monthly schedules, prepare tools, and welcome every group.</p>
-      {% if currentUser %}
-        <a href="/coordinator/sessions" class="btn btn-primary role-card__cta">Manage sessions</a>
-      {% else %}
-        <a href="/auth/login" class="btn btn-secondary role-card__cta">Sign in as coordinator</a>
-      {% endif %}
+    <article class="info-card info-card--sage" aria-labelledby="info-checkin">
+      <h3 id="info-checkin" class="info-card__title">Check in with QR</h3>
+      <p class="info-card__desc">Bring your personal QR code or check-in code when you arrive so your trainer can mark your attendance.</p>
     </article>
 
   </div>

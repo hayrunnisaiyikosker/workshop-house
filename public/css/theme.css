@@ -40,6 +40,11 @@
   --color-info-border: #52697f;
   --color-info-text: #3f2e1e;
 
+  /* Decorative pastels ONLY - never for text, borders relied on for contrast, or interactive states */
+  --color-pastel-peach: #f6c8c0;
+  --color-pastel-butter: #f4d96b;
+  --color-pastel-sage: #bfd9c2;
+
   /* Spacing scale */
   --spacing-1: 0.25rem;
   --spacing-2: 0.5rem;
@@ -866,60 +871,73 @@ tbody tr:hover {
 
 
 /* ═══════════════════════════════════════════════════════════════════
-   Homepage – Roles section
+   Homepage - How it works info cards (non-clickable)
    ═══════════════════════════════════════════════════════════════════ */
 
-.roles-section {
+.info-section {
   background: var(--color-surface-hover);
   border-radius: var(--border-radius);
   padding: var(--spacing-5) var(--spacing-4);
   margin-bottom: var(--spacing-5);
 }
 
-.roles-section__heading {
+.info-section__heading {
   font-size: calc(1.5rem * var(--font-scale));
   margin-top: 0;
   margin-bottom: var(--spacing-4);
   text-align: center;
 }
 
-.roles-grid {
+.info-grid {
   display: grid;
   grid-template-columns: 1fr;
   gap: var(--spacing-4);
 }
 
-@media (min-width: 1024px) {
-  .roles-grid {
+@media (min-width: 768px) {
+  .info-grid {
     grid-template-columns: repeat(3, 1fr);
   }
 }
 
-.role-card {
+.info-card {
   background: var(--color-surface);
-  border: 2px solid var(--color-border);
+  border: 1px solid var(--color-border);
+  border-top-width: 4px;
   border-radius: var(--border-radius);
   padding: var(--spacing-4);
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-3);
+  gap: var(--spacing-2);
   box-shadow: var(--shadow-sm);
 }
 
-.role-card__title {
+.info-card--peach {
+  border-top-color: var(--color-pastel-peach);
+}
+
+.info-card--butter {
+  border-top-color: var(--color-pastel-butter);
+}
+
+.info-card--sage {
+  border-top-color: var(--color-pastel-sage);
+}
+
+[data-high-contrast="true"] .info-card {
+  border: 2px solid var(--color-border);
+}
+
+.info-card__title {
   font-size: calc(1.1rem * var(--font-scale));
+  color: var(--color-text);
   margin: 0;
 }
 
-.role-card__desc {
+.info-card__desc {
   color: var(--color-text-muted);
   margin: 0;
   line-height: 1.6;
-  flex-grow: 1;
-}
-
-.role-card__cta {
-  align-self: flex-start;
 }
 
 

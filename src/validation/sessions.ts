@@ -1,5 +1,32 @@
 import { z } from 'zod';
 
+// Shared by the coordinator session form and the trainer resource form.
+const resourceUrlField = z
+  .string()
+  .trim()
+  .optional()
+  .transform((val) => (val === '' ? undefined : val))
+  .pipe(
+    z
+      .string()
+      .url('Resource URL must be a valid web address (e.g. https://...)')
+      .refine(
+        (val) => {
+          try {
+            const url = new URL(val);
+            return url.protocol === 'http:' || url.protocol === 'https:';
+          } catch {
+            return false;
+          }
+        },
+        { message: 'Resource URL must use http:// or https://' }
+      )
+      .refine((val) => val.length <= 2048, {
+        message: 'Resource URL must not exceed 2048 characters',
+      })
+      .optional()
+  );
+
 export const sessionSchema = z
   .object({
     course_id: z.string().uuid('Please select a valid course'),
@@ -15,12 +42,7 @@ export const sessionSchema = z
       .number({ invalid_type_error: 'Capacity must be a valid number' })
       .int('Capacity must be an integer')
       .positive('Capacity must be greater than 0'),
-    resource_url: z
-      .string()
-      .trim()
-      .optional()
-      .transform((val) => (val === '' ? undefined : val))
-      .pipe(z.string().url('Resource URL must be a valid web address (e.g. https://...)').optional()),
+    resource_url: resourceUrlField,
   })
   .refine(
     (data) => {
@@ -37,36 +59,7 @@ export const sessionSchema = z
 export type SessionInput = z.infer<typeof sessionSchema>;
 
 export const trainerResourceSchema = z.object({
-  resource_url: z
-    .string()
-    .trim()
-    .optional()
-    .transform((val) => (val === '' ? undefined : val))
-    .pipe(
-      z
-        .string()
-        .url('Resource URL must be a valid web address (e.g. https://...)')
-        .refine(
-          (val) => {
-            try {
-              const url = new URL(val);
-              return url.protocol === 'http:' || url.protocol === 'https:';
-            } catch {
-              return false;
-            }
-          },
-          {
-            message: 'Resource URL must use http:// or https://',
-          }
-        )
-        .refine(
-          (val) => val.length <= 2048,
-          {
-            message: 'Resource URL must not exceed 2048 characters',
-          }
-        )
-        .optional(),
-    ),
+  resource_url: resourceUrlField,
 });
 
 export type TrainerResourceInput = z.infer<typeof trainerResourceSchema>;

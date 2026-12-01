@@ -223,7 +223,7 @@ describe('Enrollment Business Rules & Concurrency (BR-01 / NFR-03)', () => {
     expect(res.status).toBe(200);
 
     // The cancelled enrollment's resource URL should not appear as a link
-    expect(res.text).not.toContain('https://resources.workshophouse.test/near-full');
+    expect(res.text).not.toContain('https://example.org/#near-full');
   });
 
   // ─── HTTP endpoint smoke test ────────────────────────────────────────────────

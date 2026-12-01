@@ -92,10 +92,10 @@ Cozy pastels are retained but demoted from structural to decorative:
 
 ### 3.5 Photography principles
 
-- **Homepage only:** One hero image (`/images/hero-workshop.jpg`) on the homepage to establish creative identity
+- **Homepage only:** Full-bleed hero background photo slider (`public/images/hero/`, temporarily falling back to `/images/hero-workshop.jpg` while `public/images/hero/` is empty) to establish creative identity
 - **Internal pages:** No decorative photography; use icons and typography instead
-- **Alt text:** Decorative images get `alt=""`; informative images (hero workshop photo, QR codes) get descriptive alt text
-- **Performance:** Optimized, compressed images only; no hero video
+- **Alt text:** Hero slider images are meaningful content and carry descriptive `alt` text; purely decorative images elsewhere get `alt=""`
+- **Performance & sizing:** Optimized, compressed images (~1920x1080, WebP or JPEG, under ~300 KB each) with explicit `width`/`height` attributes; first slide uses `loading="eager" fetchpriority="high"`, subsequent slides use `loading="lazy"`; no hero video
 
 ### 3.6 Layout composition
 
@@ -113,9 +113,10 @@ Cozy pastels are retained but demoted from structural to decorative:
 
 ### 3.8 Navigation
 
-- **Header:** Brand + role-filtered nav links + sign in/out + shortcuts button + user info (existing `layout.njk` structure)
-- **Visual role signaling:** Subtle accent or active nav indicator to show current page/context
-- **No breadcrumbs** (not required by SRS; keeps header simple)
+- **Header:** Brand + public links (`Home`, `Workshops`, `Community`, `About`) first, followed by role-filtered nav links + shortcuts button + user info + sign in/out (`layout.njk` structure).
+- **Active indicator:** Current page marked with `aria-current="page"` (bold terracotta `#b8441f` + 2px underline).
+- **Public informational pages (`/about`, `/community`):** Added as public GET routes with content derived from real app behavior (trainers' public names and course titles only on `/community`; no emails, IDs, or new schema). These pages are additions beyond the SRS FR-01 through FR-25 list (per `04-current-vs-reference-gap-analysis.md`; `pypdf` was unavailable to parse the SRS PDF directly).
+- **No breadcrumbs** (not required by SRS; keeps header simple).
 
 ### 3.9 Visual hierarchy
 
@@ -148,6 +149,9 @@ Cozy pastels are retained but demoted from structural to decorative:
 - **Focus rings:** `3px solid #b8441f` with `2px` offset (design choice for high visibility)
 - **Text colors:** Warm dark brown `#3f2e1e` (12.44:1 on cream) and muted `#6b5a4a` (6.33:1 on cream)
 - **Homepage role cards removed:** Replace Learner/Trainer/Coordinator role-selection cards with three non-clickable info cards ("Discover workshops", "Reserve your seat", "Check in with QR"). Role is determined by the user's account, not chosen on the homepage (`requireAuth` only redirects unauthenticated users).
+- **Homepage hero layout:** Full-screen welcome hero (`min-height: calc(100svh - var(--header-h))` with `100vh` fallback, never fixed height) with a full-bleed background photo slider (`opacity` crossfade, no sliding) and a solid cream card (`#fdfaf5`) for headline, lead text, and CTAs (left on desktop, bottom on mobile; no text directly on photos).
+- **Slider controls & reduced motion:** Vanilla JS (`public/js/hero-slider.js`, no inline scripts) with Previous, Next, Pause/Play buttons (`44x44px`, solid fill + `2px` `#8a7461` border + `3px` focus ring), dot indicators (`aria-current="true"` on active), `ArrowLeft`/`ArrowRight` keyboard support on controls, `aria-live="off"` while playing and `"polite"` while paused. Autoplay (6s) pauses on focus inside, pointer hover, or hidden tab, and starts paused (never auto-advancing) when `prefers-reduced-motion: reduce` or `<html data-reduced-motion="true">` is active (reacting to runtime attribute changes).
+- **Scroll-down anchor:** Bottom hero link to `#upcoming-workshops` (`scroll-margin-top: 1.5rem`), smooth scrolling only when reduced motion is not requested.
 - **CTA alignment:**
   - Unauthenticated: primary `"Browse Workshops"` (`/sessions`), secondary `"Sign In"` (`/auth/login`)
   - Authenticated: `"Continue"` (`/my-sessions` for learners; note `/my-sessions` requires `learner` role via `requireRole('learner')` in `src/routes/learner.ts`, while trainers/coordinators use `/trainer/sessions`, `/coordinator/sessions`, or `/dashboard`)
@@ -231,6 +235,9 @@ Contrast ratios below were computed using the WCAG 2.x relative luminance formul
 | `#8a7461` (input border) on `#fdfaf5` (cream bg) | Form input borders | **4.24:1** | Pass (SC 1.4.11 3:1 UI) |
 | `#8a7461` (input border) on `#ffffff` (white surface) | Form input borders | **4.42:1** | Pass (SC 1.4.11 3:1 UI) |
 | `#d9c7b3` (card border) on `#fdfaf5` (cream bg) | Decorative card borders | **1.58:1** | Fails 3:1 UI (decorative only; cards also have `#ffffff` surface) |
+| `#8a7461` (slider control border) on `#fdfaf5` / `#ffffff` | Slider control bar & button borders | **4.24:1 / 4.42:1** | Pass (SC 1.4.11 3:1 UI) |
+| `#b8441f` (active dot pip) on `#ffffff` (dot button) | Active slide dot indicator | **5.41:1** | Pass (SC 1.4.11 3:1 UI) |
+| `#6b5a4a` (inactive dot pip) on `#ffffff` (dot button) | Inactive slide dot indicator | **6.59:1** | Pass (SC 1.4.11 3:1 UI) |
 | `#b91c1c` (error border) on `#fdfaf5` (cream bg) | Error field borders | **6.21:1** | Pass (4.5:1 & 3:1 UI) |
 | `#991b1b` (error text) on `#fef2f2` (error bg) | Error alerts | **7.60:1** | Pass (AAA) |
 | `#15803d` (success border) on `#fdfaf5` (cream bg) | Success borders | **4.82:1** | Pass (4.5:1 & 3:1 UI) |
@@ -263,7 +270,8 @@ All five Cozy pastels fail WCAG 2.2 AA (both 4.5:1 text and 3:1 UI) against `#fd
 ### 6.4 Audit status
 
 - Color pair contrast ratios in Section 6.1 and 6.2: **computed and verified**.
-- Post-redesign Playwright + axe-core accessibility audit and manual keyboard/screen-reader check of the updated homepage: **not yet audited** (must be run after implementation).
+- Playwright + axe-core accessibility audits (`npm run test:a11y`): run after implementation (results reported in session output).
+- Manual screen-reader walkthrough, 150% text-scale visual check on all nav states, and 200% zoom visual inspection across all breakpoints: **not yet audited**.
 
 ---
 

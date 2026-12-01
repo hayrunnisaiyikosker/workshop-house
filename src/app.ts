@@ -21,6 +21,12 @@ import { dashboardRouter } from './routes/dashboard.js';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+export function getContactEmail(): string | null {
+  const raw = process.env['CONTACT_EMAIL']?.trim();
+  if (!raw || raw === 'REPLACE_WITH_REAL_EMAIL') return null;
+  return raw;
+}
+
 export function createApp(): express.Application {
   const app = express();
 
@@ -123,6 +129,25 @@ export function createApp(): express.Application {
 
   // User population & flash messages
   app.use(populateUser);
+  app.use((req, res, next) => {
+    res.locals['currentPath'] = req.path;
+    res.locals['contactEmail'] = getContactEmail();
+    if (
+      req.currentUser ||
+      req.path === '/' ||
+      req.path.startsWith('/sessions') ||
+      req.path.startsWith('/my-sessions') ||
+      req.path.startsWith('/trainer') ||
+      req.path.startsWith('/coordinator') ||
+      req.path.startsWith('/dashboard') ||
+      req.path.startsWith('/preferences') ||
+      req.path.startsWith('/auth')
+    ) {
+      res.setHeader('Cache-Control', 'no-store, private, must-revalidate');
+      res.setHeader('Pragma', 'no-cache');
+    }
+    next();
+  });
 
   // Mount routes
   app.use('/auth', authRouter);

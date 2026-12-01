@@ -1,5 +1,5 @@
 import { Router, type Request, type Response } from 'express';
-import { listSessions } from '../services/sessions.js';
+import { listPublicTrainers, listSessions } from '../services/sessions.js';
 
 export const homeRouter = Router();
 
@@ -24,5 +24,19 @@ homeRouter.get('/', async (req: Request, res: Response) => {
     featuredSession,
     sessions: otherSessions,
     hasUpcoming: upcoming.length > 0,
+  });
+});
+
+homeRouter.get('/about', (_req: Request, res: Response) => {
+  res.render('pages/about.njk', {
+    pageTitle: 'About - Workshop House',
+  });
+});
+
+homeRouter.get('/community', async (_req: Request, res: Response) => {
+  const trainers = await listPublicTrainers();
+  res.render('pages/community.njk', {
+    pageTitle: 'Community - Workshop House',
+    trainers,
   });
 });

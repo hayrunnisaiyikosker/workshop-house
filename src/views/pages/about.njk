@@ -1,0 +1,68 @@
+{% extends "layout.njk" %}
+
+{% block content %}
+<div class="content-page">
+  <header class="content-page__header">
+    <h1 class="content-page__title">About Workshop House</h1>
+    <p class="content-page__lead">
+      Workshop House is a platform for small-group, hands-on workshops where you can browse upcoming sessions and book a seat.
+    </p>
+  </header>
+
+  <section class="content-section" aria-labelledby="how-it-works-title">
+    <h2 id="how-it-works-title" class="content-section__title">How it works</h2>
+    <ol class="content-steps">
+      <li>
+        <strong>Browse workshops:</strong> Explore upcoming sessions on the <a href="/sessions">Workshops</a> page to view course descriptions, schedules, rooms, trainers, and remaining seats.
+      </li>
+      <li>
+        <strong>Reserve a seat:</strong> Sign in and enroll in an open session. Each session has a fixed seat capacity; if your plans change before a session starts, you can cancel your enrollment to free your seat and re-enroll later if seats are still available.
+      </li>
+      <li>
+        <strong>Check in at the studio:</strong> Bring your personal QR code or check-in code (available on your enrolled sessions and session detail pages) so your trainer can mark your attendance.
+      </li>
+      <li>
+        <strong>Announcements and resources:</strong> Once actively enrolled, you can read trainer announcements and access shared session resource links on the session page.
+      </li>
+    </ol>
+  </section>
+
+  <section class="content-section" aria-labelledby="who-uses-it-title">
+    <h2 id="who-uses-it-title" class="content-section__title">Who uses it</h2>
+    <p>
+      Accounts on Workshop House are assigned one of three roles rather than chosen on the site:
+    </p>
+    <div class="info-grid">
+      <article class="info-card info-card--peach" aria-labelledby="role-desc-learner">
+        <h3 id="role-desc-learner" class="info-card__title">Learners</h3>
+        <p class="info-card__desc">Browse upcoming workshops, reserve or cancel seats before sessions start, view QR check-in codes, and access enrolled session resources.</p>
+      </article>
+      <article class="info-card info-card--butter" aria-labelledby="role-desc-trainer">
+        <h3 id="role-desc-trainer" class="info-card__title">Trainers</h3>
+        <p class="info-card__desc">Lead assigned sessions, check learners in by QR or session code, record attendance and completion, and post announcements or resource links.</p>
+      </article>
+      <article class="info-card info-card--sage" aria-labelledby="role-desc-coordinator">
+        <h3 id="role-desc-coordinator" class="info-card__title">Coordinators</h3>
+        <p class="info-card__desc">Manage the course catalog, schedule workshop sessions with capacity limits, and monitor program metrics on the dashboard.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="content-section" aria-labelledby="accessibility-title">
+    <h2 id="accessibility-title" class="content-section__title">Accessibility</h2>
+    <p>
+      We aim for WCAG 2.2 AA and our post-implementation accessibility audit is ongoing. The site currently supports:
+    </p>
+    <ul class="content-list">
+      <li>A skip-to-main-content link and semantic HTML landmarks across pages</li>
+      <li>Keyboard navigation, visible focus rings, and configurable keyboard shortcuts (which can be turned off in Preferences)</li>
+      <li>Text-size scaling options (100%, 125%, and 150%) in account preferences</li>
+      <li>High-contrast mode and reduced-motion preferences</li>
+    </ul>
+  </section>
+
+  <div class="content-page__actions">
+    <a href="/sessions" class="btn btn-primary">Browse Workshops</a>
+  </div>
+</div>
+{% endblock %}

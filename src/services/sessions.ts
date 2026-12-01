@@ -20,6 +20,10 @@ export interface SessionDetail {
   my_enrollment_status?: 'active' | 'cancelled' | null;
   my_enrollment_id?: string | null;
   my_checkin_code?: string | null;
+  my_attendance_status?: 'attended' | 'absent' | null;
+  my_attendance_method?: 'manual' | 'code' | null;
+  my_attendance_marked_at?: Date | null;
+  my_completed?: boolean;
   created_at: Date;
 }
 
@@ -27,6 +31,24 @@ export interface TrainerOption {
   id: string;
   name: string;
   email: string;
+}
+
+export interface PublicTrainerSummary {
+  trainer_name: string;
+  course_titles: string[];
+}
+
+export async function listPublicTrainers(): Promise<PublicTrainerSummary[]> {
+  const result = await query<PublicTrainerSummary>(
+    `SELECT u.name AS trainer_name,
+            ARRAY_AGG(DISTINCT c.title ORDER BY c.title) AS course_titles
+     FROM sessions s
+     JOIN courses c ON c.id = s.course_id
+     JOIN users u ON u.id = s.trainer_id
+     GROUP BY u.id, u.name
+     ORDER BY u.name ASC`
+  );
+  return result.rows;
 }
 
 export async function listTrainers(): Promise<TrainerOption[]> {
@@ -102,7 +124,11 @@ export async function getSessionById(
       s.created_at,
       my_e.status AS my_enrollment_status,
       my_e.id AS my_enrollment_id,
-      my_e.checkin_code AS my_checkin_code
+      my_e.checkin_code AS my_checkin_code,
+      a.status AS my_attendance_status,
+      a.method AS my_attendance_method,
+      a.marked_at AS my_attendance_marked_at,
+      (comp.id IS NOT NULL) AS my_completed
     FROM sessions s
     JOIN courses c ON c.id = s.course_id
     JOIN users u ON u.id = s.trainer_id
@@ -117,6 +143,8 @@ export async function getSessionById(
       FROM enrollments
       WHERE learner_id = $2
     ) my_e ON my_e.session_id = s.id
+    LEFT JOIN attendance a ON a.enrollment_id = my_e.id
+    LEFT JOIN completions comp ON comp.enrollment_id = my_e.id
     WHERE s.id = $1
   `;
 

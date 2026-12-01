@@ -25,7 +25,11 @@ export type EnrollResult =
 
 export type CancelResult =
   | { success: true }
-  | { success: false; message: string };
+  | {
+      success: false;
+      reason: 'NOT_FOUND' | 'SESSION_STARTED' | 'ATTENDED' | 'NOT_ENROLLED';
+      message: string;
+    };
 
 export interface LearnerEnrollmentItem {
   enrollment_id: string;
@@ -46,6 +50,8 @@ export interface LearnerEnrollmentItem {
   resource_url: string | null;
   can_view_resource: boolean;
   attendance_status: 'attended' | 'absent' | null;
+  attendance_method: 'manual' | 'code' | null;
+  attendance_marked_at: Date | null;
   completed: boolean;
 }
 
@@ -158,37 +164,79 @@ export async function enrollLearner(sessionId: string, learnerId: string): Promi
 }
 
 export async function cancelEnrollment(sessionId: string, learnerId: string): Promise<CancelResult> {
-  // FR-10: Refuse cancellation if the session has already started (DB-side comparison)
-  const sessionRes = await query<{ has_started: boolean }>(
-    'SELECT (NOW() >= starts_at) AS has_started FROM sessions WHERE id = $1',
-    [sessionId]
-  );
-  const session = sessionRes.rows[0];
-  if (!session) {
-    return { success: false, message: 'Session not found.' };
-  }
-  if (session.has_started) {
-    return {
-      success: false,
-      message: 'This session has already started. Cancellation is no longer possible.',
-    };
-  }
+  const client = await getClient();
+  try {
+    await client.query('BEGIN');
 
-  const result = await query(
-    `UPDATE enrollments
-     SET status = 'cancelled', cancelled_at = NOW()
-     WHERE session_id = $1 AND learner_id = $2 AND status = 'active'`,
-    [sessionId, learnerId]
-  );
+    // Lock the session row to serialize with concurrent enrollment/cancellation
+    const sessionRes = await client.query<{ has_started: boolean }>(
+      'SELECT (NOW() >= starts_at) AS has_started FROM sessions WHERE id = $1 FOR UPDATE',
+      [sessionId]
+    );
+    const session = sessionRes.rows[0];
+    if (!session) {
+      await client.query('ROLLBACK');
+      return { success: false, reason: 'NOT_FOUND', message: 'Session not found.' };
+    }
 
-  if ((result.rowCount ?? 0) === 0) {
-    return {
-      success: false,
-      message: 'No active enrollment found for this session.',
-    };
+    // Lock the enrollment row and check attendance
+    const enRes = await client.query<{
+      id: string;
+      status: 'active' | 'cancelled';
+      attendance_status: 'attended' | 'absent' | null;
+    }>(
+      `SELECT e.id, e.status, a.status AS attendance_status
+       FROM enrollments e
+       LEFT JOIN attendance a ON a.enrollment_id = e.id
+       WHERE e.session_id = $1 AND e.learner_id = $2
+       FOR UPDATE OF e`,
+      [sessionId, learnerId]
+    );
+
+    const enrollment = enRes.rows[0];
+    if (!enrollment || enrollment.status !== 'active') {
+      await client.query('ROLLBACK');
+      return {
+        success: false,
+        reason: 'NOT_ENROLLED',
+        message: 'No active enrollment found for this session.',
+      };
+    }
+
+    if (enrollment.attendance_status === 'attended') {
+      await client.query('ROLLBACK');
+      return {
+        success: false,
+        reason: 'ATTENDED',
+        message: 'You have already attended this session and cannot cancel your enrollment.',
+      };
+    }
+
+    // FR-10: Refuse cancellation if the session has already started (DB-side comparison)
+    if (session.has_started) {
+      await client.query('ROLLBACK');
+      return {
+        success: false,
+        reason: 'SESSION_STARTED',
+        message: 'This session has already started. Cancellation is no longer possible.',
+      };
+    }
+
+    await client.query(
+      `UPDATE enrollments
+       SET status = 'cancelled', cancelled_at = NOW()
+       WHERE id = $1 AND status = 'active'`,
+      [enrollment.id]
+    );
+
+    await client.query('COMMIT');
+    return { success: true };
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  } finally {
+    client.release();
   }
-
-  return { success: true };
 }
 
 export async function listLearnerEnrollments(learnerId: string): Promise<LearnerEnrollmentItem[]> {
@@ -212,6 +260,8 @@ export async function listLearnerEnrollments(learnerId: string): Promise<Learner
       CASE WHEN e.status = 'active' THEN s.resource_url END AS resource_url,
       (e.status = 'active' AND s.resource_url IS NOT NULL) AS can_view_resource,
       a.status AS attendance_status,
+      a.method AS attendance_method,
+      a.marked_at AS attendance_marked_at,
       (comp.id IS NOT NULL) AS completed
     FROM enrollments e
     JOIN sessions s ON s.id = e.session_id

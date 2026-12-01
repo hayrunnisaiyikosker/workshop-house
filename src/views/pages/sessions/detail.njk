@@ -45,8 +45,15 @@
       <h3>Course Materials & Resources</h3>
       {% if session.can_view_resource %}
         <p>
-          <a href="{{ session.resource_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
-            Access Course Materials &rarr;
+          <a
+            href="{{ session.resource_url }}"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-secondary"
+            data-materials-trigger
+            data-course-title="{{ session.course_title }}"
+          >
+            Access course materials <span class="visually-hidden">(opens in new tab)</span> &rarr;
           </a>
         </p>
       {% elseif not session.resource_url %}
@@ -89,15 +96,57 @@
       {% if session.my_enrollment_status == 'active' %}
         <div class="alert alert-success">
           <p>You are <strong>actively enrolled</strong> in this session.</p>
+          {% if session.my_attendance_status == 'attended' %}
+            <p style="margin-top: 0.5rem;">
+              <span class="badge badge-success" aria-label="Attended">
+                <span aria-hidden="true">&#10003;</span> Attended
+              </span>
+              {% if session.my_attendance_marked_at %}
+                <span style="display: block; margin-top: 0.35rem; font-size: 0.9375rem;">
+                  {% if session.my_attendance_method == 'code' %}
+                    Checked in on {{ session.my_attendance_marked_at | formatDate }} via QR/code
+                  {% else %}
+                    Marked attended by trainer on {{ session.my_attendance_marked_at | formatDate }}
+                  {% endif %}
+                </span>
+              {% endif %}
+            </p>
+          {% elseif session.my_attendance_status == 'absent' and session.my_attendance_marked_at %}
+            <p style="margin-top: 0.5rem;">
+              <span class="badge badge-error" aria-label="Absent">
+                <span aria-hidden="true">&#10007;</span> Absent
+              </span>
+              <span style="display: block; margin-top: 0.35rem; font-size: 0.9375rem;">
+                Marked absent by trainer on {{ session.my_attendance_marked_at | formatDate }}
+              </span>
+            </p>
+          {% endif %}
           {% if session.my_checkin_code %}
-            <p>Your check-in code: <strong style="font-size: 1.25rem; letter-spacing: 2px;">{{ session.my_checkin_code }}</strong></p>
+            <div style="display: flex; align-items: flex-start; gap: 1rem; flex-wrap: wrap; margin-top: 0.75rem;">
+              {% if qrSvg %}
+                <div class="qr-code" aria-label="QR Code for check-in code {{ session.my_checkin_code }}" role="img">
+                  {{ qrSvg | safe }}
+                </div>
+              {% endif %}
+              <div>
+                <p style="margin: 0;">Your check-in code: <strong style="font-size: 1.25rem; letter-spacing: 2px;">{{ session.my_checkin_code }}</strong></p>
+                <p style="margin: 0.25rem 0 0 0; font-size: 0.9375rem;">
+                  Show this QR or code to your trainer when you arrive; the trainer checks you in on the check-in screen.
+                </p>
+                <p style="margin: 0.25rem 0 0 0; font-size: 0.9375rem; color: var(--color-text-muted);">
+                  <strong>When &amp; Where:</strong> {{ session.starts_at | formatDate }} &bull; {{ session.room }}
+                </p>
+              </div>
+            </div>
           {% endif %}
         </div>
-        <form action="/sessions/{{ session.id }}/cancel" method="POST">
-          <button type="submit" class="btn btn-secondary" style="color: var(--color-error-text); border-color: var(--color-error-border);">
-            Cancel My Enrollment
-          </button>
-        </form>
+        {% if session.my_attendance_status != 'attended' %}
+          <form action="/sessions/{{ session.id }}/cancel" method="POST">
+            <button type="submit" class="btn btn-secondary" style="color: var(--color-error-text); border-color: var(--color-error-border);">
+              Cancel My Enrollment
+            </button>
+          </form>
+        {% endif %}
       {% elseif session.my_enrollment_status == 'cancelled' %}
         <div class="alert alert-error">
           <p>Your enrollment was previously cancelled.</p>

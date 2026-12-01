@@ -2,6 +2,7 @@ import { Router, type Request, type Response } from 'express';
 import { listSessions, getSessionById } from '../services/sessions.js';
 import { enrollLearner, cancelEnrollment } from '../services/enrollment.js';
 import { listAnnouncements } from '../services/announcements.js';
+import { generateQRCodeSvg } from '../services/qr.js';
 import { requireRole } from '../middleware/requireRole.js';
 
 export const sessionsRouter = Router();
@@ -38,10 +39,16 @@ sessionsRouter.get('/:id', async (req: Request, res: Response) => {
     });
   }
 
+  let qrSvg: string | null = null;
+  if (session.my_enrollment_status === 'active' && session.my_checkin_code) {
+    qrSvg = await generateQRCodeSvg(session.my_checkin_code);
+  }
+
   res.render('pages/sessions/detail.njk', {
     pageTitle: `${session.course_title} - Workshop House`,
     session,
     announcements,
+    qrSvg,
   });
 });
 
@@ -72,6 +79,18 @@ sessionsRouter.post('/:id/cancel', requireRole('learner'), async (req: Request, 
   const result = await cancelEnrollment(sessionId, learnerId);
 
   if (!result.success) {
+    if (result.reason === 'ATTENDED') {
+      res.status(409);
+      if (req.accepts('html')) {
+        return res.render('pages/error.njk', {
+          pageTitle: 'Cancellation Not Allowed - Workshop House',
+          statusCode: 409,
+          title: 'Cancellation Not Allowed',
+          message: result.message,
+        });
+      }
+      return res.json({ error: result.message, statusCode: 409 });
+    }
     req.session.flashError = result.message;
   } else {
     req.session.flashSuccess = 'Your enrollment has been cancelled.';

@@ -12,6 +12,7 @@ const envSchema = z.object({
     'DATABASE_URL must be a valid PostgreSQL connection string starting with postgresql:// or postgres://'
   ),
   APP_TIMEZONE: z.string().default('Europe/Istanbul'),
+  CONTACT_EMAIL: z.string().optional(),
 });
 
 const parsed = envSchema.safeParse(process.env);

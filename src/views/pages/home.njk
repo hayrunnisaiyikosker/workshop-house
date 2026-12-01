@@ -1,39 +1,109 @@
 {% extends "layout.njk" %}
 
+{% block head %}
+  <script src="/js/hero-slider.js" defer></script>
+{% endblock %}
+
 {% block content %}
 
-{# ── Hero ──────────────────────────────────────────────────────────── #}
-<section class="hero" aria-label="Welcome">
-  <div class="hero__visual">
-    <img
-      src="/images/hero-workshop.jpg"
-      alt="A communal craft table with knitting, an oil painting on a small easel, cross-stitch and a stained glass piece, while people work in the background."
-      width="1200"
-      height="805"
-      loading="eager"
-      fetchpriority="high"
-      class="hero__img"
-    />
+{# ── Hero slides (add/replace entries here; place files in public/images/hero/) ── #}
+{% set heroSlides = [
+  {
+    src: '/images/hero-workshop.jpg',
+    alt: 'A communal craft table with knitting, an oil painting on a small easel, cross-stitch and a stained glass piece, while people work in the background.'
+  },
+  {
+    src: '/images/hero-workshop.jpg',
+    alt: 'Participants gathered around a sunlit wooden studio table working on hands-on craft projects.'
+  },
+  {
+    src: '/images/hero-workshop.jpg',
+    alt: 'Small-group workshop studio bench with tools, materials, and finished handmade pieces.'
+  }
+] %}
+{# TODO: Replace placeholder entries above with 3 photos in public/images/hero/ (e.g. hero-01.webp, hero-02.webp, hero-03.webp; ~1920x1080, under ~300 KB each). #}
+
+{# ── Full-screen Welcome Hero with Background Slider ─────────────── #}
+<section
+  class="hero-landing"
+  role="region"
+  aria-roledescription="carousel"
+  aria-label="Workshop photos"
+  data-hero-slider
+>
+  <div class="hero-slider__track" data-slider-track aria-live="off">
+    {% for slide in heroSlides %}
+      <div
+        class="hero-slide{% if loop.first %} is-active{% endif %}"
+        role="group"
+        aria-roledescription="slide"
+        aria-label="{{ loop.index }} of {{ heroSlides.length }}"
+        aria-hidden="{{ 'false' if loop.first else 'true' }}"
+        data-slide
+      >
+        <img
+          src="{{ slide.src }}"
+          alt="{{ slide.alt }}"
+          width="1200"
+          height="805"
+          {% if loop.first %}loading="eager" fetchpriority="high"{% else %}loading="lazy"{% endif %}
+          class="hero-slide__img"
+        />
+      </div>
+    {% endfor %}
   </div>
-  <div class="hero__body">
-    <h1 class="hero__title">Learn a craft by doing, together.</h1>
-    <p class="hero__lead">Small-group workshops in hands-on skills. Book a seat, show up, and make something real.</p>
-    <div class="hero__actions">
-      {% if currentUser %}
-        {% if currentUser.role == 'coordinator' %}
-          <a href="/coordinator/sessions" class="btn btn-primary">Continue</a>
-        {% elseif currentUser.role == 'trainer' %}
-          <a href="/trainer/sessions" class="btn btn-primary">Continue</a>
+
+  <div class="hero-landing__inner">
+    <div class="hero-card">
+      <h1 class="hero__title">Learn a craft by doing, together.</h1>
+      <p class="hero__lead">Small-group workshops in hands-on skills. Book a seat, show up, and make something real.</p>
+      <div class="hero__actions">
+        {% if currentUser %}
+          {% if currentUser.role == 'coordinator' %}
+            <a href="/coordinator/sessions" class="btn btn-primary">Continue</a>
+          {% elseif currentUser.role == 'trainer' %}
+            <a href="/trainer/sessions" class="btn btn-primary">Continue</a>
+          {% else %}
+            <a href="/my-sessions" class="btn btn-primary">Continue</a>
+          {% endif %}
+          <a href="/sessions" class="btn btn-secondary">Browse Workshops</a>
         {% else %}
-          <a href="/my-sessions" class="btn btn-primary">Continue</a>
+          <a href="/sessions" class="btn btn-primary">Browse Workshops</a>
+          <a href="/auth/login" class="btn btn-secondary">Sign In</a>
         {% endif %}
-        <a href="/sessions" class="btn btn-secondary">Browse Workshops</a>
-      {% else %}
-        <a href="/sessions" class="btn btn-primary">Browse Workshops</a>
-        <a href="/auth/login" class="btn btn-secondary">Sign In</a>
-      {% endif %}
+      </div>
+    </div>
+
+    <div class="hero-slider__controls" data-slider-controls role="group" aria-label="Slideshow controls">
+      <button type="button" class="slider-btn" data-slider-prev aria-label="Previous slide">
+        <span aria-hidden="true">&larr;</span>
+      </button>
+      <button type="button" class="slider-btn" data-slider-toggle aria-label="Pause slideshow" aria-pressed="false">
+        <span aria-hidden="true" data-toggle-icon>||</span>
+      </button>
+      <button type="button" class="slider-btn" data-slider-next aria-label="Next slide">
+        <span aria-hidden="true">&rarr;</span>
+      </button>
+      <div class="slider-dots" role="group" aria-label="Choose a slide">
+        {% for slide in heroSlides %}
+          <button
+            type="button"
+            class="slider-dot"
+            data-slider-dot
+            aria-label="Slide {{ loop.index }} of {{ heroSlides.length }}"
+            {% if loop.first %}aria-current="true"{% endif %}
+          >
+            <span class="slider-dot__pip" aria-hidden="true"></span>
+          </button>
+        {% endfor %}
+      </div>
     </div>
   </div>
+
+  <a href="#upcoming-workshops" class="hero-landing__scroll">
+    <span>Upcoming workshops</span>
+    <span aria-hidden="true">&darr;</span>
+  </a>
 </section>
 
 {# ── Signed-in user quick links ───────────────────────────────────── #}
@@ -53,7 +123,7 @@
 {% endif %}
 
 {# ── Upcoming sessions ────────────────────────────────────────────── #}
-<section class="sessions-section" aria-labelledby="sessions-heading">
+<section id="upcoming-workshops" class="sessions-section" aria-labelledby="sessions-heading">
   <h2 id="sessions-heading" class="sessions-section__heading">Upcoming Workshops</h2>
 
   {% set allSessions = sessions | default([]) %}

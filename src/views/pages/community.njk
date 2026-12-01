@@ -1,0 +1,63 @@
+{% extends "layout.njk" %}
+
+{% block content %}
+<div class="content-page">
+  <header class="content-page__header">
+    <h1 class="content-page__title">Community</h1>
+    <p class="content-page__lead">
+      Workshop House brings learners and practitioners together to practice hands-on skills in small, focused groups.
+    </p>
+  </header>
+
+  <section class="content-section" aria-labelledby="trainers-title">
+    <h2 id="trainers-title" class="content-section__title">Meet our trainers</h2>
+    {% if trainers and trainers.length > 0 %}
+      <div class="trainer-grid">
+        {% for trainer in trainers %}
+          <article class="trainer-card" aria-labelledby="trainer-name-{{ loop.index }}">
+            <h3 id="trainer-name-{{ loop.index }}" class="trainer-card__name">{{ trainer.trainer_name }}</h3>
+            <p class="trainer-card__label">Workshops led:</p>
+            <ul class="trainer-card__courses">
+              {% for title in trainer.course_titles %}
+                <li>{{ title }}</li>
+              {% endfor %}
+            </ul>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state" role="status">
+        <p>No trainers are listed yet because no workshop sessions are currently scheduled.</p>
+      </div>
+    {% endif %}
+  </section>
+
+  <section class="content-section" aria-labelledby="guidelines-title">
+    <h2 id="guidelines-title" class="content-section__title">Community guidelines</h2>
+    <ol class="content-steps">
+      <li>Arrive on time so you can check in with your personal QR code or check-in code.</li>
+      <li>Cancel early before a session starts if you cannot attend, so your seat is freed for another learner.</li>
+      <li>Be respectful of fellow learners, trainers, and shared studio tools and spaces.</li>
+      <li>Follow your trainer's instructions during hands-on activities.</li>
+      <li>Check the workshop listing and any trainer announcements for materials or items you are asked to bring.</li>
+    </ol>
+  </section>
+
+  {% if contactEmail %}
+  <section class="content-section" aria-labelledby="contact-title">
+    <h2 id="contact-title" class="content-section__title">Contact us</h2>
+    <p class="prose-block">
+      Have a question about upcoming workshops, studio access, or group bookings? Email our program team at
+      <a href="mailto:{{ contactEmail }}">{{ contactEmail }}</a>.
+    </p>
+  </section>
+  {% endif %}
+
+  <div class="content-page__actions">
+    <a href="/sessions" class="btn btn-primary">Browse Workshops</a>
+    {% if not currentUser %}
+      <a href="/auth/login" class="btn btn-secondary">Sign In</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

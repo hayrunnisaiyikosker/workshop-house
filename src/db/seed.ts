@@ -100,11 +100,11 @@ export async function seed(): Promise<void> {
     const coursesData = [
       {
         title: 'Chunky Knitting for Beginners',
-        description: 'hands-on introduction to hand knitting, from casting on to finishing your first scarf, with wool and wooden needles provided.',
+        description: 'A hands-on introduction to hand knitting, from casting on to finishing your first scarf, with wool and wooden needles provided.',
       },
       {
         title: 'Stained Glass Suncatchers',
-        description: 'cut, foil and solder a small colorful stained glass piece to take home, all tools and glass provided.',
+        description: 'Cut, foil and solder a small colorful stained glass piece to take home, with all tools and glass provided.',
       },
     ];
 
@@ -150,7 +150,7 @@ export async function seed(): Promise<void> {
 
     const pastSessionRes = await client.query<{ id: string }>(
       `INSERT INTO sessions (course_id, trainer_id, starts_at, ends_at, room, capacity, resource_url)
-       VALUES ($1, $2, $3, $4, 'Studio A', 10, 'https://resources.workshophouse.test/past-lab')
+       VALUES ($1, $2, $3, $4, 'Studio A', 10, 'https://example.org/#past-lab')
        RETURNING id`,
       [course1Id, trainerAliceId, pastStart, pastEnd]
     );
@@ -158,7 +158,7 @@ export async function seed(): Promise<void> {
 
     const fullSessionRes = await client.query<{ id: string }>(
       `INSERT INTO sessions (course_id, trainer_id, starts_at, ends_at, room, capacity, resource_url)
-       VALUES ($1, $2, $3, $4, 'Glass Studio', 2, 'https://resources.workshophouse.test/full-session')
+       VALUES ($1, $2, $3, $4, 'Glass Studio', 2, 'https://example.org/#full-session')
        RETURNING id`,
       [course2Id, trainerBobId, fullStart, fullEnd]
     );
@@ -166,7 +166,7 @@ export async function seed(): Promise<void> {
 
     const nearFullSessionRes = await client.query<{ id: string }>(
       `INSERT INTO sessions (course_id, trainer_id, starts_at, ends_at, room, capacity, resource_url)
-       VALUES ($1, $2, $3, $4, 'Craft Hall', 4, 'https://resources.workshophouse.test/near-full')
+       VALUES ($1, $2, $3, $4, 'Craft Hall', 4, 'https://example.org/#near-full')
        RETURNING id`,
       [course1Id, trainerAliceId, nearFullStart, nearFullEnd]
     );
@@ -174,7 +174,7 @@ export async function seed(): Promise<void> {
 
     const upcomingSessionRes = await client.query<{ id: string }>(
       `INSERT INTO sessions (course_id, trainer_id, starts_at, ends_at, room, capacity, resource_url)
-       VALUES ($1, $2, $3, $4, 'Studio B', 20, 'https://resources.workshophouse.test/upcoming')
+       VALUES ($1, $2, $3, $4, 'Studio B', 20, 'https://example.org/#upcoming')
        RETURNING id`,
       [course2Id, trainerBobId, upcomingStart, upcomingEnd]
     );
@@ -256,7 +256,7 @@ export async function seed(): Promise<void> {
     // Announcements
     await client.query(
       `INSERT INTO announcements (session_id, author_id, body)
-       VALUES ($1, $2, 'Welcome everyone! Please bring your preferred knitting needles or glass-cutting tools.')`,
+       VALUES ($1, $2, 'Welcome everyone! Please bring your knitting needles and get ready for a hands-on session with Chunky Knitting for Beginners.')`,
       [nearFullSessionId, trainerAliceId]
     );
 

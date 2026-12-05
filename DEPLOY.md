@@ -61,9 +61,9 @@ Configure these environment variables in your deployment platform:
 - **Runtime**: `Node`
 - **Build Command**:
   ```bash
-  npm run build && npm run migrate && npm run seed
+  npm run build && npm run migrate
   ```
-  *(Note: Running `migrate` and `seed` in the build command ensures your hosted database schema and initial demo data are ready before the service starts).*
+  *(Note: `migrate` applies the schema. Do NOT add `npm run seed` to the build command: seed TRUNCATES all tables and must only be run manually on a non-production database.)*
 - **Start Command**:
   ```bash
   npm start
@@ -90,7 +90,7 @@ Click **Create Web Service**. Render will:
 2. Install dependencies with `npm install`.
 3. Run `npm run build` (compiles TypeScript to `dist/` and copies templates/migrations).
 4. Run `npm run migrate` (applies all schema migrations to your cloud PostgreSQL).
-5. Run `npm run seed` (populates demo courses, sessions, and user accounts).
+5. Skip `npm run seed` in production: it TRUNCATES all tables. Run it manually only on a non-production database.
 6. Start the server with `npm start` (`node dist/server.js`).
 
 ---
@@ -122,9 +122,9 @@ Once deployment completes and status shows **Live**:
 
 2. **Test Demo User Sign In**:
    Navigate to `https://<your-service-name>.onrender.com/auth/login` and test the pre-seeded accounts (password: `Password123!`):
-   - **Coordinator**: `coordinator@workshop.test`
-   - **Trainer**: `trainer1@workshop.test`
-   - **Learner**: `learner1@workshop.test`
+   - **Coordinator**: `coordinator@workshophouse.test`
+   - **Trainer**: `alice.trainer@workshophouse.test`
+   - **Learner**: `charlie.learner@workshophouse.test`
 
 3. **Verify Business Rules in Production**:
    - Learner can enroll in open sessions.

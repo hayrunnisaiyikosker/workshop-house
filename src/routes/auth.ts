@@ -53,15 +53,24 @@ authRouter.post('/login', async (req: Request, res: Response) => {
     });
   }
 
-  // Set session
-  req.session.userId = user.id;
-  req.session.flashSuccess = `Welcome back, ${user.name}!`;
-
-  req.session.save((err) => {
+   // Regenerate session to prevent session fixation
+  req.session.regenerate((err) => {
     if (err) {
-      console.error('Session save error:', err);
+      console.error('Session regenerate error:', err);
+      res.status(500);
+      return res.render('pages/login.njk', {
+        pageTitle: 'Sign In - Workshop House',
+        values: { email: parseResult.data.email },
+      });
     }
-    res.redirect('/');
+    req.session.userId = user.id;
+    req.session.flashSuccess = `Welcome back, ${user.name}!`;
+    req.session.save((saveErr) => {
+      if (saveErr) {
+        console.error('Session save error:', saveErr);
+      }
+      res.redirect('/');
+    });
   });
 });
 

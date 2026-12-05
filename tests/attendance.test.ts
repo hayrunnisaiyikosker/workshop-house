@@ -45,10 +45,6 @@ describe('Phase 3: Attendance & Completion Rules', () => {
       .send({ email: 'charlie.learner@workshophouse.test', password: 'Password123!' });
   });
 
-  afterAll(async () => {
-    await pool.end();
-  });
-
   it('Alice trainer can view attendance roster for her own session', async () => {
     const res = await aliceTrainerAgent.get(
       `/trainer/sessions/${aliceSessionId}/attendance`
@@ -171,5 +167,62 @@ describe('Phase 3: Attendance & Completion Rules', () => {
       [activeEnrollmentId]
     );
     expect(compCheck.rows.length).toBe(0);
+  });
+});
+
+describe('Attendance provenance on learner pages', () => {
+  let dianaLearnerAgent: ReturnType<typeof request.agent>;
+  let charlieLearnerAgent: ReturnType<typeof request.agent>;
+  let pastSessionId: string;
+
+  beforeAll(async () => {
+    await seed();
+
+    const sessionRes = await query<{ id: string }>(
+      "SELECT s.id FROM sessions s JOIN users u ON u.id = s.trainer_id WHERE u.email = 'alice.trainer@workshophouse.test' AND s.room = 'Studio A' LIMIT 1"
+    );
+    pastSessionId = sessionRes.rows[0]!.id;
+
+    dianaLearnerAgent = request.agent(app);
+    await dianaLearnerAgent
+      .post('/auth/login')
+      .send({ email: 'diana.learner@workshophouse.test', password: 'Password123!' });
+
+    charlieLearnerAgent = request.agent(app);
+    await charlieLearnerAgent
+      .post('/auth/login')
+      .send({ email: 'charlie.learner@workshophouse.test', password: 'Password123!' });
+  });
+
+  afterAll(async () => {
+    await pool.end();
+  });
+
+  it('session detail shows "Checked in on ... via QR/code" for code method (Diana)', async () => {
+    const res = await dianaLearnerAgent.get(`/sessions/${pastSessionId}`);
+    expect(res.status).toBe(200);
+    expect(res.text).toContain('Checked in on');
+    expect(res.text).toContain('via QR/code');
+    expect(res.text).not.toContain('Marked attended by trainer');
+  });
+
+  it('session detail shows "Marked attended by trainer on ..." for manual method (Charlie)', async () => {
+    const res = await charlieLearnerAgent.get(`/sessions/${pastSessionId}`);
+    expect(res.status).toBe(200);
+    expect(res.text).toContain('Marked attended by trainer');
+    expect(res.text).not.toContain('Checked in on');
+  });
+
+  it('My Sessions shows "Checked in on ... via QR/code" for code method (Diana)', async () => {
+    const res = await dianaLearnerAgent.get('/my-sessions');
+    expect(res.status).toBe(200);
+    expect(res.text).toContain('Checked in on');
+    expect(res.text).toContain('via QR/code');
+  });
+
+  it('My Sessions shows "Marked attended by trainer on ..." for manual method (Charlie)', async () => {
+    const res = await charlieLearnerAgent.get('/my-sessions');
+    expect(res.status).toBe(200);
+    expect(res.text).toContain('Marked attended by trainer');
   });
 });

@@ -27,22 +27,47 @@ const resourceUrlField = z
       .optional()
   );
 
+// Meeting link (online sessions only): http/https, max 2048 chars.
+const meetingUrlField = z
+  .string()
+  .trim()
+  .optional()
+  .transform((val) => (val === '' ? undefined : val))
+  .pipe(
+    z
+      .string()
+      .url('Enter a full link starting with https://')
+      .refine(
+        (val) => {
+          try {
+            const u = new URL(val);
+            return u.protocol === 'http:' || u.protocol === 'https:';
+          } catch {
+            return false;
+          }
+        },
+        { message: 'Enter a full link starting with https://' }
+      )
+      .refine((val) => val.length <= 2048, {
+        message: 'Meeting link must not exceed 2048 characters',
+      })
+      .optional()
+  );
+
 export const sessionSchema = z
   .object({
     course_id: z.string().uuid('Please select a valid course'),
     trainer_id: z.string().uuid('Please select a valid trainer'),
     starts_at: z.string().min(1, 'Start date and time is required'),
     ends_at: z.string().min(1, 'End date and time is required'),
-    room: z
-      .string()
-      .trim()
-      .min(1, 'Room is required')
-      .max(100, 'Room cannot exceed 100 characters'),
+    delivery_mode: z.enum(['in_person', 'online']).default('in_person'),
+    room: z.string().trim().max(100, 'Room cannot exceed 100 characters').optional(),
     capacity: z.coerce
       .number({ invalid_type_error: 'Capacity must be a valid number' })
       .int('Capacity must be an integer')
       .positive('Capacity must be greater than 0'),
     resource_url: resourceUrlField,
+    meeting_url: meetingUrlField,
   })
   .refine(
     (data) => {
@@ -54,7 +79,22 @@ export const sessionSchema = z
       message: 'End date and time must be after the start date and time',
       path: ['ends_at'],
     }
-  );
+  )
+  .refine(
+    (data) => {
+      // Room is required for in-person sessions, optional for online.
+      if (data.delivery_mode === 'in_person' && !data.room) return false;
+      return true;
+    },
+    { message: 'Room is required', path: ['room'] }
+  )
+  .transform((data) => {
+    // meeting_url is only meaningful for online sessions; clear it for in_person.
+    if (data.delivery_mode === 'in_person') {
+      data.meeting_url = undefined;
+    }
+    return { ...data };
+  });
 
 export type SessionInput = z.infer<typeof sessionSchema>;
 

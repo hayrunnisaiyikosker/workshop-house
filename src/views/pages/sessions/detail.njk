@@ -21,6 +21,16 @@
         <p style="margin: 0.25rem 0 0 0;">{{ session.room }}</p>
       </div>
       <div>
+        <p style="margin: 0; font-weight: 700;">Delivery</p>
+        <p style="margin: 0.25rem 0 0 0;">
+          {% if session.delivery_mode == 'online' %}
+            <span style="display: inline-flex; align-items: center; gap: 0.25rem;">💻 Online</span>
+          {% else %}
+            <span style="display: inline-flex; align-items: center; gap: 0.25rem;">🏢 In person</span>
+          {% endif %}
+        </p>
+      </div>
+      <div>
         <p style="margin: 0; font-weight: 700;">Start Time</p>
         <p style="margin: 0.25rem 0 0 0;">{{ session.starts_at | formatDate }}</p>
       </div>
@@ -68,6 +78,27 @@
         </p>
       {% endif %}
     </div>
+
+    <!-- Online join link: only for online sessions; visible to enrolled learners/trainer/coordinator -->
+    {% if session.delivery_mode == 'online' and session.meeting_url %}
+      <div style="margin-top: 2rem; padding-top: 1rem; border-top: 2px solid var(--color-border);">
+        <h3>Online Attendance</h3>
+        {% if session.can_view_meeting_link and session.meeting_url_is_safe %}
+          <p>
+            <a
+              href="{{ session.meeting_url }}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-primary"
+            >
+              Join link <span class="visually-hidden">(opens in new tab)</span> &rarr;
+            </a>
+          </p>
+        {% else %}
+          <p style="color: var(--color-text-muted);">The link is shared after you enroll.</p>
+        {% endif %}
+      </div>
+    {% endif %}
 
     <!-- Announcements -->
     {% if announcements and announcements.length > 0 %}
@@ -138,7 +169,8 @@
                   Show this QR or code to your trainer when you arrive; the trainer checks you in on the check-in screen.
                 </p>
                 <p style="margin: 0.25rem 0 0 0; font-size: 0.9375rem; color: var(--color-text-muted);">
-                  <strong>When &amp; Where:</strong> {{ session.starts_at | formatDate }}{% if session.room %} &bull; {{ session.room }}{% endif %}
+                  <strong>When &amp; Where:</strong> {{ session.starts_at | formatDate }}
+                  {% if session.delivery_mode == 'online' %} &bull; Online{% elif session.room %} &bull; {{ session.room }}{% endif %}
                 </p>
               </div>
             </div>

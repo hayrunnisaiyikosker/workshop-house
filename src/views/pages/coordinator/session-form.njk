@@ -106,6 +106,40 @@
       ) }}
     </div>
 
+    <!-- Delivery mode -->
+    <div class="form-group">
+      <label for="delivery_mode" class="form-label">
+        Delivery <span aria-hidden="true">*</span>
+      </label>
+      <p id="delivery_mode-hint" class="form-hint">In-person sessions meet in the room; online sessions use the meeting link below.</p>
+      {% if errors and errors.byField.delivery_mode %}
+        <span id="delivery_mode-error" class="field-error" role="alert">
+          <span aria-hidden="true">&#9888; </span>{{ errors.byField.delivery_mode.message }}
+        </span>
+      {% endif %}
+      <select
+        id="delivery_mode"
+        name="delivery_mode"
+        class="form-select"
+        required
+        aria-required="true"
+        {% if errors and errors.byField.delivery_mode %}aria-invalid="true" aria-describedby="delivery_mode-hint delivery_mode-error"{% else %}aria-describedby="delivery_mode-hint"{% endif %}
+      >
+        <option value="in_person" {% if values and values.delivery_mode == 'in_person' %}selected{% endif %}>In person</option>
+        <option value="online" {% if values and values.delivery_mode == 'online' %}selected{% endif %}>Online</option>
+      </select>
+    </div>
+
+    {{ forms.input(
+      name="meeting_url",
+      label="Meeting Link (Optional)",
+      type="url",
+      value=values.meeting_url if values and values.meeting_url else "",
+      error=errors.byField.meeting_url if errors else null,
+      required=false,
+      hint="Online sessions only. Full link starting with https:// (max 2048 characters). Cleared for in-person sessions."
+    ) }}
+
     {{ forms.input(
       name="resource_url",
       label="Course Resource Link (Optional)",

@@ -32,7 +32,11 @@ export interface SessionDetail {
   remaining_seats: number;
   resource_url: string | null;
   resource_url_is_safe: boolean;
+  delivery_mode: string;
+  meeting_url: string | null;
+  meeting_url_is_safe: boolean;
   can_view_resource?: boolean;
+  can_view_meeting_link?: boolean;
   my_enrollment_status?: 'active' | 'cancelled' | null;
   my_enrollment_id?: string | null;
   my_checkin_code?: string | null;
@@ -91,6 +95,8 @@ export async function listSessions(currentUserId?: string): Promise<SessionDetai
       COALESCE(e_count.active_count, 0)::int AS active_enrollments,
       (s.capacity - COALESCE(e_count.active_count, 0))::int AS remaining_seats,
       s.resource_url,
+      s.delivery_mode,
+      s.meeting_url,
       s.created_at,
       my_e.status AS my_enrollment_status,
       my_e.id AS my_enrollment_id,
@@ -116,6 +122,7 @@ export async function listSessions(currentUserId?: string): Promise<SessionDetai
   return result.rows.map((r) => ({
     ...r,
     resource_url_is_safe: isSafeHttpUrl(r.resource_url),
+    meeting_url_is_safe: isSafeHttpUrl(r.meeting_url),
   }));
 }
 
@@ -140,6 +147,8 @@ export async function getSessionById(
       COALESCE(e_count.active_count, 0)::int AS active_enrollments,
       (s.capacity - COALESCE(e_count.active_count, 0))::int AS remaining_seats,
       s.resource_url,
+      s.delivery_mode,
+      s.meeting_url,
       s.created_at,
       my_e.status AS my_enrollment_status,
       my_e.id AS my_enrollment_id,
@@ -182,23 +191,29 @@ export async function getSessionById(
     session.resource_url && (isCoordinator || isSessionTrainer || isActivelyEnrolled)
   );
   session.resource_url_is_safe = isSafeHttpUrl(session.resource_url);
+  session.meeting_url_is_safe = isSafeHttpUrl(session.meeting_url);
+  session.can_view_meeting_link = Boolean(
+    session.meeting_url && (isCoordinator || isSessionTrainer || isActivelyEnrolled)
+  );
 
   return session;
 }
 
 export async function createSession(data: SessionInput): Promise<SessionDetail> {
   const result = await query<{ id: string }>(
-    `INSERT INTO sessions (course_id, trainer_id, starts_at, ends_at, room, capacity, resource_url)
-     VALUES ($1, $2, $3, $4, $5, $6, $7)
+    `INSERT INTO sessions (course_id, trainer_id, starts_at, ends_at, room, capacity, resource_url, delivery_mode, meeting_url)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
      RETURNING id`,
     [
       data.course_id,
       data.trainer_id,
       new Date(data.starts_at),
       new Date(data.ends_at),
-      data.room,
+      data.room ?? '',
       data.capacity,
       data.resource_url || null,
+      data.delivery_mode,
+      data.meeting_url || null,
     ]
   );
 
@@ -244,16 +259,18 @@ export async function updateSession(id: string, data: SessionInput): Promise<Upd
 
     await client.query(
       `UPDATE sessions
-       SET course_id = $1, trainer_id = $2, starts_at = $3, ends_at = $4, room = $5, capacity = $6, resource_url = $7
-       WHERE id = $8`,
+       SET course_id = $1, trainer_id = $2, starts_at = $3, ends_at = $4, room = $5, capacity = $6, resource_url = $7, delivery_mode = $8, meeting_url = $9
+       WHERE id = $10`,
       [
         data.course_id,
         data.trainer_id,
         new Date(data.starts_at),
         new Date(data.ends_at),
-        data.room,
+        data.room ?? '',
         data.capacity,
         data.resource_url || null,
+        data.delivery_mode,
+        data.meeting_url || null,
         id,
       ]
     );
@@ -321,6 +338,8 @@ export async function listTrainerSessions(trainerId: string): Promise<SessionDet
       COALESCE(e_count.active_count, 0)::int AS active_enrollments,
       (s.capacity - COALESCE(e_count.active_count, 0))::int AS remaining_seats,
       s.resource_url,
+      s.delivery_mode,
+      s.meeting_url,
       s.created_at
     FROM sessions s
     JOIN courses c ON c.id = s.course_id
@@ -340,5 +359,6 @@ export async function listTrainerSessions(trainerId: string): Promise<SessionDet
     ...r,
     can_view_resource: Boolean(r.resource_url),
     resource_url_is_safe: isSafeHttpUrl(r.resource_url),
+    meeting_url_is_safe: isSafeHttpUrl(r.meeting_url),
   }));
 }

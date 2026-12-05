@@ -158,8 +158,8 @@
           <dd>{{ featured.starts_at | formatDate }}</dd>
         </div>
         <div class="session-card__meta-item">
-          <dt>Room</dt>
-          <dd>{{ featured.room }}</dd>
+          <dt>Delivery</dt>
+          <dd>{% if featured.delivery_mode == 'online' %}💻 Online{% else %}🏢 In person{% if featured.room %} &bull; {{ featured.room }}{% endif %}{% endif %}</dd>
         </div>
         <div class="session-card__meta-item">
           <dt>Trainer</dt>
@@ -193,7 +193,7 @@
               <h3 id="session-title-{{ loop.index }}" class="session-card__title">{{ session.course_title }}</h3>
               <p class="session-card__desc">{{ session.course_description | truncate(80) }}</p>
               <div class="session-card__footer">
-                <span class="session-card__meta-inline">{{ session.starts_at | formatDate }} &bull; {{ session.trainer_name }}</span>
+                <span class="session-card__meta-inline">{{ session.starts_at | formatDate }} &bull; {{ session.trainer_name }} &bull; {% if session.delivery_mode == 'online' %}💻 Online{% else %}🏢 In person{% endif %}</span>
                 <a href="/sessions/{{ session.id }}" class="btn btn-secondary session-card__cta-sm">View</a>
               </div>
             </article>

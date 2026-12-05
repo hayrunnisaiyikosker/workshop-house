@@ -37,7 +37,7 @@
             <td class="nowrap">
               {{ s.starts_at | formatDate }} &ndash; {{ s.ends_at | formatDate }}
             </td>
-            <td>{{ s.room }}</td>
+            <td>{% if s.delivery_mode == 'online' %}💻 Online{% else %}🏢 In person{% if s.room %} &bull; {{ s.room }}{% endif %}{% endif %}</td>
             <td>
               {% if s.remaining_seats <= 0 %}
                 <span style="color: var(--color-error-text); font-weight: 700;">Full (0 of {{ s.capacity }})</span>

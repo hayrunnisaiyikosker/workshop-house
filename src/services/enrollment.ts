@@ -50,6 +50,12 @@ export interface LearnerEnrollmentItem {
   /** resource_url is NULL when enrollment is not active (BR-08 fix). */
   resource_url: string | null;
   resource_url_is_safe: boolean;
+  /** Delivery mode of the session. */
+  delivery_mode: string;
+  /** Online meeting link (only set when delivery_mode = online). */
+  meeting_url: string | null;
+  meeting_url_is_safe: boolean;
+  can_view_meeting_link: boolean;
   can_view_resource: boolean;
   attendance_status: 'attended' | 'absent' | null;
   attendance_method: 'manual' | 'code' | null;
@@ -250,6 +256,8 @@ export async function listLearnerEnrollments(learnerId: string): Promise<Learner
       c.description AS course_description,
       u.name AS trainer_name,
       s.room,
+      s.delivery_mode,
+      s.meeting_url,
       s.starts_at,
       s.ends_at,
       s.capacity,
@@ -292,5 +300,8 @@ export async function listLearnerEnrollments(learnerId: string): Promise<Learner
   return result.rows.map((r) => ({
     ...r,
     resource_url_is_safe: isSafeHttpUrl(r.resource_url),
+    meeting_url_is_safe: isSafeHttpUrl(r.meeting_url),
+    // My Sessions is learner-only: the join link is visible only for an active enrollment.
+    can_view_meeting_link: r.status === 'active',
   }));
 }

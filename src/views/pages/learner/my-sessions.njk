@@ -67,7 +67,26 @@
             </td>
             <td>
               <div class="nowrap">{{ e.starts_at | formatDate }}</div>
-              {% if e.room %}<small style="color: var(--color-text-muted);">{{ e.room }}</small>{% endif %}
+              {% if e.delivery_mode == 'online' %}
+                <small style="display: block; color: var(--color-text-muted);">💻 Online</small>
+              {% else %}
+                <small style="display: block; color: var(--color-text-muted);">🏢 In person{% if e.room %} &bull; {{ e.room }}{% endif %}</small>
+              {% endif %}
+              {% if e.delivery_mode == 'online' and e.meeting_url %}
+                {% if e.can_view_meeting_link and e.meeting_url_is_safe %}
+                  <a
+                    href="{{ e.meeting_url }}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn btn-secondary nowrap"
+                    style="margin-top: 0.25rem; min-height: 40px; padding: 0.25rem 0.75rem;"
+                  >
+                    Join link <span class="visually-hidden">(opens in new tab)</span>
+                  </a>
+                {% else %}
+                  <small style="display: block; color: var(--color-text-muted);">The link is shared after you enroll.</small>
+                {% endif %}
+              {% endif %}
             </td>
             <td>{{ e.trainer_name }}</td>
             <td>
@@ -84,7 +103,7 @@
                       Show this QR or code to your trainer when you arrive; the trainer checks you in on the check-in screen.
                     </small>
                     <small style="display: block; color: var(--color-text-muted); margin-top: 0.15rem;">
-                      {{ e.starts_at | formatDate }}{% if e.room %} &bull; {{ e.room }}{% endif %}
+                      {{ e.starts_at | formatDate }}{% if e.delivery_mode == 'online' %} &bull; Online{% elif e.room %} &bull; {{ e.room }}{% endif %}
                     </small>
                   </div>
                 </div>

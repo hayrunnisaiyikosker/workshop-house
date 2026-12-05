@@ -1,3 +1,4 @@
+import type { SessionFilters } from '../validation/sessionFilters.js';
 import { query, getClient } from '../db/pool.js';
 import type { SessionInput } from '../validation/sessions.js';
 
@@ -361,4 +362,107 @@ export async function listTrainerSessions(trainerId: string): Promise<SessionDet
     resource_url_is_safe: isSafeHttpUrl(r.resource_url),
     meeting_url_is_safe: isSafeHttpUrl(r.meeting_url),
   }));
+}
+export const SESSIONS_PER_PAGE = 6;
+
+export interface SessionPage {
+  items: SessionDetail[];
+  total: number;
+  page: number;
+  pageCount: number;
+  firstItem: number;
+  lastItem: number;
+}
+
+export interface CourseOption {
+  id: string;
+  title: string;
+}
+
+export async function listCourseOptions(): Promise<CourseOption[]> {
+  const result = await query<CourseOption>('SELECT id, title FROM courses ORDER BY title ASC');
+  return result.rows;
+}
+
+export async function listSessionsPage(
+  filters: SessionFilters,
+  currentUserId?: string
+): Promise<SessionPage> {
+  const params: unknown[] = [currentUserId || null];
+  const where: string[] = [];
+  const add = (value: unknown): string => {
+    params.push(value);
+    return `$${params.length}`;
+  };
+
+  if (filters.q) {
+    const p = add(`%${filters.q.replace(/[\\%_]/g, '\\$&')}%`);
+    where.push(`(c.title ILIKE ${p} OR c.description ILIKE ${p})`);
+  }
+  if (filters.delivery) where.push(`s.delivery_mode = ${add(filters.delivery)}`);
+  if (filters.from) where.push(`s.starts_at >= ${add(filters.from)}::date`);
+  if (filters.to) where.push(`s.starts_at < (${add(filters.to)}::date + 1)`);
+  if (filters.course) where.push(`s.course_id = ${add(filters.course)}::uuid`);
+  if (filters.free) where.push('(s.capacity - COALESCE(e_count.active_count, 0)) > 0');
+
+  const fromSql = `
+    FROM sessions s
+    JOIN courses c ON c.id = s.course_id
+    JOIN users u ON u.id = s.trainer_id
+    LEFT JOIN (
+      SELECT session_id, COUNT(*) AS active_count
+      FROM enrollments
+      WHERE status = 'active'
+      GROUP BY session_id
+    ) e_count ON e_count.session_id = s.id
+    LEFT JOIN (
+      SELECT id, session_id, status, checkin_code
+      FROM enrollments
+      WHERE learner_id = $1
+    ) my_e ON my_e.session_id = s.id
+    ${where.length ? 'WHERE ' + where.join(' AND ') : ''}
+  `;
+
+  const countRes = await query<{ count: string }>(
+    `SELECT COUNT(*) AS count ${fromSql}`,
+    [...params]
+  );
+  const total = parseInt(countRes.rows[0]?.count ?? '0', 10);
+  const pageCount = Math.max(1, Math.ceil(total / SESSIONS_PER_PAGE));
+  const page = Math.min(filters.page, pageCount);
+
+  const limitP = add(SESSIONS_PER_PAGE);
+  const offsetP = add((page - 1) * SESSIONS_PER_PAGE);
+
+  const rowsRes = await query<SessionDetail>(
+    `SELECT
+       s.id, s.course_id, c.title AS course_title, c.description AS course_description,
+       s.trainer_id, u.name AS trainer_name, u.email AS trainer_email,
+       s.starts_at, s.ends_at, s.room, s.capacity,
+       COALESCE(e_count.active_count, 0)::int AS active_enrollments,
+       (s.capacity - COALESCE(e_count.active_count, 0))::int AS remaining_seats,
+       s.resource_url, s.delivery_mode, s.meeting_url, s.created_at,
+       my_e.status AS my_enrollment_status,
+       my_e.id AS my_enrollment_id,
+       my_e.checkin_code AS my_checkin_code
+     ${fromSql}
+     ORDER BY s.starts_at ASC, s.id ASC
+     LIMIT ${limitP} OFFSET ${offsetP}`,
+    params
+  );
+
+  const items = rowsRes.rows.map((r) => ({
+    ...r,
+    resource_url_is_safe: isSafeHttpUrl(r.resource_url),
+    meeting_url_is_safe: isSafeHttpUrl(r.meeting_url),
+  }));
+
+  return {
+    items,
+    total,
+    page,
+    pageCount,
+    firstItem: total === 0 ? 0 : (page - 1) * SESSIONS_PER_PAGE + 1,
+    lastItem: (page - 1) * SESSIONS_PER_PAGE + items.length,
+  };
 }

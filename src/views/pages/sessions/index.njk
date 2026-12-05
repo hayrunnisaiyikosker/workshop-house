@@ -9,11 +9,69 @@
   {% endif %}
 </div>
 
-{% if sessions.length === 0 %}
-  <div class="card">
-    <p>No workshop sessions are currently scheduled. Please check back later.</p>
+<form method="get" action="/sessions" class="filter-form" aria-labelledby="filters-heading">
+  <h2 id="filters-heading" class="visually-hidden">Filter workshops</h2>
+  {% if filters.view == 'list' %}<input type="hidden" name="view" value="list">{% endif %}
+
+  <div class="filter-field">
+    <label for="f-q">Keyword</label>
+    <input id="f-q" name="q" type="search" maxlength="100" value="{{ filters.q }}">
   </div>
-{% else %}
+  <div class="filter-field">
+    <label for="f-delivery">Delivery</label>
+    <select id="f-delivery" name="delivery">
+      <option value="">Any</option>
+      <option value="in_person"{% if filters.delivery == 'in_person' %} selected{% endif %}>In person</option>
+      <option value="online"{% if filters.delivery == 'online' %} selected{% endif %}>Online</option>
+    </select>
+  </div>
+  <div class="filter-field">
+    <label for="f-course">Course</label>
+    <select id="f-course" name="course">
+      <option value="">All courses</option>
+      {% for c in courses %}
+        <option value="{{ c.id }}"{% if filters.course == c.id %} selected{% endif %}>{{ c.title }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="filter-field">
+    <label for="f-from">From date</label>
+    <input id="f-from" name="from" type="date" value="{{ filters.from }}">
+  </div>
+  <div class="filter-field">
+    <label for="f-to">To date</label>
+    <input id="f-to" name="to" type="date" value="{{ filters.to }}">
+  </div>
+  <div class="filter-field filter-check">
+    <input id="f-free" name="free" type="checkbox" value="1"{% if filters.free %} checked{% endif %}>
+    <label for="f-free">Only sessions with free seats</label>
+  </div>
+  <div class="filter-actions">
+    <button type="submit" class="btn btn-primary">Apply filters</button>
+    <a href="{{ clearHref }}" class="btn btn-secondary">Clear filters</a>
+  </div>
+</form>
+
+<div class="list-toolbar">
+  <p class="result-count" role="status" aria-live="polite">
+    {{ result.total }} workshop{% if result.total != 1 %}s{% endif %} found
+  </p>
+  <nav aria-label="View" class="view-switch">
+    <span>View:</span>
+    <a href="{{ cardsHref }}" class="btn btn-secondary"{% if filters.view == 'cards' %} aria-current="true"{% endif %}>Cards</a>
+    <a href="{{ listHref }}" class="btn btn-secondary"{% if filters.view == 'list' %} aria-current="true"{% endif %}>List</a>
+  </nav>
+</div>
+
+{% if result.total == 0 %}
+  <div class="card">
+    {% if hasFilters %}
+      <p>No workshops match your filters. Try removing a filter or <a href="{{ clearHref }}">clear all filters</a>.</p>
+    {% else %}
+      <p>No workshop sessions are currently scheduled. Please check back later.</p>
+    {% endif %}
+  </div>
+{% elseif filters.view == 'list' %}
   <div class="table-responsive">
     <table aria-label="List of available workshop sessions">
       <thead>
@@ -21,22 +79,18 @@
           <th scope="col">Course</th>
           <th scope="col">Trainer</th>
           <th scope="col">Schedule</th>
-          <th scope="col">Room</th>
+          <th scope="col">Where</th>
           <th scope="col">Seats Free</th>
           <th scope="col">Your Status</th>
           <th scope="col">Action</th>
         </tr>
       </thead>
       <tbody>
-        {% for s in sessions %}
-          <tr>
-            <td>
-              <strong><a href="/sessions/{{ s.id }}">{{ s.course_title }}</a></strong>
-            </td>
+        {% for s in result.items %}
+          <tr data-delivery="{{ s.delivery_mode }}">
+            <td><strong><a href="/sessions/{{ s.id }}">{{ s.course_title }}</a></strong></td>
             <td>{{ s.trainer_name }}</td>
-            <td class="nowrap">
-              {{ s.starts_at | formatDate }} &ndash; {{ s.ends_at | formatDate }}
-            </td>
+            <td class="nowrap">{{ s.starts_at | formatDate }} &ndash; {{ s.ends_at | formatDate }}</td>
             <td>{% if s.delivery_mode == 'online' %}💻 Online{% else %}🏢 In person{% if s.room %} &bull; {{ s.room }}{% endif %}{% endif %}</td>
             <td>
               {% if s.remaining_seats <= 0 %}
@@ -52,15 +106,60 @@
                 <span style="color: var(--color-text-muted);">Not enrolled</span>
               {% endif %}
             </td>
-            <td>
-              <a href="/sessions/{{ s.id }}" class="btn btn-secondary" style="min-height: 36px; padding: 0.35rem 0.75rem;">
-                Details
-              </a>
-            </td>
+            <td><a href="/sessions/{{ s.id }}" class="btn btn-secondary" style="min-height: 36px; padding: 0.35rem 0.75rem;">Details</a></td>
           </tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
+{% else %}
+  <ul class="session-grid">
+    {% for s in result.items %}
+      <li class="card session-card" data-delivery="{{ s.delivery_mode }}">
+        <h2 class="session-card-title"><a href="/sessions/{{ s.id }}">{{ s.course_title }}</a></h2>
+        <p>{% if s.delivery_mode == 'online' %}💻 Online{% else %}🏢 In person{% if s.room %} &bull; {{ s.room }}{% endif %}{% endif %}</p>
+        <p>{{ s.starts_at | formatDate }} &ndash; {{ s.ends_at | formatDate }}</p>
+        <p>Trainer: {{ s.trainer_name }}</p>
+        <p>
+          {% if s.remaining_seats <= 0 %}
+            <strong style="color: var(--color-error-text);">Full (0 of {{ s.capacity }})</strong>
+          {% else %}
+            <strong>{{ s.remaining_seats }} of {{ s.capacity }} seats free</strong>
+          {% endif %}
+        </p>
+        <p>
+          {% if s.my_enrollment_status %}
+            {{ badges.badge(s.my_enrollment_status) }}
+          {% else %}
+            <span style="color: var(--color-text-muted);">Not enrolled</span>
+          {% endif %}
+        </p>
+        <a href="/sessions/{{ s.id }}" class="btn btn-secondary">Details</a>
+      </li>
+    {% endfor %}
+  </ul>
+{% endif %}
+
+{% if result.total > 0 %}
+  <nav aria-label="Pagination" class="pagination">
+    <p class="pagination-summary">Showing {{ result.firstItem }}-{{ result.lastItem }} of {{ result.total }}</p>
+    <ul class="pagination-list">
+      <li>
+        {% if prevHref %}<a href="{{ prevHref }}" class="btn btn-secondary">Previous</a>
+        {% else %}<span class="btn btn-secondary" aria-disabled="true">Previous</span>{% endif %}
+      </li>
+      {% for p in pages %}
+        <li>
+          {% if p.ellipsis %}<span aria-hidden="true">&hellip;</span>
+          {% elseif p.current %}<a href="{{ p.href }}" class="btn btn-primary" aria-current="page"><span class="visually-hidden">Page </span>{{ p.n }}</a>
+          {% else %}<a href="{{ p.href }}" class="btn btn-secondary"><span class="visually-hidden">Page </span>{{ p.n }}</a>{% endif %}
+        </li>
+      {% endfor %}
+      <li>
+        {% if nextHref %}<a href="{{ nextHref }}" class="btn btn-secondary">Next</a>
+        {% else %}<span class="btn btn-secondary" aria-disabled="true">Next</span>{% endif %}
+      </li>
+    </ul>
+  </nav>
 {% endif %}
 {% endblock %}

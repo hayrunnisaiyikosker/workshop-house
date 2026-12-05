@@ -1352,3 +1352,19 @@ tbody tr:hover {
   max-width: 480px;
   margin: 0 auto;
 }
+
+/* Session list: filters, views, pagination */
+.filter-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; align-items: end; margin-bottom: 1.5rem; padding: 1rem; border: 1px solid var(--color-border); border-radius: var(--border-radius); background: var(--color-surface); }
+.filter-field { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; }
+.filter-field input:not([type="checkbox"]), .filter-field select { min-height: 44px; }
+.filter-check { flex-direction: row; align-items: center; gap: 0.5rem; }
+.filter-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.list-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.view-switch { display: flex; align-items: center; gap: 0.5rem; }
+.view-switch a[aria-current="true"] { font-weight: 700; text-decoration: underline; }
+.session-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; }
+.session-card p { margin: 0.25rem 0; }
+.session-card-title { font-size: 1.25rem; margin: 0 0 0.5rem; }
+.pagination { margin-top: 1.5rem; }
+.pagination-list { list-style: none; margin: 0.5rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.pagination [aria-disabled="true"] { opacity: 0.6; cursor: not-allowed; }

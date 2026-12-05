@@ -1,6 +1,21 @@
 import { query, getClient } from '../db/pool.js';
 import type { SessionInput } from '../validation/sessions.js';
 
+/**
+ * Check whether a URL is safe to render as a clickable link.
+ * Only http: and https: protocols are allowed; everything else (javascript:,
+ * data:, ftp:, scheme-less, etc.) returns false.
+ */
+export function isSafeHttpUrl(url: string | null | undefined): boolean {
+  if (!url) return false;
+  try {
+    const u = new URL(url);
+    return u.protocol === 'http:' || u.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
 export interface SessionDetail {
   id: string;
   course_id: string;
@@ -16,6 +31,7 @@ export interface SessionDetail {
   active_enrollments: number;
   remaining_seats: number;
   resource_url: string | null;
+  resource_url_is_safe: boolean;
   can_view_resource?: boolean;
   my_enrollment_status?: 'active' | 'cancelled' | null;
   my_enrollment_id?: string | null;
@@ -97,7 +113,10 @@ export async function listSessions(currentUserId?: string): Promise<SessionDetai
   `;
 
   const result = await query<SessionDetail>(sql, [currentUserId || null]);
-  return result.rows;
+  return result.rows.map((r) => ({
+    ...r,
+    resource_url_is_safe: isSafeHttpUrl(r.resource_url),
+  }));
 }
 
 export async function getSessionById(
@@ -162,6 +181,7 @@ export async function getSessionById(
   session.can_view_resource = Boolean(
     session.resource_url && (isCoordinator || isSessionTrainer || isActivelyEnrolled)
   );
+  session.resource_url_is_safe = isSafeHttpUrl(session.resource_url);
 
   return session;
 }
@@ -319,5 +339,6 @@ export async function listTrainerSessions(trainerId: string): Promise<SessionDet
   return result.rows.map((r) => ({
     ...r,
     can_view_resource: Boolean(r.resource_url),
+    resource_url_is_safe: isSafeHttpUrl(r.resource_url),
   }));
 }

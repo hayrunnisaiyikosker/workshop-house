@@ -14,7 +14,7 @@
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 1.5rem;">
       <div>
         <p style="margin: 0; font-weight: 700;">Trainer</p>
-        <p style="margin: 0.25rem 0 0 0;">{{ session.trainer_name }} ({{ session.trainer_email }})</p>
+        <p style="margin: 0.25rem 0 0 0;">{{ session.trainer_name }}</p>
       </div>
       <div>
         <p style="margin: 0; font-weight: 700;">Location & Room</p>
@@ -22,11 +22,11 @@
       </div>
       <div>
         <p style="margin: 0; font-weight: 700;">Start Time</p>
-        <p style="margin: 0.25rem 0 0 0;">{{ session.starts_at }}</p>
+        <p style="margin: 0.25rem 0 0 0;">{{ session.starts_at | formatDate }}</p>
       </div>
       <div>
         <p style="margin: 0; font-weight: 700;">End Time</p>
-        <p style="margin: 0.25rem 0 0 0;">{{ session.ends_at }}</p>
+        <p style="margin: 0.25rem 0 0 0;">{{ session.ends_at | formatDate }}</p>
       </div>
       <div>
         <p style="margin: 0; font-weight: 700;">Total Capacity</p>
@@ -44,18 +44,22 @@
     <div style="margin-top: 2rem; padding-top: 1rem; border-top: 2px solid var(--color-border);">
       <h3>Course Materials & Resources</h3>
       {% if session.can_view_resource %}
-        <p>
-          <a
-            href="{{ session.resource_url }}"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="btn btn-secondary"
-            data-materials-trigger
-            data-course-title="{{ session.course_title }}"
-          >
-            Access course materials <span class="visually-hidden">(opens in new tab)</span> &rarr;
-          </a>
-        </p>
+        {% if session.resource_url_is_safe %}
+          <p>
+            <a
+              href="{{ session.resource_url }}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-secondary"
+              data-materials-trigger
+              data-course-title="{{ session.course_title }}"
+            >
+              Access course materials <span class="visually-hidden">(opens in new tab)</span> &rarr;
+            </a>
+          </p>
+        {% else %}
+          <p style="color: var(--color-text-muted);">Materials link unavailable</p>
+        {% endif %}
       {% elseif not session.resource_url %}
         <p style="color: var(--color-text-muted);">No external course resource link has been posted for this session yet.</p>
       {% else %}
@@ -134,7 +138,7 @@
                   Show this QR or code to your trainer when you arrive; the trainer checks you in on the check-in screen.
                 </p>
                 <p style="margin: 0.25rem 0 0 0; font-size: 0.9375rem; color: var(--color-text-muted);">
-                  <strong>When &amp; Where:</strong> {{ session.starts_at | formatDate }} &bull; {{ session.room }}
+                  <strong>When &amp; Where:</strong> {{ session.starts_at | formatDate }}{% if session.room %} &bull; {{ session.room }}{% endif %}
                 </p>
               </div>
             </div>

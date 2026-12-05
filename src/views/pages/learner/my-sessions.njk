@@ -67,7 +67,7 @@
             </td>
             <td>
               <div class="nowrap">{{ e.starts_at | formatDate }}</div>
-              <small style="color: var(--color-text-muted);">{{ e.room }}</small>
+              {% if e.room %}<small style="color: var(--color-text-muted);">{{ e.room }}</small>{% endif %}
             </td>
             <td>{{ e.trainer_name }}</td>
             <td>
@@ -84,7 +84,7 @@
                       Show this QR or code to your trainer when you arrive; the trainer checks you in on the check-in screen.
                     </small>
                     <small style="display: block; color: var(--color-text-muted); margin-top: 0.15rem;">
-                      {{ e.starts_at | formatDate }} &bull; {{ e.room }}
+                      {{ e.starts_at | formatDate }}{% if e.room %} &bull; {{ e.room }}{% endif %}
                     </small>
                   </div>
                 </div>
@@ -94,17 +94,21 @@
             </td>
             <td>
               {% if e.can_view_resource %}
-                <a
-                  href="{{ e.resource_url }}"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="btn btn-secondary nowrap"
-                  data-materials-trigger
-                  data-course-title="{{ e.course_title }}"
-                  style="min-height: 44px; padding: 0.25rem 0.75rem;"
-                >
-                  Access course materials <span class="visually-hidden">(opens in new tab)</span>
-                </a>
+                {% if e.resource_url_is_safe %}
+                  <a
+                    href="{{ e.resource_url }}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn btn-secondary nowrap"
+                    data-materials-trigger
+                    data-course-title="{{ e.course_title }}"
+                    style="min-height: 44px; padding: 0.25rem 0.75rem;"
+                  >
+                    Access course materials <span class="visually-hidden">(opens in new tab)</span>
+                  </a>
+                {% else %}
+                  <span style="color: var(--color-text-muted); font-size: 0.875rem;">Materials link unavailable</span>
+                {% endif %}
               {% else %}
                 <span style="color: var(--color-text-muted); font-size: 0.875rem;">Not available</span>
               {% endif %}

@@ -314,3 +314,12 @@ Update the parent proposal only if:
 | Next screens | Login -> Session list -> Session detail -> My Sessions -> Trainer overview -> Check-in -> Attendance -> Dashboard -> Forms |
 | Audit status | Color contrasts computed; post-implementation Playwright + axe audit not yet audited |
 | Parent document | `02-design-proposals.md` remains valid; no material changes needed |
+
+## 9. Session Detail Template Formatting Decisions
+
+| Decision | Detail | Audit Status |
+|----------|--------|--------------|
+| Date formatting | `formatDate` filter applied to `starts_at` and `ends_at` in session detail meta grid and enrollment box; raw JS date strings no longer printed | not yet audited |
+| Trainer display | Trainer name only (`{{ session.trainer_name }}`); email omitted as no FR-01 through FR-25 requires trainer contact details to be displayed | not yet audited |
+| Conditional room | "When & Where" bullet and room printed only when `session.room` / `e.room` is set, in both `detail.njk` and `learner/my-sessions.njk` | not yet audited |
+| Format test | New `tests/session-detail-format.test.ts` verifies logged-in learner detail page returns 200, contains no `GMT+` and no `@workshophouse.test` | not yet audited |

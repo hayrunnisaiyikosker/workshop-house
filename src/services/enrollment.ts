@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import { getClient, query } from '../db/pool.js';
+import { isSafeHttpUrl } from './sessions.js';
 
 /** Alphabet for check-in codes: no I, O, 0, 1 to avoid confusion */
 const CHECKIN_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -48,6 +49,7 @@ export interface LearnerEnrollmentItem {
   checkin_code: string;
   /** resource_url is NULL when enrollment is not active (BR-08 fix). */
   resource_url: string | null;
+  resource_url_is_safe: boolean;
   can_view_resource: boolean;
   attendance_status: 'attended' | 'absent' | null;
   attendance_method: 'manual' | 'code' | null;
@@ -287,5 +289,8 @@ export async function listLearnerEnrollments(learnerId: string): Promise<Learner
   `;
 
   const result = await query<LearnerEnrollmentItem>(sql, [learnerId]);
-  return result.rows;
+  return result.rows.map((r) => ({
+    ...r,
+    resource_url_is_safe: isSafeHttpUrl(r.resource_url),
+  }));
 }

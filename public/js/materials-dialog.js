@@ -1,6 +1,7 @@
 /**
  * Confirmation dialog for external course materials links.
  * Progressive enhancement: without JS, links open directly in a new tab.
+ * Hardened: ignores modifier/non-primary clicks and non-http(s) URLs.
  */
 (function () {
   const dialog = document.getElementById('materials-confirm-dialog');
@@ -20,12 +21,25 @@
     lastTrigger = null;
   }
 
+  function shouldIntercept(href) {
+    if (!href) return false;
+    try {
+      const url = new URL(href, window.location.origin);
+      return url.protocol === 'http:' || url.protocol === 'https:';
+    } catch {
+      return false;
+    }
+  }
+
   document.addEventListener('click', (e) => {
+    // Ignore modifier keys and non-primary mouse buttons
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return;
+
     const trigger = e.target.closest('[data-materials-trigger]');
     if (!trigger) return;
 
     const href = trigger.getAttribute('href');
-    if (!href) return;
+    if (!href || !shouldIntercept(href)) return;
 
     e.preventDefault();
     lastTrigger = trigger;
@@ -49,29 +63,8 @@
     }
   });
 
-  if (openLink) {
-    openLink.addEventListener('click', () => {
-      dialog.close();
-      restoreFocus();
-    });
-  }
-
-  if (cancelBtn) {
-    cancelBtn.addEventListener('click', () => {
-      dialog.close();
-      restoreFocus();
-    });
-  }
-
-  dialog.addEventListener('cancel', () => {
-    // Native Esc closes dialog; restore focus after close
-    setTimeout(restoreFocus, 0);
-  });
-
-  dialog.addEventListener('click', (e) => {
-    if (e.target === dialog) {
-      dialog.close();
-      restoreFocus();
-    }
+  // Single close handler: covers open/cancel/backdrop/Esc
+  dialog.addEventListener('close', () => {
+    restoreFocus();
   });
 })();

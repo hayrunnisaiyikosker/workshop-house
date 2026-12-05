@@ -46,38 +46,30 @@ test.describe('Homepage Full-Screen Hero & Photo Slider', () => {
     await expect(track).toHaveAttribute('aria-live', 'off');
   });
 
-  test('Next, Prev, and dot buttons change the active slide', async ({ page }) => {
+    test('dot buttons change the active slide and Prev/Next buttons are gone', async ({ page }) => {
     await page.goto('/');
+    await expect(page.locator('[data-slider-next]')).toHaveCount(0);
+    await expect(page.locator('[data-slider-prev]')).toHaveCount(0);
 
     const slides = page.locator('[data-slide]');
     const dots = page.locator('[data-slider-dot]');
 
-    await expect(slides.nth(0)).toHaveClass(/is-active/);
-    await expect(dots.nth(0)).toHaveAttribute('aria-current', 'true');
-
-    await page.locator('[data-slider-next]').click();
+    await dots.nth(1).click();
     await expect(slides.nth(1)).toHaveClass(/is-active/);
     await expect(dots.nth(1)).toHaveAttribute('aria-current', 'true');
 
-    await page.locator('[data-slider-prev]').click();
+    await dots.nth(0).click();
     await expect(slides.nth(0)).toHaveClass(/is-active/);
-    await expect(dots.nth(0)).toHaveAttribute('aria-current', 'true');
-
-    await dots.nth(2).click();
-    await expect(slides.nth(2)).toHaveClass(/is-active/);
-    await expect(dots.nth(2)).toHaveAttribute('aria-current', 'true');
   });
 
-  test('Keyboard ArrowLeft and ArrowRight move slides when focus is on controls', async ({ page }) => {
+  test('Keyboard ArrowRight and ArrowLeft move slides when focus is on the dots', async ({ page }) => {
     await page.goto('/');
-
-    const nextBtn = page.locator('[data-slider-next]');
     const slides = page.locator('[data-slide]');
+    const dots = page.locator('[data-slider-dot]');
 
-    await nextBtn.focus();
+    await dots.nth(0).focus();
     await page.keyboard.press('ArrowRight');
     await expect(slides.nth(1)).toHaveClass(/is-active/);
-
     await page.keyboard.press('ArrowLeft');
     await expect(slides.nth(0)).toHaveClass(/is-active/);
   });

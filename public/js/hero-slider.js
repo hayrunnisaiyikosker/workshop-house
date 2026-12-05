@@ -8,8 +8,6 @@
 
   const track = hero.querySelector('[data-slider-track]');
   const slides = Array.from(hero.querySelectorAll('[data-slide]'));
-  const prevBtn = hero.querySelector('[data-slider-prev]');
-  const nextBtn = hero.querySelector('[data-slider-next]');
   const toggleBtn = hero.querySelector('[data-slider-toggle]');
   const dots = Array.from(hero.querySelectorAll('[data-slider-dot]'));
   const controls = hero.querySelector('[data-slider-controls]');
@@ -95,20 +93,6 @@
     timerId = window.setInterval(() => {
       setSlide(currentIndex + 1);
     }, INTERVAL_MS);
-  }
-
-  if (prevBtn) {
-    prevBtn.addEventListener('click', () => {
-      setSlide(currentIndex - 1);
-      syncTimer();
-    });
-  }
-
-  if (nextBtn) {
-    nextBtn.addEventListener('click', () => {
-      setSlide(currentIndex + 1);
-      syncTimer();
-    });
   }
 
   if (toggleBtn) {

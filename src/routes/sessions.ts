@@ -1,3 +1,4 @@
+import { uuidParam } from '../middleware/validateUuidParams.js';
 import { Router, type Request, type Response } from 'express';
 import { listSessions, getSessionById } from '../services/sessions.js';
 import { enrollLearner, cancelEnrollment } from '../services/enrollment.js';
@@ -6,7 +7,7 @@ import { generateQRCodeSvg } from '../services/qr.js';
 import { requireRole } from '../middleware/requireRole.js';
 
 export const sessionsRouter = Router();
-
+sessionsRouter.param('id', uuidParam);
 // Public / Learner session list
 sessionsRouter.get('/', async (req: Request, res: Response) => {
   const currentUserId = req.currentUser?.id;

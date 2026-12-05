@@ -1,3 +1,4 @@
+import { uuidParam } from '../middleware/validateUuidParams.js';
 import { Router, type Request, type Response } from 'express';
 import { requireRole } from '../middleware/requireRole.js';
 import { courseSchema } from '../validation/courses.js';
@@ -20,6 +21,7 @@ import {
 } from '../services/sessions.js';
 
 export const coordinatorRouter = Router();
+coordinatorRouter.param('id', uuidParam);
 
 coordinatorRouter.use(requireRole('coordinator'));
 

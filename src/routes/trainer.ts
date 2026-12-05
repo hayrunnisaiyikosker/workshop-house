@@ -1,3 +1,4 @@
+import { uuidParam } from '../middleware/validateUuidParams.js';
 import { Router, type Request, type Response } from 'express';
 import { requireRole } from '../middleware/requireRole.js';
 import { trainerResourceSchema } from '../validation/sessions.js';
@@ -13,6 +14,8 @@ import { toggleCompletion } from '../services/completion.js';
 import { createAnnouncement, listAnnouncements } from '../services/announcements.js';
 
 export const trainerRouter = Router();
+trainerRouter.param('id', uuidParam);
+trainerRouter.param('enrollmentId', uuidParam);
 
 trainerRouter.use(requireRole(['trainer', 'coordinator']));
 

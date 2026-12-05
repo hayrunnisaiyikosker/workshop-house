@@ -25,7 +25,7 @@ export function errorHandler(
   }
 
   res.json({
-    error: err.message || 'Internal Server Error',
+    error: 'Internal Server Error',
     statusCode,
   });
 }

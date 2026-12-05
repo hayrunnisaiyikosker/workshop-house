@@ -186,6 +186,15 @@
       </div>
       {% endif %}
 
+            {% if contactEmail %}
+      <div class="footer-column">
+        <h2 class="site-footer__heading">Contact</h2>
+        <ul class="footer-link-list">
+          <li><a href="mailto:{{ contactEmail }}" class="footer-link">{{ contactEmail }}</a></li>
+        </ul>
+      </div>
+      {% endif %}
+      
       <div class="footer-column footer-column--full">
         <p class="footer-copyright">&copy; 2026 Workshop House &middot; Advanced Web Programming</p>
       </div>

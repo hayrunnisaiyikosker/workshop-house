@@ -31,27 +31,30 @@
     }
   }
 
-  document.addEventListener('click', (e) => {
-    // Ignore modifier keys and non-primary mouse buttons
-    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    document.addEventListener('click', (e) => {
+    // Let the browser handle new-tab clicks (ctrl/meta/shift/alt, middle button)
+    if (e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
 
     const trigger = e.target.closest('[data-materials-trigger]');
     if (!trigger) return;
 
     const href = trigger.getAttribute('href');
-    if (!href || !shouldIntercept(href)) return;
+    if (!href) return;
+
+    let parsed;
+    try {
+      parsed = new URL(href, window.location.origin);
+    } catch {
+      return;
+    }
+    // Only http(s) links get the dialog; anything else is left alone
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return;
 
     e.preventDefault();
     lastTrigger = trigger;
 
     const courseTitle = trigger.getAttribute('data-course-title') || 'Course materials';
-    let hostText = href;
-    try {
-      const parsed = new URL(href, window.location.origin);
-      hostText = parsed.hostname || href;
-    } catch {
-      hostText = href;
-    }
+    const hostText = parsed.hostname || href;
 
     if (titleEl) titleEl.textContent = courseTitle;
     if (hostEl) hostEl.textContent = hostText;

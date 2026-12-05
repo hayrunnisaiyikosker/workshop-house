@@ -121,7 +121,7 @@ describe('Phase 3: User Preferences & Accessibility Settings', () => {
     expect(pageRes.status).toBe(200);
     expect(pageRes.text).toContain('data-text-scale="125"');
     expect(pageRes.text).toContain('data-shortcuts-enabled="true"');
-    expect(pageRes.text).toContain("shortcuts-dialog').showModal()");
+        expect(pageRes.text).toContain('data-open-dialog="shortcuts-dialog"');
   });
 
   it('Returns 422 for invalid text_scale=999', async () => {

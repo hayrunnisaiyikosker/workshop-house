@@ -43,9 +43,11 @@
               <span class="visually-hidden">Account menu for </span><span>{{ currentUser.name }}</span>
               <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
             </button>
-            <ul class="account-menu-list" id="account-menu-list">
+              <ul class="account-menu-list" id="account-menu-list">
               <li class="account-menu-who">Signed in as <strong>{{ currentUser.name }}</strong> ({{ currentUser.role }})</li>
-              <li><a href="/dashboard"{% if currentPath == '/dashboard' %} aria-current="page"{% endif %}>Dashboard</a></li>
+              {% if currentUser.role != 'learner' %}
+                <li><a href="/dashboard"{% if currentPath == '/dashboard' %} aria-current="page"{% endif %}>Dashboard</a></li>
+              {% endif %}
               {% if currentUser.role == 'coordinator' %}
                 <li><a href="/coordinator/sessions"{% if currentPath == '/coordinator/sessions' %} aria-current="page"{% endif %}>Manage Sessions</a></li>
                 <li><a href="/coordinator/courses"{% if currentPath == '/coordinator/courses' %} aria-current="page"{% endif %}>Manage Courses</a></li>
@@ -175,7 +177,9 @@
         <h2 class="site-footer__heading">Account</h2>
         <ul class="footer-link-list">
           <li><a href="/preferences" class="footer-link">Preferences</a></li>
+          {% if currentUser.role != "learner" %}
           <li><a href="/dashboard" class="footer-link">Dashboard</a></li>
+          {% endif %}
           {% if currentUser.role == "coordinator" %}
             <li><a href="/coordinator/sessions" class="footer-link">Coordinator dashboard</a></li>
           {% endif %}

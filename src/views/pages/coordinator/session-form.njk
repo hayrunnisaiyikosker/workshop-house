@@ -128,6 +128,9 @@
         <option value="in_person" {% if values and values.delivery_mode == 'in_person' %}selected{% endif %}>In person</option>
         <option value="online" {% if values and values.delivery_mode == 'online' %}selected{% endif %}>Online</option>
       </select>
+            <p class="form-hint">
+        Course not listed? <a href="/coordinator/courses/new">Create a new course</a> first, then return to this form.
+      </p>
     </div>
 
     {{ forms.input(

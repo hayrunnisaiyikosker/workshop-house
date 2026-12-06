@@ -104,6 +104,9 @@
 {% if currentUser %}
   <div class="quick-strip" role="region" aria-label="Quick links">
     <div class="hero__actions">
+      {% if currentUser.role != 'learner' %}
+      <a href="/dashboard" class="btn btn-secondary">Analytics Dashboard</a>
+      {% endif %}
       {% if currentUser.role == 'coordinator' %}
         <a href="/coordinator/sessions" class="btn btn-secondary">Coordinator Dashboard</a>
       {% elseif currentUser.role == 'trainer' %}
@@ -111,7 +114,7 @@
       {% else %}
         <a href="/my-sessions" class="btn btn-secondary">My Enrolled Sessions</a>
       {% endif %}
-      <a href="/dashboard" class="btn btn-secondary">Analytics Dashboard</a>
+      
     </div>
   </div>
 {% endif %}

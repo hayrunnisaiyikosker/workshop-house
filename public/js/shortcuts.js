@@ -37,9 +37,11 @@
         window.location.href = '/my-sessions';
         break;
 
-      case 'D': // Alt+Shift+D -> Dashboard
-        e.preventDefault();
-        window.location.href = '/dashboard';
+      case 'D': // Alt+Shift+D -> Dashboard (trainer/coordinator only)
+        if (document.querySelector('a[href="/dashboard"]')) {
+          e.preventDefault();
+          window.location.href = '/dashboard';
+        }
         break;
 
       case 'A': // Alt+Shift+A -> Trainer Attendance / Sessions

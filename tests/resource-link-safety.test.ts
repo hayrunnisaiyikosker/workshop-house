@@ -4,6 +4,7 @@ import { app } from '../src/app.js';
 import { pool, query } from '../src/db/pool.js';
 import { seed } from '../src/db/seed.js';
 import { isSafeHttpUrl } from '../src/services/sessions.js';
+import { loginAgent } from './helpers/csrf.js';
 
 describe('isSafeHttpUrl unit tests', () => {
   it('returns true for https:', () => {
@@ -53,11 +54,7 @@ describe('Resource link safety (page)', () => {
   });
 
   it('renders "Materials link unavailable" and hides javascript: url', async () => {
-    const learnerAgent = request.agent(app);
-    await learnerAgent
-      .post('/auth/login')
-      .send({ email: 'charlie.learner@workshophouse.test', password: 'Password123!' });
-
+        const learnerAgent = await loginAgent(app, 'charlie.learner@workshophouse.test');
     // Find a session where charlie is actively enrolled
     const sessionRes = await query<{ session_id: string }>(
       `SELECT e.session_id

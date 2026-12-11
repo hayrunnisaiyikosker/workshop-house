@@ -3,11 +3,10 @@ import request from 'supertest';
 import { app } from '../src/app.js';
 import { pool } from '../src/db/pool.js';
 import { seed } from '../src/db/seed.js';
+import { loginAgent as csrfLogin } from './helpers/csrf.js';
 
 async function loginAgent(email: string) {
-  const agent = request.agent(app);
-  await agent.post('/auth/login').send({ email, password: 'Password123!' });
-  return agent;
+  return csrfLogin(app, email);
 }
 
 describe('Dashboard access by role', () => {

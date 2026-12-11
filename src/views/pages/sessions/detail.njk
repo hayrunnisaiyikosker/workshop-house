@@ -178,6 +178,7 @@
         </div>
         {% if session.my_attendance_status != 'attended' %}
           <form action="/sessions/{{ session.id }}/cancel" method="POST">
+            <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
             <button type="submit" class="btn btn-secondary" style="color: var(--color-error-text); border-color: var(--color-error-border);">
               Cancel My Enrollment
             </button>
@@ -189,6 +190,7 @@
         </div>
         {% if session.remaining_seats > 0 %}
           <form action="/sessions/{{ session.id }}/enroll" method="POST">
+            <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
             <button type="submit" class="btn btn-primary">Re-enroll in this Session</button>
           </form>
         {% else %}
@@ -199,6 +201,7 @@
       {% else %}
         {% if session.remaining_seats > 0 %}
           <form action="/sessions/{{ session.id }}/enroll" method="POST">
+            <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
             <button type="submit" class="btn btn-primary">Enroll in this Session</button>
           </form>
         {% else %}

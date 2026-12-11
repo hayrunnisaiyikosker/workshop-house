@@ -1,8 +1,9 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import request from 'supertest';
 import { app } from '../src/app.js';
 import { pool, query } from '../src/db/pool.js';
 import { seed } from '../src/db/seed.js';
+import { loginAgent, postWithCsrf } from './helpers/csrf.js';
+import request from 'supertest';
 
 describe('Coordinator Courses & Sessions Management', () => {
   let coordinatorAgent: ReturnType<typeof request.agent>;
@@ -11,15 +12,8 @@ describe('Coordinator Courses & Sessions Management', () => {
   beforeAll(async () => {
     await seed();
 
-    coordinatorAgent = request.agent(app);
-    await coordinatorAgent
-      .post('/auth/login')
-      .send({ email: 'coordinator@workshophouse.test', password: 'Password123!' });
-
-    learnerAgent = request.agent(app);
-    await learnerAgent
-      .post('/auth/login')
-      .send({ email: 'charlie.learner@workshophouse.test', password: 'Password123!' });
+    coordinatorAgent = await loginAgent(app, 'coordinator@workshophouse.test');
+    learnerAgent     = await loginAgent(app, 'charlie.learner@workshophouse.test');
   });
 
   afterAll(async () => {
@@ -34,12 +28,15 @@ describe('Coordinator Courses & Sessions Management', () => {
   });
 
   it('allows coordinator to create a course', async () => {
-    const res = await coordinatorAgent
-      .post('/coordinator/courses/new')
-      .send({
+    const res = await postWithCsrf(
+      coordinatorAgent,
+      '/coordinator/courses/new',
+      '/coordinator/courses/new',
+      {
         title: 'Oil Painting Landscapes',
         description: 'Paint an oil landscape on a small canvas, with paints and brushes provided.',
-      });
+      }
+    );
 
     expect(res.status).toBe(302);
     expect(res.header.location).toBe('/coordinator/courses');
@@ -51,12 +48,15 @@ describe('Coordinator Courses & Sessions Management', () => {
   });
 
   it('validates course creation with Zod and returns accessible error summary on invalid input', async () => {
-    const res = await coordinatorAgent
-      .post('/coordinator/courses/new')
-      .send({
-        title: 'Hi', // too short (< 3)
-        description: 'Short', // too short (< 10)
-      });
+    const res = await postWithCsrf(
+      coordinatorAgent,
+      '/coordinator/courses/new',
+      '/coordinator/courses/new',
+      {
+        title: 'Hi',
+        description: 'Short',
+      }
+    );
 
     expect(res.status).toBe(422);
     expect(res.text).toContain('Course title must be at least 3 characters long');
@@ -73,17 +73,20 @@ describe('Coordinator Courses & Sessions Management', () => {
     const startsAt = new Date(Date.now() + 86400000).toISOString().slice(0, 16);
     const endsAt = new Date(Date.now() + 90000000).toISOString().slice(0, 16);
 
-    const res = await coordinatorAgent
-      .post('/coordinator/sessions/new')
-      .send({
+    const res = await postWithCsrf(
+      coordinatorAgent,
+      '/coordinator/sessions/new',
+      '/coordinator/sessions/new',
+      {
         course_id: courseId,
         trainer_id: trainerId,
         starts_at: startsAt,
         ends_at: endsAt,
         room: 'Studio C',
-        capacity: 12,
+        capacity: '12',
         resource_url: 'https://workshophouse.test/resources/lab305',
-      });
+      }
+    );
 
     expect(res.status).toBe(302);
     expect(res.header.location).toBe('/coordinator/sessions');
@@ -106,16 +109,19 @@ describe('Coordinator Courses & Sessions Management', () => {
     const session = sessionRes.rows[0]!;
 
     // Attempt to lower capacity to 1 (when active enrollments >= 2)
-    const res = await coordinatorAgent
-      .post(`/coordinator/sessions/${session.id}/edit`)
-      .send({
+    const res = await postWithCsrf(
+      coordinatorAgent,
+      '/coordinator/sessions/new',
+      `/coordinator/sessions/${session.id}/edit`,
+      {
         course_id: session.course_id,
         trainer_id: session.trainer_id,
         starts_at: session.starts_at.toISOString().slice(0, 16),
         ends_at: session.ends_at.toISOString().slice(0, 16),
         room: session.room,
-        capacity: 1, // Illegal: active enrollments >= 2
-      });
+        capacity: '1',
+      }
+    );
 
     expect(res.status).toBe(422);
     expect(res.text).toContain('Capacity cannot be lowered');

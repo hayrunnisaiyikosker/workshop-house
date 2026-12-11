@@ -6,6 +6,8 @@ declare module 'express-session' {
     userId?: string;
     flashSuccess?: string;
     flashError?: string;
+    welcomeToast?: string;
+    csrfToken?: string;
   }
 }
 
@@ -26,6 +28,10 @@ export async function populateUser(req: Request, res: Response, next: NextFuncti
   if (req.session.flashError) {
     res.locals['flashError'] = req.session.flashError;
     delete req.session.flashError;
+  }
+  if (req.session.welcomeToast) {
+    res.locals['welcomeToast'] = req.session.welcomeToast;
+    delete req.session.welcomeToast;
   }
 
   const userId = req.session.userId;

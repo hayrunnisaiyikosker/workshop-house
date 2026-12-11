@@ -3,7 +3,11 @@ import { listPublicTrainers, listSessions } from '../services/sessions.js';
 
 export const homeRouter = Router();
 
-homeRouter.get('/', async (req: Request, res: Response) => {
+homeRouter.get('/', (_req: Request, res: Response) => {
+  res.redirect(301, '/home');
+});
+
+homeRouter.get('/home', async (req: Request, res: Response) => {
   const currentUserId = req.currentUser?.id;
   const allSessions = await listSessions(currentUserId);
   // Show only future/ongoing sessions on homepage, soonest first

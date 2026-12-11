@@ -140,6 +140,7 @@
                   </span>
                 {% else %}
                   <form action="/sessions/{{ e.session_id }}/cancel" method="POST">
+                    <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
                     <button type="submit" class="btn btn-secondary" style="min-height: 44px; padding: 0.25rem 0.75rem; color: var(--color-error-text); border-color: var(--color-error-border);">
                       Cancel
                     </button>
@@ -148,6 +149,7 @@
               {% elseif e.status == 'cancelled' %}
                 {% if e.remaining_seats > 0 %}
                   <form action="/sessions/{{ e.session_id }}/enroll" method="POST">
+                    <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
                     <button type="submit" class="btn btn-primary" style="min-height: 36px; padding: 0.25rem 0.6rem;">
                       Re-enroll
                     </button>

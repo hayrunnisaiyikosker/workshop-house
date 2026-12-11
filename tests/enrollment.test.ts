@@ -9,6 +9,12 @@ import {
   generateCheckinCode,
 } from '../src/services/enrollment.js';
 
+async function getCsrfToken(agent: ReturnType<typeof request.agent>, url: string): Promise<string> {
+  const res = await agent.get(url);
+  const match = res.text.match(/name="_csrf" value="([^"]+)"/);
+  return match ? match[1] : '';
+}
+
 describe('Enrollment Business Rules & Concurrency (BR-01 / NFR-03)', () => {
   beforeAll(async () => {
     await seed();
@@ -188,7 +194,9 @@ describe('Enrollment Business Rules & Concurrency (BR-01 / NFR-03)', () => {
 
     const cancel = await cancelEnrollment(startedSessionId, learnerId);
     expect(cancel.success).toBe(false);
-    expect(cancel.message).toContain('already started');
+    if (!cancel.success) {
+      expect(cancel.message).toContain('already started');
+    }
   });
 
   // ─── BR-08: Resource URL not exposed for cancelled enrollments ───────────────
@@ -215,9 +223,10 @@ describe('Enrollment Business Rules & Concurrency (BR-01 / NFR-03)', () => {
   it('BR-08: HTTP my-sessions page hides resource link for cancelled enrollment', async () => {
     // Diana Learner has a cancelled enrollment in near-full session which has resource_url
     const agent = request.agent(app);
+    const loginToken = await getCsrfToken(agent, '/auth/login');
     await agent
       .post('/auth/login')
-      .send({ email: 'diana.learner@workshophouse.test', password: 'Password123!' });
+      .send({ _csrf: loginToken, email: 'diana.learner@workshophouse.test', password: 'Password123!' });
 
     const res = await agent.get('/my-sessions');
     expect(res.status).toBe(200);
@@ -229,9 +238,10 @@ describe('Enrollment Business Rules & Concurrency (BR-01 / NFR-03)', () => {
   // ─── HTTP endpoint smoke test ────────────────────────────────────────────────
   it('HTTP endpoint: learner can browse sessions, enroll, and see enrollment in my-sessions', async () => {
     const learnerAgent = request.agent(app);
+    const loginToken = await getCsrfToken(learnerAgent, '/auth/login');
     await learnerAgent
       .post('/auth/login')
-      .send({ email: 'evan.learner@workshophouse.test', password: 'Password123!' });
+      .send({ _csrf: loginToken, email: 'evan.learner@workshophouse.test', password: 'Password123!' });
 
     const sessionRes = await query<{ id: string }>('SELECT id FROM sessions WHERE capacity = 20 LIMIT 1');
     const sessionId = sessionRes.rows[0]!.id;
@@ -239,7 +249,8 @@ describe('Enrollment Business Rules & Concurrency (BR-01 / NFR-03)', () => {
     const detailRes = await learnerAgent.get(`/sessions/${sessionId}`);
     expect(detailRes.status).toBe(200);
 
-    const enrollPost = await learnerAgent.post(`/sessions/${sessionId}/enroll`);
+    const enrollToken = await getCsrfToken(learnerAgent, `/sessions/${sessionId}`);
+    const enrollPost = await learnerAgent.post(`/sessions/${sessionId}/enroll`).send({ _csrf: enrollToken });
     expect(enrollPost.status).toBe(302);
     expect(enrollPost.header.location).toBe('/my-sessions');
 

@@ -8,6 +8,7 @@ import nunjucks from 'nunjucks';
 import { pool } from './db/pool.js';
 import { env } from './config/env.js';
 import { populateUser } from './middleware/auth.js';
+import { csrfProtection } from './middleware/csrf.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { authRouter } from './routes/auth.js';
 import { homeRouter } from './routes/home.js';
@@ -127,8 +128,9 @@ export function createApp(): express.Application {
     })
   );
 
-  // User population & flash messages
+  // User population, CSRF protection & flash messages
   app.use(populateUser);
+  app.use(csrfProtection);
   app.use((req, res, next) => {
     res.locals['currentPath'] = req.path;
     res.locals['contactEmail'] = getContactEmail();
@@ -172,6 +174,22 @@ export function createApp(): express.Application {
       return;
     }
     res.json({ error: 'Not found', statusCode: 404 });
+  });
+
+  // 403 Forbidden handler — resource exists but user lacks permission
+  app.use((req, res) => {
+    res.status(403);
+    if (req.accepts('html')) {
+      res.render('pages/error.njk', {
+        pageTitle: '403 Forbidden - Workshop House',
+        statusCode: 403,
+        title: 'Access Denied',
+        message: 'You do not have permission to access this resource.',
+        errorType: '403'
+      });
+      return;
+    }
+    res.json({ error: 'Forbidden', statusCode: 403 });
   });
 
   // Global error handler

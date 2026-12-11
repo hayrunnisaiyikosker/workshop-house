@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 test.describe('Keyboard Walkthrough & Navigation', () => {
   test('Skip to main content link is keyboard accessible and shifts focus', async ({ page }) => {
     await page.goto('/');
-    await expect(page).toHaveURL(/\/$/);
+    await expect(page).toHaveURL(/\/home$/);
 
     // Tab to skip link
     await page.keyboard.press('Tab');
@@ -19,7 +19,7 @@ test.describe('Keyboard Walkthrough & Navigation', () => {
 
   test('Keyboard shortcut Alt+Shift+H opens help dialog and Esc closes it', async ({ page }) => {
     await page.goto('/');
-    await expect(page).toHaveURL(/\/$/);
+    await expect(page).toHaveURL(/\/home$/);
 
     const dialog = page.locator('#shortcuts-dialog');
     await expect(dialog).not.toHaveAttribute('open');

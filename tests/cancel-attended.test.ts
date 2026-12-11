@@ -9,6 +9,12 @@ import {
   listLearnerEnrollments,
 } from '../src/services/enrollment.js';
 
+async function getCsrfToken(agent: ReturnType<typeof request.agent>, url: string): Promise<string> {
+  const res = await agent.get(url);
+  const match = res.text.match(/name="_csrf" value="([^"]+)"/);
+  return match ? match[1] : '';
+}
+
 describe('Cancel on Attended Enrollments (FR-10 / BR-04)', () => {
   let charlieId: string;
   let dianaId: string;
@@ -109,11 +115,13 @@ describe('Cancel on Attended Enrollments (FR-10 / BR-04)', () => {
   // ─── HTTP-level: attended cancel returns 409 ────────────────────────────────
   it('HTTP: POST /sessions/:id/cancel returns 409 for attended enrollment', async () => {
     const agent = request.agent(app);
+    const loginToken = await getCsrfToken(agent, '/auth/login');
     await agent
       .post('/auth/login')
-      .send({ email: 'charlie.learner@workshophouse.test', password: 'Password123!' });
+      .send({ _csrf: loginToken, email: 'charlie.learner@workshophouse.test', password: 'Password123!' });
 
-    const res = await agent.post(`/sessions/${pastSessionId}/cancel`);
+    const cancelToken = await getCsrfToken(agent, '/my-sessions');
+    const res = await agent.post(`/sessions/${pastSessionId}/cancel`).send({ _csrf: cancelToken });
     expect(res.status).toBe(409);
     expect(res.text).toContain('Cancellation Not Allowed');
   });
@@ -122,11 +130,13 @@ describe('Cancel on Attended Enrollments (FR-10 / BR-04)', () => {
   it('HTTP: POST /sessions/:id/cancel works for active enrollment', async () => {
     // Diana already has an active enrollment in the full session (from seed)
     const agent = request.agent(app);
+    const loginToken = await getCsrfToken(agent, '/auth/login');
     await agent
       .post('/auth/login')
-      .send({ email: 'diana.learner@workshophouse.test', password: 'Password123!' });
+      .send({ _csrf: loginToken, email: 'diana.learner@workshophouse.test', password: 'Password123!' });
 
-    const res = await agent.post(`/sessions/${fullSessionId}/cancel`);
+    const cancelToken = await getCsrfToken(agent, '/my-sessions');
+    const res = await agent.post(`/sessions/${fullSessionId}/cancel`).send({ _csrf: cancelToken });
     expect(res.status).toBe(302);
     expect(res.header.location).toBe('/my-sessions');
   });
@@ -134,9 +144,10 @@ describe('Cancel on Attended Enrollments (FR-10 / BR-04)', () => {
   // ─── UI-level: Cancel button absent in my-sessions for attended ─────────────
   it('UI: my-sessions page does not show Cancel button for attended enrollment', async () => {
     const agent = request.agent(app);
+    const loginToken = await getCsrfToken(agent, '/auth/login');
     await agent
       .post('/auth/login')
-      .send({ email: 'charlie.learner@workshophouse.test', password: 'Password123!' });
+      .send({ _csrf: loginToken, email: 'charlie.learner@workshophouse.test', password: 'Password123!' });
 
     const res = await agent.get('/my-sessions');
     expect(res.status).toBe(200);
@@ -148,9 +159,10 @@ describe('Cancel on Attended Enrollments (FR-10 / BR-04)', () => {
   // ─── UI-level: Cancel button absent in session detail for attended ───────────
   it('UI: session detail page does not show Cancel button for attended enrollment', async () => {
     const agent = request.agent(app);
+    const loginToken = await getCsrfToken(agent, '/auth/login');
     await agent
       .post('/auth/login')
-      .send({ email: 'charlie.learner@workshophouse.test', password: 'Password123!' });
+      .send({ _csrf: loginToken, email: 'charlie.learner@workshophouse.test', password: 'Password123!' });
 
     const res = await agent.get(`/sessions/${pastSessionId}`);
     expect(res.status).toBe(200);
@@ -162,9 +174,10 @@ describe('Cancel on Attended Enrollments (FR-10 / BR-04)', () => {
   // ─── UI-level: Attended badge shown with provenance ─────────────────────────
   it('UI: my-sessions page shows Attended badge with provenance for attended enrollment', async () => {
     const agent = request.agent(app);
+    const loginToken = await getCsrfToken(agent, '/auth/login');
     await agent
       .post('/auth/login')
-      .send({ email: 'charlie.learner@workshophouse.test', password: 'Password123!' });
+      .send({ _csrf: loginToken, email: 'charlie.learner@workshophouse.test', password: 'Password123!' });
 
     const res = await agent.get('/my-sessions');
     expect(res.status).toBe(200);

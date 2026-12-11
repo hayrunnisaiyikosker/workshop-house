@@ -5,6 +5,12 @@ import { pool, query } from '../src/db/pool.js';
 import { seed } from '../src/db/seed.js';
 import { markCheckinCode } from '../src/services/attendance.js';
 
+async function getCsrfToken(agent: ReturnType<typeof request.agent>, url: string): Promise<string> {
+  const res = await agent.get(url);
+  const match = res.text.match(/name="_csrf" value="([^"]+)"/);
+  return match ? match[1] : '';
+}
+
 describe('Phase 3: QR & Code Check-in Verification', () => {
   let aliceTrainerAgent: ReturnType<typeof request.agent>;
   let bobTrainerAgent: ReturnType<typeof request.agent>;
@@ -59,14 +65,16 @@ describe('Phase 3: QR & Code Check-in Verification', () => {
 
     // Login agents
     aliceTrainerAgent = request.agent(app);
+    const aliceToken = await getCsrfToken(aliceTrainerAgent, '/auth/login');
     await aliceTrainerAgent
       .post('/auth/login')
-      .send({ email: 'alice.trainer@workshophouse.test', password: 'Password123!' });
+      .send({ _csrf: aliceToken, email: 'alice.trainer@workshophouse.test', password: 'Password123!' });
 
     bobTrainerAgent = request.agent(app);
+    const bobToken = await getCsrfToken(bobTrainerAgent, '/auth/login');
     await bobTrainerAgent
       .post('/auth/login')
-      .send({ email: 'bob.trainer@workshophouse.test', password: 'Password123!' });
+      .send({ _csrf: bobToken, email: 'bob.trainer@workshophouse.test', password: 'Password123!' });
   });
 
   afterAll(async () => {
@@ -239,9 +247,10 @@ describe('Phase 3: QR & Code Check-in Verification', () => {
     expect(viewRes.text).toContain('id="checkin-code-input"');
 
     // Submit code
+    const checkinToken = await getCsrfToken(aliceTrainerAgent, `/trainer/sessions/${termSessionId}/checkin`);
     const postRes = await aliceTrainerAgent
       .post(`/trainer/sessions/${termSessionId}/checkin`)
-      .send({ code: 'TERM9988' });
+      .send({ _csrf: checkinToken, code: 'TERM9988' });
 
     expect(postRes.status).toBe(302);
     expect(postRes.header.location).toBe(`/trainer/sessions/${termSessionId}/checkin`);

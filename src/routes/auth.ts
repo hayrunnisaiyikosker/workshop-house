@@ -2,12 +2,13 @@ import { Router, type Request, type Response } from 'express';
 import { loginSchema } from '../validation/auth.js';
 import { authenticateUser } from '../services/auth.js';
 import { formatZodErrors } from '../a11y/errors.js';
+import { rotateCsrfToken } from '../middleware/csrf.js';
 
 export const authRouter = Router();
 
 authRouter.get('/login', (req: Request, res: Response) => {
   if (req.currentUser) {
-    return res.redirect('/');
+    return res.redirect('/home');
   }
   res.render('pages/login.njk', {
     pageTitle: 'Sign In - Workshop House',
@@ -64,12 +65,13 @@ authRouter.post('/login', async (req: Request, res: Response) => {
       });
     }
     req.session.userId = user.id;
-    req.session.flashSuccess = `Welcome back, ${user.name}!`;
+    req.session.welcomeToast = `Welcome back, ${user.name}!`;
+    rotateCsrfToken(req);
     req.session.save((saveErr) => {
       if (saveErr) {
         console.error('Session save error:', saveErr);
       }
-      res.redirect('/');
+      res.redirect('/home');
     });
   });
 });

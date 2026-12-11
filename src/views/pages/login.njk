@@ -8,6 +8,7 @@
   {% include "components/error-summary.njk" %}
 
   <form action="/auth/login" method="POST" novalidate>
+    <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
     {{ forms.input(
       name="email",
       label="Email Address",

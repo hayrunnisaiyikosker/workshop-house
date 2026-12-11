@@ -4,6 +4,12 @@ import { app } from '../src/app.js';
 import { pool } from '../src/db/pool.js';
 import { seed } from '../src/db/seed.js';
 
+async function getCsrfToken(agent: ReturnType<typeof request.agent>, url: string): Promise<string> {
+  const res = await agent.get(url);
+  const match = res.text.match(/name="_csrf" value="([^"]+)"/);
+  return match ? match[1] : '';
+}
+
 describe('Authentication & Role-Based Access Control', () => {
   beforeAll(async () => {
     await seed();
@@ -23,9 +29,11 @@ describe('Authentication & Role-Based Access Control', () => {
   });
 
   it('fails with 422 when submitting invalid email format', async () => {
-    const res = await request(app)
+    const agent = request.agent(app);
+    const token = await getCsrfToken(agent, '/auth/login');
+    const res = await agent
       .post('/auth/login')
-      .send({ email: 'not-an-email', password: 'Password123!' });
+      .send({ _csrf: token, email: 'not-an-email', password: 'Password123!' });
 
     expect(res.status).toBe(422);
     expect(res.text).toContain('Please enter a valid email address');
@@ -33,39 +41,47 @@ describe('Authentication & Role-Based Access Control', () => {
   });
 
   it('fails with 422 when password is empty', async () => {
-    const res = await request(app)
+    const agent = request.agent(app);
+    const token = await getCsrfToken(agent, '/auth/login');
+    const res = await agent
       .post('/auth/login')
-      .send({ email: 'coordinator@workshophouse.test', password: '' });
+      .send({ _csrf: token, email: 'coordinator@workshophouse.test', password: '' });
 
     expect(res.status).toBe(422);
     expect(res.text).toContain('Password is required');
   });
 
   it('fails with 422 on incorrect password', async () => {
-    const res = await request(app)
+    const agent = request.agent(app);
+    const token = await getCsrfToken(agent, '/auth/login');
+    const res = await agent
       .post('/auth/login')
-      .send({ email: 'coordinator@workshophouse.test', password: 'WrongPassword999!' });
+      .send({ _csrf: token, email: 'coordinator@workshophouse.test', password: 'WrongPassword999!' });
 
     expect(res.status).toBe(422);
     expect(res.text).toContain('Invalid email or password');
   });
 
   it('fails with 422 on non-existent email', async () => {
-    const res = await request(app)
+    const agent = request.agent(app);
+    const token = await getCsrfToken(agent, '/auth/login');
+    const res = await agent
       .post('/auth/login')
-      .send({ email: 'nonexistent@workshophouse.test', password: 'Password123!' });
+      .send({ _csrf: token, email: 'nonexistent@workshophouse.test', password: 'Password123!' });
 
     expect(res.status).toBe(422);
     expect(res.text).toContain('Invalid email or password');
   });
 
   it('logs in successfully and sets session cookie', async () => {
-    const res = await request(app)
+    const agent = request.agent(app);
+    const token = await getCsrfToken(agent, '/auth/login');
+    const res = await agent
       .post('/auth/login')
-      .send({ email: 'coordinator@workshophouse.test', password: 'Password123!' });
+      .send({ _csrf: token, email: 'coordinator@workshophouse.test', password: 'Password123!' });
 
     expect(res.status).toBe(302);
-    expect(res.header.location).toBe('/');
+    expect(res.header.location).toBe('/home');
     expect(res.header['set-cookie']).toBeDefined();
     const cookie = res.header['set-cookie']![0];
     expect(cookie).toContain('connect.sid');
@@ -74,7 +90,7 @@ describe('Authentication & Role-Based Access Control', () => {
   });
 
   it('allows guest access to GET / and renders the homepage heading', async () => {
-    const res = await request(app).get('/');
+    const res = await request(app).get('/home');
     expect(res.status).toBe(200);
     expect(res.text).toContain('Learn a craft by doing, together.');
   });
@@ -95,9 +111,10 @@ describe('Authentication & Role-Based Access Control', () => {
     const agent = request.agent(app);
 
     // Login as learner
+    const loginToken = await getCsrfToken(agent, '/auth/login');
     const loginRes = await agent
       .post('/auth/login')
-      .send({ email: 'charlie.learner@workshophouse.test', password: 'Password123!' });
+      .send({ _csrf: loginToken, email: 'charlie.learner@workshophouse.test', password: 'Password123!' });
     expect(loginRes.status).toBe(302);
 
     // Try accessing coordinator route
@@ -111,9 +128,10 @@ describe('Authentication & Role-Based Access Control', () => {
     const agent = request.agent(app);
 
     // Login as coordinator
+    const loginToken = await getCsrfToken(agent, '/auth/login');
     const loginRes = await agent
       .post('/auth/login')
-      .send({ email: 'coordinator@workshophouse.test', password: 'Password123!' });
+      .send({ _csrf: loginToken, email: 'coordinator@workshophouse.test', password: 'Password123!' });
     expect(loginRes.status).toBe(302);
 
     const coordRes = await agent.get('/coordinator/sessions');
@@ -123,18 +141,20 @@ describe('Authentication & Role-Based Access Control', () => {
 
   it('allows trainer to access trainer area and denies learner', async () => {
     const trainerAgent = request.agent(app);
+    const trainerToken = await getCsrfToken(trainerAgent, '/auth/login');
     await trainerAgent
       .post('/auth/login')
-      .send({ email: 'alice.trainer@workshophouse.test', password: 'Password123!' });
+      .send({ _csrf: trainerToken, email: 'alice.trainer@workshophouse.test', password: 'Password123!' });
 
     const trainerRes = await trainerAgent.get('/trainer/sessions');
     expect(trainerRes.status).toBe(200);
     expect(trainerRes.text).toContain('Trainer Dashboard');
 
     const learnerAgent = request.agent(app);
+    const learnerToken = await getCsrfToken(learnerAgent, '/auth/login');
     await learnerAgent
       .post('/auth/login')
-      .send({ email: 'charlie.learner@workshophouse.test', password: 'Password123!' });
+      .send({ _csrf: learnerToken, email: 'charlie.learner@workshophouse.test', password: 'Password123!' });
 
     const forbiddenRes = await learnerAgent.get('/trainer/sessions');
     expect(forbiddenRes.status).toBe(403);
@@ -144,16 +164,21 @@ describe('Authentication & Role-Based Access Control', () => {
     const agent = request.agent(app);
 
     // Login
+    const loginToken = await getCsrfToken(agent, '/auth/login');
     await agent
       .post('/auth/login')
-      .send({ email: 'coordinator@workshophouse.test', password: 'Password123!' });
+      .send({ _csrf: loginToken, email: 'coordinator@workshophouse.test', password: 'Password123!' });
 
     // Verify logged in
     const checkRes = await agent.get('/coordinator/sessions');
     expect(checkRes.status).toBe(200);
 
-    // Logout
-    const logoutRes = await agent.post('/auth/logout');
+    // Logout - need CSRF token from page
+    const pageRes = await agent.get('/coordinator/sessions');
+    const csrfMatch = pageRes.text.match(/name="_csrf" value="([^"]+)"/);
+    const logoutRes = await agent
+      .post('/auth/logout')
+      .send(csrfMatch ? { _csrf: csrfMatch[1] } : {});
     expect(logoutRes.status).toBe(302);
     expect(logoutRes.header.location).toBe('/auth/login');
 

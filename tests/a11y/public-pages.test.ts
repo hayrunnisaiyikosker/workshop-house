@@ -16,7 +16,7 @@ test.describe('Public Pages (/about and /community) Accessibility & Layout', () 
     await page.fill('#email', 'charlie.learner@workshophouse.test');
     await page.fill('#password', 'Password123!');
     await Promise.all([
-      page.waitForURL(/\/$/),
+      page.waitForURL(/\/home$/),
       page.click('button[type="submit"]'),
     ]);
 

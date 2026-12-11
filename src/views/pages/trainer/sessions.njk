@@ -38,6 +38,7 @@
         <!-- Resource Link Update Form -->
         <div style="margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--color-border);">
           <form action="/trainer/sessions/{{ s.id }}/resource" method="POST" style="display: flex; gap: 0.75rem; align-items: flex-end; flex-wrap: wrap;">
+            <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
             <div style="flex: 1; min-width: 250px;">
               <label for="resource-url-{{ s.id }}" class="form-label" style="font-size: 0.875rem;">
                 Workshop Resource Link (Slides, GitHub repo, drive)

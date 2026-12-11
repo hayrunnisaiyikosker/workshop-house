@@ -4,6 +4,12 @@ import { app } from '../src/app.js';
 import { pool, query } from '../src/db/pool.js';
 import { seed } from '../src/db/seed.js';
 
+async function getCsrfToken(agent: ReturnType<typeof request.agent>, url: string): Promise<string> {
+  const res = await agent.get(url);
+  const match = res.text.match(/name="_csrf" value="([^"]+)"/);
+  return match ? match[1] : '';
+}
+
 describe('Phase 3: User Preferences & Accessibility Settings', () => {
   let learnerAgent: ReturnType<typeof request.agent>;
   let learnerId: string;
@@ -17,9 +23,10 @@ describe('Phase 3: User Preferences & Accessibility Settings', () => {
     learnerId = uRes.rows[0]!.id;
 
     learnerAgent = request.agent(app);
+    const loginToken = await getCsrfToken(learnerAgent, '/auth/login');
     await learnerAgent
       .post('/auth/login')
-      .send({ email: 'charlie.learner@workshophouse.test', password: 'Password123!' });
+      .send({ _csrf: loginToken, email: 'charlie.learner@workshophouse.test', password: 'Password123!' });
   });
 
   afterAll(async () => {
@@ -36,7 +43,9 @@ describe('Phase 3: User Preferences & Accessibility Settings', () => {
   });
 
   it('Saves updated accessibility preferences and reflects them in layout data attributes', async () => {
+    const prefsToken = await getCsrfToken(learnerAgent, '/preferences');
     const postRes = await learnerAgent.post('/preferences').send({
+      _csrf: prefsToken,
       text_scale: '150',
       high_contrast: 'true',
       reduced_motion: 'true',
@@ -70,10 +79,11 @@ describe('Phase 3: User Preferences & Accessibility Settings', () => {
   });
 
   it('Handles urlencoded form submission with only text_scale=150 (all checkboxes unchecked)', async () => {
+    const prefsToken = await getCsrfToken(learnerAgent, '/preferences');
     const postRes = await learnerAgent
       .post('/preferences')
       .type('form')
-      .send('text_scale=150');
+      .send(`_csrf=${prefsToken}&text_scale=150`);
 
     expect(postRes.status).toBe(302);
     expect(postRes.header.location).toBe('/preferences');
@@ -97,10 +107,11 @@ describe('Phase 3: User Preferences & Accessibility Settings', () => {
   });
 
   it('Handles urlencoded form submission with text_scale=125 and shortcuts_enabled=true and renders Shortcuts button', async () => {
+    const prefsToken = await getCsrfToken(learnerAgent, '/preferences');
     const postRes = await learnerAgent
       .post('/preferences')
       .type('form')
-      .send('text_scale=125&shortcuts_enabled=true');
+      .send(`_csrf=${prefsToken}&text_scale=125&shortcuts_enabled=true`);
 
     expect(postRes.status).toBe(302);
     expect(postRes.header.location).toBe('/preferences');
@@ -125,19 +136,21 @@ describe('Phase 3: User Preferences & Accessibility Settings', () => {
   });
 
   it('Returns 422 for invalid text_scale=999', async () => {
+    const prefsToken = await getCsrfToken(learnerAgent, '/preferences');
     const postRes = await learnerAgent
       .post('/preferences')
       .type('form')
-      .send('text_scale=999');
+      .send(`_csrf=${prefsToken}&text_scale=999`);
 
     expect(postRes.status).toBe(422);
   });
 
   it('Returns 422 for invalid high_contrast=banana and preserves selected text_scale', async () => {
+    const prefsToken = await getCsrfToken(learnerAgent, '/preferences');
     const postRes = await learnerAgent
       .post('/preferences')
       .type('form')
-      .send('text_scale=150&high_contrast=banana');
+      .send(`_csrf=${prefsToken}&text_scale=150&high_contrast=banana`);
 
     expect(postRes.status).toBe(422);
     expect(postRes.text).toContain('value="150" checked');

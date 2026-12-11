@@ -4,7 +4,7 @@ import AxeBuilder from '@axe-core/playwright';
 test.describe('WCAG 2.2 AA Accessibility Audits (axe-core)', () => {
   test('Home page should have zero axe-core violations', async ({ page }) => {
     await page.goto('/');
-    await expect(page).toHaveURL(/\/$/);
+    await expect(page).toHaveURL(/\/home$/);
     const accessibilityScanResults = await new AxeBuilder({ page }).analyze();
     expect(accessibilityScanResults.violations).toEqual([]);
   });
@@ -37,7 +37,7 @@ test.describe('WCAG 2.2 AA Accessibility Audits (axe-core)', () => {
     await page.fill('#email', 'charlie.learner@workshophouse.test');
     await page.fill('#password', 'Password123!');
     await Promise.all([
-      page.waitForURL(/\/$/),
+      page.waitForURL(/\/home$/),
       page.click('button[type="submit"]'),
     ]);
 
@@ -52,7 +52,7 @@ test.describe('WCAG 2.2 AA Accessibility Audits (axe-core)', () => {
     await page.fill('#email', 'charlie.learner@workshophouse.test');
     await page.fill('#password', 'Password123!');
     await Promise.all([
-      page.waitForURL(/\/$/),
+      page.waitForURL(/\/home$/),
       page.click('button[type="submit"]'),
     ]);
 
@@ -67,7 +67,7 @@ test.describe('WCAG 2.2 AA Accessibility Audits (axe-core)', () => {
     await page.fill('#email', 'coordinator@workshophouse.test');
     await page.fill('#password', 'Password123!');
     await Promise.all([
-      page.waitForURL(/\/$/),
+      page.waitForURL(/\/home$/),
       page.click('button[type="submit"]'),
     ]);
 
@@ -82,7 +82,7 @@ test.describe('WCAG 2.2 AA Accessibility Audits (axe-core)', () => {
     await page.fill('#email', 'coordinator@workshophouse.test');
     await page.fill('#password', 'Password123!');
     await Promise.all([
-      page.waitForURL(/\/$/),
+      page.waitForURL(/\/home$/),
       page.click('button[type="submit"]'),
     ]);
 

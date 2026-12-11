@@ -24,6 +24,7 @@
     <p>Scan learner's QR code or manually enter their 8-character alphanumeric check-in code.</p>
 
     <form action="/trainer/sessions/{{ session.id }}/checkin" method="POST" novalidate style="margin-top: 1.5rem;">
+      <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
       <div class="form-group">
         <label for="checkin-code-input" class="form-label" style="font-size: 1.1rem; font-weight: 700;">
           Check-in Code

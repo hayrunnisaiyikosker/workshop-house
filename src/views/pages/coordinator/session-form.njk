@@ -10,6 +10,7 @@
   {% include "components/error-summary.njk" %}
 
   <form action="{{ '/coordinator/sessions/' + sessionId + '/edit' if isEdit else '/coordinator/sessions/new' }}" method="POST" novalidate>
+    <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
     <!-- Course selection -->
     <div class="form-group">
       <label for="course_id" class="form-label">

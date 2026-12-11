@@ -13,23 +13,26 @@
   <script src="/js/shortcuts.js" defer></script>
   <script src="/js/materials-dialog.js" defer></script>
   <script src="/js/account-menu.js" defer></script>
+  <script src="/js/header-height.js" defer></script>
+  <script src="/js/onboarding-tour.js" defer></script>
+  <script src="/js/welcome-toast.js" defer></script>
   {% block head %}{% endblock %}
 </head>
-<body data-shortcuts-enabled="{{ 'false' if currentUser and currentUser.preferences and currentUser.preferences.shortcuts_enabled == false else 'true' }}">
+<body data-shortcuts-enabled="{{ 'false' if currentUser and currentUser.preferences and currentUser.preferences.shortcuts_enabled == false else 'true' }}" data-user-role="{{ currentUser.role if currentUser else '' }}">
   <!-- Skip to main content link (WCAG 2.4.1) -->
   <a href="#main-content" class="skip-link">Skip to main content</a>
 
   <!-- Header landmark (WCAG 1.3.1) -->
     <header class="site-header" role="banner">
     <div class="header-container">
-      <a href="/" class="brand-link" aria-label="Workshop House homepage">
+      <a href="/home" class="brand-link" aria-label="Workshop House homepage">
         <svg class="brand-icon" width="26" height="26" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path fill="currentColor" d="M4 28V16a12 12 0 0 1 24 0v12H4z"/></svg>
         <span>Workshop House</span>
       </a>
 
       <nav class="main-nav" aria-label="Main navigation">
         <ul>
-          <li><a href="/"{% if currentPath == '/' %} aria-current="page"{% endif %}>Home</a></li>
+          <li><a href="/home"{% if currentPath == '/home' %} aria-current="page"{% endif %}>Home</a></li>
           <li><a href="/sessions"{% if currentPath == '/sessions' %} aria-current="page"{% endif %}>Workshops</a></li>
           <li><a href="/community"{% if currentPath == '/community' %} aria-current="page"{% endif %}>Community</a></li>
           <li><a href="/about"{% if currentPath == '/about' %} aria-current="page"{% endif %}>About</a></li>
@@ -59,11 +62,13 @@
                 <li><a href="/my-sessions"{% if currentPath == '/my-sessions' %} aria-current="page"{% endif %}>My Sessions</a></li>
               {% endif %}
               <li><a href="/preferences"{% if currentPath == '/preferences' %} aria-current="page"{% endif %}>Preferences</a></li>
+              <li><button type="button" class="account-menu-item" data-start-tour>Take the tour</button></li>
               {% if not (currentUser.preferences and currentUser.preferences.shortcuts_enabled == false) %}
                 <li><button type="button" class="account-menu-item" data-open-dialog="shortcuts-dialog" aria-haspopup="dialog">Keyboard shortcuts</button></li>
               {% endif %}
               <li>
                 <form action="/auth/logout" method="POST">
+                  <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
                   <button type="submit" class="account-menu-item">Sign Out</button>
                 </form>
               </li>
@@ -77,6 +82,12 @@
   </header>
 
   <!-- Flash messages live regions (WCAG 4.1.3) -->
+    {% if welcomeToast %}
+    <div id="welcome-toast" class="welcome-toast" role="status" aria-live="polite">
+      <span class="welcome-toast__text">{{ welcomeToast }}</span>
+      <button type="button" class="btn btn-secondary welcome-toast__close" data-dismiss-toast aria-label="Dismiss welcome message">&times;</button>
+    </div>
+  {% endif %}
   {% if flashSuccess %}
     <div class="site-main" style="min-height: auto; margin-bottom: 0;">
       <div class="alert alert-success" role="status" aria-live="polite">
@@ -101,48 +112,48 @@
 
   <!-- Keyboard Shortcuts Dialog (WCAG 2.1.4) -->
   {% if not (currentUser and currentUser.preferences and currentUser.preferences.shortcuts_enabled == false) %}
-  <dialog id="shortcuts-dialog" aria-labelledby="shortcuts-dialog-title" class="modal-dialog" style="max-width: 500px; padding: 1.5rem; border: 2px solid var(--color-border); border-radius: var(--border-radius); background: var(--color-surface); color: var(--color-text);">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 1px solid var(--color-border); padding-bottom: 0.5rem;">
-      <h2 id="shortcuts-dialog-title" style="margin: 0; font-size: 1.25rem;">Keyboard Shortcuts</h2>
-      <button type="button" class="btn btn-secondary" onclick="document.getElementById('shortcuts-dialog').close()" aria-label="Close shortcuts dialog" style="min-height: 32px; padding: 0.2rem 0.5rem;">
+  <dialog id="shortcuts-dialog" aria-labelledby="shortcuts-dialog-title" class="modal-dialog">
+    <div class="modal-header">
+      <h2 id="shortcuts-dialog-title" class="modal-title">Keyboard Shortcuts</h2>
+      <button type="button" class="btn btn-secondary modal-close" data-close-dialog aria-label="Close shortcuts dialog">
         &times;
       </button>
     </div>
-    <p style="font-size: 0.875rem; color: var(--color-text-muted);">
+    <p class="modal-lead">
       Press the key combinations below to quickly navigate. You can disable shortcuts anytime in <a href="/preferences">Preferences</a>.
     </p>
-    <ul style="list-style: none; padding: 0; margin: 1rem 0; display: flex; flex-direction: column; gap: 0.75rem;">
-      <li style="display: flex; justify-content: space-between;">
+    <ul class="kbd-list">
+      <li class="kbd-row">
         <span>Browse Workshops:</span>
-        <kbd style="padding: 0.2rem 0.4rem; background: var(--color-surface-hover); border: 1px solid var(--color-border); border-radius: 4px;">Alt + Shift + S</kbd>
+        <kbd class="kbd-key">Alt + Shift + S</kbd>
       </li>
-      <li style="display: flex; justify-content: space-between;">
+      <li class="kbd-row">
         <span>My Enrolled Sessions:</span>
-        <kbd style="padding: 0.2rem 0.4rem; background: var(--color-surface-hover); border: 1px solid var(--color-border); border-radius: 4px;">Alt + Shift + M</kbd>
+        <kbd class="kbd-key">Alt + Shift + M</kbd>
       </li>
-      <li style="display: flex; justify-content: space-between;">
+      <li class="kbd-row">
         <span>Trainer Attendance / Sessions:</span>
-        <kbd style="padding: 0.2rem 0.4rem; background: var(--color-surface-hover); border: 1px solid var(--color-border); border-radius: 4px;">Alt + Shift + A</kbd>
+        <kbd class="kbd-key">Alt + Shift + A</kbd>
       </li>
-      <li style="display: flex; justify-content: space-between;">
+      <li class="kbd-row">
         <span>Analytics Dashboard:</span>
-        <kbd style="padding: 0.2rem 0.4rem; background: var(--color-surface-hover); border: 1px solid var(--color-border); border-radius: 4px;">Alt + Shift + D</kbd>
+        <kbd class="kbd-key">Alt + Shift + D</kbd>
       </li>
-      <li style="display: flex; justify-content: space-between;">
+      <li class="kbd-row">
         <span>Focus Check-in Code Field:</span>
-        <kbd style="padding: 0.2rem 0.4rem; background: var(--color-surface-hover); border: 1px solid var(--color-border); border-radius: 4px;">Alt + Shift + K</kbd>
+        <kbd class="kbd-key">Alt + Shift + K</kbd>
       </li>
-      <li style="display: flex; justify-content: space-between;">
+      <li class="kbd-row">
         <span>Open / Close Help Dialog:</span>
-        <kbd style="padding: 0.2rem 0.4rem; background: var(--color-surface-hover); border: 1px solid var(--color-border); border-radius: 4px;">Alt + Shift + H</kbd>
+        <kbd class="kbd-key">Alt + Shift + H</kbd>
       </li>
-      <li style="display: flex; justify-content: space-between;">
+      <li class="kbd-row">
         <span>Close Any Modal:</span>
-        <kbd style="padding: 0.2rem 0.4rem; background: var(--color-surface-hover); border: 1px solid var(--color-border); border-radius: 4px;">Esc</kbd>
+        <kbd class="kbd-key">Esc</kbd>
       </li>
     </ul>
-    <div style="text-align: right; margin-top: 1rem;">
-      <button type="button" class="btn btn-primary" onclick="document.getElementById('shortcuts-dialog').close()">
+    <div class="modal-actions">
+      <button type="button" class="btn btn-primary" data-close-dialog>
         Close
       </button>
     </div>
@@ -154,7 +165,7 @@
     <div class="footer-container">
 
       <div class="footer-column footer-brand">
-        <a href="/" class="footer-brand-link" aria-label="Workshop House homepage">Workshop House</a>
+        <a href="/home" class="footer-brand-link" aria-label="Workshop House homepage">Workshop House</a>
         <p class="footer-description">
           A short-course platform connecting learners, trainers, and coordinators.
         </p>
@@ -209,18 +220,44 @@
   {% block scripts %}{% endblock %}
 
   <!-- Materials Confirm Dialog (progressive enhancement, enhanced by materials-dialog.js) -->
-  <dialog id="materials-confirm-dialog" aria-labelledby="materials-confirm-course" class="modal-dialog" style="max-width: 500px; padding: 1.5rem; border: 2px solid var(--color-border); border-radius: var(--border-radius); background: var(--color-surface); color: var(--color-text);">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 1px solid var(--color-border); padding-bottom: 0.5rem;">
-      <h2 id="materials-confirm-course" style="margin: 0; font-size: 1.25rem;">Course materials</h2>
-      <button type="button" class="btn btn-secondary" onclick="document.getElementById('materials-confirm-dialog').close()" aria-label="Close materials dialog" style="min-height: 32px; padding: 0.2rem 0.5rem;">&times;</button>
+  <dialog id="materials-confirm-dialog" aria-labelledby="materials-confirm-course" class="modal-dialog">
+    <div class="modal-header">
+      <h2 id="materials-confirm-course" class="modal-title">Course materials</h2>
+      <button type="button" class="btn btn-secondary modal-close" data-close-dialog aria-label="Close materials dialog">&times;</button>
     </div>
-    <p style="font-size: 0.875rem; color: var(--color-text-muted);">
-      Open materials for <span id="materials-confirm-host" style="font-weight: 700;"></span>?
+    <p class="modal-lead">
+      Open materials for <span id="materials-confirm-host" class="modal-host"></span>?
     </p>
-    <div style="text-align: right; margin-top: 1rem; display: flex; gap: 0.5rem; justify-content: flex-end;">
-      <button type="button" class="btn btn-secondary" id="materials-confirm-cancel" onclick="document.getElementById('materials-confirm-dialog').close()">Cancel</button>
-      <a id="materials-confirm-open" href="" target="_blank" rel="noopener noreferrer" class="btn btn-primary" onclick="document.getElementById('materials-confirm-dialog').close()">Open materials &rarr;</a>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-secondary" id="materials-confirm-cancel" data-close-dialog>Cancel</button>
+      <a id="materials-confirm-open" href="" target="_blank" rel="noopener noreferrer" class="btn btn-primary" data-close-dialog>Open materials &rarr;</a>
     </div>
   </dialog>
+
+  {% if currentUser %}
+  <aside id="tour-prompt" class="tour-prompt" role="region" aria-label="Welcome tour" hidden>
+    <p class="tour-prompt__text">Take a 1-minute tour?</p>
+    <div class="tour-prompt__actions">
+      <button type="button" class="btn btn-primary tour-prompt__btn" id="tour-prompt-start">Start</button>
+      <button type="button" class="btn btn-secondary tour-prompt__btn" id="tour-prompt-dismiss">No thanks</button>
+    </div>
+  </aside>
+
+  <dialog id="onboarding-tour-dialog" aria-labelledby="tour-step-title" aria-describedby="tour-step-body" class="modal-dialog tour-dialog">
+    <div class="modal-header">
+      <p id="tour-step-counter" class="tour-dialog__counter">Step 1 of 5</p>
+      <button type="button" class="btn btn-secondary modal-close" data-close-dialog aria-label="Close tour">&times;</button>
+    </div>
+    <h2 id="tour-step-title" class="modal-title"></h2>
+    <p id="tour-step-body" class="tour-dialog__body"></p>
+    <div class="modal-actions tour-dialog__actions">
+      <button type="button" class="btn btn-secondary" id="tour-skip-btn">Skip tour</button>
+      <div class="tour-dialog__nav">
+        <button type="button" class="btn btn-secondary" id="tour-back-btn">Back</button>
+        <button type="button" class="btn btn-primary" id="tour-next-btn">Next</button>
+      </div>
+    </div>
+  </dialog>
+  {% endif %}
 </body>
 </html>

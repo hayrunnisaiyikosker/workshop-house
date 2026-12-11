@@ -2,6 +2,18 @@
 // WCAG 2.1.4: Shortcuts use modifiers (Alt+Shift) and can be toggled in User Preferences
 
 (function () {
+  // Delegated close handler for [data-close-dialog] buttons (works even if shortcuts are disabled)
+  document.addEventListener('click', function (e) {
+    const closeTrigger = e.target.closest('[data-close-dialog]');
+    if (!closeTrigger) {
+      return;
+    }
+    const dialog = closeTrigger.closest('dialog');
+    if (dialog && typeof dialog.close === 'function' && dialog.open) {
+      dialog.close();
+    }
+  });
+
   // Check if shortcuts are enabled for this user (read data attribute or fallback)
   const shortcutsEnabled = document.body.dataset.shortcutsEnabled !== 'false';
 

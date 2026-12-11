@@ -3,6 +3,7 @@ import request from 'supertest';
 import { app } from '../src/app.js';
 import { pool, query } from '../src/db/pool.js';
 import { seed } from '../src/db/seed.js';
+import { loginAgent } from './helpers/csrf.js';
 
 const MEET_URL = 'https://meet.example.org/abc';
 
@@ -38,17 +39,12 @@ describe('Delivery mode & join-link visibility', () => {
     const inPersonRes = await query<{ id: string }>("SELECT id FROM sessions WHERE room = 'Studio B' LIMIT 1");
     inPersonSessionId = inPersonRes.rows[0]!.id;
 
-    const login = async (email: string) => {
-      const agent = request.agent(app);
-      await agent.post('/auth/login').send({ email, password: 'Password123!' });
-      return agent;
-    };
-    coordinatorAgent = await login('coordinator@workshophouse.test');
-    aliceAgent = await login('alice.trainer@workshophouse.test');
-    bobAgent = await login('bob.trainer@workshophouse.test');
-    charlieAgent = await login('charlie.learner@workshophouse.test');
-    fionaAgent = await login('fiona.learner@workshophouse.test');
-    dianaAgent = await login('diana.learner@workshophouse.test');
+    coordinatorAgent = await loginAgent(app, 'coordinator@workshophouse.test');
+    aliceAgent = await loginAgent(app, 'alice.trainer@workshophouse.test');
+    bobAgent = await loginAgent(app, 'bob.trainer@workshophouse.test');
+    charlieAgent = await loginAgent(app, 'charlie.learner@workshophouse.test');
+    fionaAgent = await loginAgent(app, 'fiona.learner@workshophouse.test');
+    dianaAgent = await loginAgent(app, 'diana.learner@workshophouse.test');
   });
 
   afterAll(async () => {

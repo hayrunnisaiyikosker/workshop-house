@@ -3,6 +3,7 @@ import request from 'supertest';
 import { app } from '../src/app.js';
 import { pool, query } from '../src/db/pool.js';
 import { seed } from '../src/db/seed.js';
+import { loginAgent, postWithCsrf } from './helpers/csrf.js';
 
 describe('Session Resource Link & Trainer Boundaries', () => {
   let coordinatorAgent: ReturnType<typeof request.agent>;
@@ -12,42 +13,27 @@ describe('Session Resource Link & Trainer Boundaries', () => {
   let fionaLearnerAgent: ReturnType<typeof request.agent>;
   let aliceSessionId: string;
 
+  const setResource = (agent: ReturnType<typeof request.agent>, url: string) =>
+    postWithCsrf(
+      agent,
+      '/trainer/sessions',
+      `/trainer/sessions/${aliceSessionId}/resource`,
+      { resource_url: url }
+    );
+
   beforeAll(async () => {
     await seed();
 
-    // Alice is trainer for course 1 / near-full session (Craft Hall) where Fiona is enrolled and Charlie is not
     const aliceRes = await query<{ id: string }>(
       "SELECT s.id FROM sessions s JOIN users u ON u.id = s.trainer_id WHERE u.email = 'alice.trainer@workshophouse.test' AND s.room = 'Craft Hall' LIMIT 1"
     );
     aliceSessionId = aliceRes.rows[0]!.id;
 
-    // Login agents
-    coordinatorAgent = request.agent(app);
-    await coordinatorAgent
-      .post('/auth/login')
-      .send({ email: 'coordinator@workshophouse.test', password: 'Password123!' });
-
-    aliceTrainerAgent = request.agent(app);
-    await aliceTrainerAgent
-      .post('/auth/login')
-      .send({ email: 'alice.trainer@workshophouse.test', password: 'Password123!' });
-
-    bobTrainerAgent = request.agent(app);
-    await bobTrainerAgent
-      .post('/auth/login')
-      .send({ email: 'bob.trainer@workshophouse.test', password: 'Password123!' });
-
-    // Fiona is actively enrolled in Alice's session
-    fionaLearnerAgent = request.agent(app);
-    await fionaLearnerAgent
-      .post('/auth/login')
-      .send({ email: 'fiona.learner@workshophouse.test', password: 'Password123!' });
-
-    // Charlie is NOT enrolled in Alice's session
-    charlieLearnerAgent = request.agent(app);
-    await charlieLearnerAgent
-      .post('/auth/login')
-      .send({ email: 'charlie.learner@workshophouse.test', password: 'Password123!' });
+    coordinatorAgent = await loginAgent(app, 'coordinator@workshophouse.test');
+    aliceTrainerAgent = await loginAgent(app, 'alice.trainer@workshophouse.test');
+    bobTrainerAgent = await loginAgent(app, 'bob.trainer@workshophouse.test');
+    fionaLearnerAgent = await loginAgent(app, 'fiona.learner@workshophouse.test');
+    charlieLearnerAgent = await loginAgent(app, 'charlie.learner@workshophouse.test');
   });
 
   afterAll(async () => {
@@ -55,10 +41,7 @@ describe('Session Resource Link & Trainer Boundaries', () => {
   });
 
   it('Alice trainer can update resource link for her own session', async () => {
-    const res = await aliceTrainerAgent
-      .post(`/trainer/sessions/${aliceSessionId}/resource`)
-      .send({ resource_url: 'https://workshophouse.test/alice-materials' });
-
+    const res = await setResource(aliceTrainerAgent, 'https://workshophouse.test/alice-materials');
     expect(res.status).toBe(302);
     expect(res.header.location).toBe('/trainer/sessions');
 
@@ -70,10 +53,7 @@ describe('Session Resource Link & Trainer Boundaries', () => {
   });
 
   it('Bob trainer cannot update resource link for Alice session (returns 403 Forbidden)', async () => {
-    const res = await bobTrainerAgent
-      .post(`/trainer/sessions/${aliceSessionId}/resource`)
-      .send({ resource_url: 'https://workshophouse.test/bob-hack' });
-
+    const res = await setResource(bobTrainerAgent, 'https://workshophouse.test/bob-hack');
     expect(res.status).toBe(403);
     expect(res.text).toContain('Access Forbidden');
   });
@@ -113,15 +93,10 @@ describe('Session Resource Link & Trainer Boundaries', () => {
     expect(res.text).toContain('Course materials are restricted to actively enrolled learners');
   });
 
-  // ─── Resource URL validation ────────────────────────────────────────────────
   it('rejects resource URL with ftp scheme', async () => {
-    const res = await aliceTrainerAgent
-      .post(`/trainer/sessions/${aliceSessionId}/resource`)
-      .send({ resource_url: 'ftp://example.com/materials' });
-
+    const res = await setResource(aliceTrainerAgent, 'ftp://example.com/materials');
     expect(res.status).toBe(302);
     expect(res.header.location).toBe('/trainer/sessions');
-    // Flash error should be set
     const check = await query<{ resource_url: string | null }>(
       'SELECT resource_url FROM sessions WHERE id = $1',
       [aliceSessionId]
@@ -130,10 +105,7 @@ describe('Session Resource Link & Trainer Boundaries', () => {
   });
 
   it('rejects resource URL with javascript scheme', async () => {
-    const res = await aliceTrainerAgent
-      .post(`/trainer/sessions/${aliceSessionId}/resource`)
-      .send({ resource_url: 'javascript:alert(1)' });
-
+    const res = await setResource(aliceTrainerAgent, 'javascript:alert(1)');
     expect(res.status).toBe(302);
     const check = await query<{ resource_url: string | null }>(
       'SELECT resource_url FROM sessions WHERE id = $1',
@@ -143,13 +115,9 @@ describe('Session Resource Link & Trainer Boundaries', () => {
   });
 
   it('accepts resource URL with https scheme', async () => {
-    const res = await aliceTrainerAgent
-      .post(`/trainer/sessions/${aliceSessionId}/resource`)
-      .send({ resource_url: 'https://workshophouse.test/knitting-guide' });
-
+    const res = await setResource(aliceTrainerAgent, 'https://workshophouse.test/knitting-guide');
     expect(res.status).toBe(302);
     expect(res.header.location).toBe('/trainer/sessions');
-
     const check = await query<{ resource_url: string }>(
       'SELECT resource_url FROM sessions WHERE id = $1',
       [aliceSessionId]
@@ -158,10 +126,7 @@ describe('Session Resource Link & Trainer Boundaries', () => {
   });
 
   it('accepts resource URL with http scheme', async () => {
-    const res = await aliceTrainerAgent
-      .post(`/trainer/sessions/${aliceSessionId}/resource`)
-      .send({ resource_url: 'http://workshophouse.test/materials' });
-
+    const res = await setResource(aliceTrainerAgent, 'http://workshophouse.test/materials');
     expect(res.status).toBe(302);
     const check = await query<{ resource_url: string }>(
       'SELECT resource_url FROM sessions WHERE id = $1',
@@ -170,11 +135,8 @@ describe('Session Resource Link & Trainer Boundaries', () => {
     expect(check.rows[0]!.resource_url).toBe('http://workshophouse.test/materials');
   });
 
-  it('rejects empty resource URL (clears it)', async () => {
-    const res = await aliceTrainerAgent
-      .post(`/trainer/sessions/${aliceSessionId}/resource`)
-      .send({ resource_url: '' });
-
+  it('empty resource URL clears it', async () => {
+    const res = await setResource(aliceTrainerAgent, '');
     expect(res.status).toBe(302);
     const check = await query<{ resource_url: string | null }>(
       'SELECT resource_url FROM sessions WHERE id = $1',

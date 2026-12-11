@@ -323,3 +323,72 @@ Update the parent proposal only if:
 | Trainer display | Trainer name only (`{{ session.trainer_name }}`); email omitted as no FR-01 through FR-25 requires trainer contact details to be displayed | not yet audited |
 | Conditional room | "When & Where" bullet and room printed only when `session.room` / `e.room` is set, in both `detail.njk` and `learner/my-sessions.njk` | not yet audited |
 | Format test | New `tests/session-detail-format.test.ts` verifies logged-in learner detail page returns 200, contains no `GMT+` and no `@workshophouse.test` | not yet audited |
+
+---
+
+## 10. Header, Footer, and Account Menu Refinement
+
+- **Sticky header & 3-zone layout:** Brand link on the left, centered primary navigation (`Home`, `Workshops`, `Community`, `About`), and account menu / `Sign In` action on the right (`src/views/layout.njk`, `public/css/theme.css`). Dynamic `--header-h` measurement is handled by `public/js/header-height.js`.
+- **Account menu dropdown:** Progressive-enhancement dropdown (`public/js/account-menu.js`) showing user identity, role-appropriate links, `Preferences`, `Take the tour`, `Keyboard shortcuts` (when enabled), and `Sign Out`.
+- **Footer:** Dark brown surface (`#3f2e1e`) with cream text (`#fdfaf5`), `#e9d3b8` section headings, `#f3e6d6` links (underline on hover), and `rgba(255, 255, 255, 0.2)` copyright divider; high-contrast mode overrides to black background and white/link text.
+- **Audit status:** Automated axe-core checks pass on tested pages; manual screen-reader walkthrough and 200% zoom visual inspection across all breakpoints: **not yet audited**.
+
+---
+
+## 11. Homepage Hero (Single Image)
+
+- **Single hero image:** `heroSlides` in `src/views/pages/home.njk` uses a single entry (`/images/hero-workshop.jpg`) rather than a multi-slide carousel; `aria-roledescription="carousel"`, `role="group"`, `aria-roledescription="slide"`, and slider controls (`[data-slider-toggle]`, `[data-slider-dot]`, `[data-slider-next]`, `[data-slider-prev]`) are removed.
+- **Full-viewport sizing:** `.hero-landing` fills the remaining viewport height below the sticky header (`min-height: calc(100vh - var(--header-h))` and `calc(100svh - var(--header-h))`) with `object-fit: cover` and `object-position: center`, keeping the hero card centered and the `"Upcoming workshops"` scroll link near the bottom so `#upcoming-workshops` starts below the fold.
+- **Audit status:** Playwright hero and axe-core tests pass (`tests/a11y/hero-slider.test.ts`); 150% text-scale and 200% zoom visual inspection: **not yet audited**.
+
+---
+
+## 12. Typography (Self-Hosted Playfair Display & Inter)
+
+- **Self-hosted font files in `public/fonts/`:**
+  - `inter-latin-wght-normal.woff2` and `inter-latin-ext-wght-normal.woff2` (`Inter` for body and UI controls)
+  - `playfair-display-latin-wght-normal.woff2` and `playfair-display-latin-ext-wght-normal.woff2` (`Playfair Display` for headings `h1`–`h4`, brand link, hero title, and card/section headings)
+- **Fallback & scale:** System serif and sans-serif fallbacks defined in `--font-display` and `--font-body` (`public/css/theme.css`).
+- **Audit status:** Font rendering and 150% text-scale visual check across all pages: **not yet audited**.
+
+---
+
+## 13. Session Filters, Pagination, and Views
+
+- **Filter form (`/sessions`):** Supports keyword (`q`), delivery mode (`delivery`), course (`course`), date range (`from`, `to`), and open-seats-only (`free`) filtering, preserving active query parameters across view switches (`Cards` vs `List`) and pagination (`src/views/pages/sessions/index.njk`).
+- **Views:** `Cards` grid for visual browsing and `List` table for compact comparison, toggled via `.view-switch` links with `aria-current="true"` on the active view.
+- **Audit status:** Automated Vitest (`tests/session-list.test.ts`) and Playwright/axe checks (`tests/a11y/sessions-list.test.ts`) pass; manual keyboard/screen-reader walkthrough of all filter combinations: **not yet audited**.
+
+---
+
+## 14. Delivery Mode and Join-Link Visibility
+
+- **Delivery mode:** Sessions support `in_person` (with optional `room`) and `online` (with `meeting_url`).
+- **Join-link visibility:** Online meeting join links are only exposed to authorized users (enrolled learners with active status, assigned trainers, or coordinators) and validated for safe `http:`/`https:` URLs; unauthenticated or non-enrolled visitors see a placeholder message instead of the URL.
+- **Audit status:** Automated tests (`tests/delivery-visibility.test.ts`, `tests/resource-coordinator.test.ts`) pass; visual/screen-reader audit on mobile viewports: **not yet audited**.
+
+---
+
+## 15. Dashboard Role Restriction
+
+- **Access control:** `/dashboard` is restricted to `trainer` and `coordinator` roles; learners and unauthenticated users are denied access, and the Dashboard link is omitted from learner navigation and footer menus.
+- **Audit status:** Automated role-access tests (`tests/dashboard.test.ts`, `tests/dashboard-access.test.ts`) pass; full end-to-end visual audit for both staff roles: **not yet audited**.
+
+---
+
+## 16. Onboarding Tour
+
+- **Implementation:** Native `<dialog id="onboarding-tour-dialog">` driven by `public/js/onboarding-tour.js` for signed-in users (`<body data-user-role="...">`), with a dismissible first-visit prompt (`"Take a 1-minute tour?"` with `"Start"` and `"No thanks"`), `localStorage` persistence (`wh_tour_done` wrapped in `try/catch`), and account-menu replay (`data-start-tour`).
+- **Role-specific steps:** 5 steps for learners and 3 steps for trainers/coordinators, with `Step X of Y` counter, `Back` / `Next` / `Done` / `Skip tour`, `Esc` close, focus trapping, focus restoration to the trigger, and reduced-motion support.
+- **Audit status:** Automated Playwright/axe checks (`tests/a11y/onboarding-tour.test.ts`) pass for learner flow; trainer and coordinator tour walkthroughs: **not yet audited**.
+
+---
+
+## 17. Known Limitations
+
+- **No CSRF token:** Forms rely on `SameSite=Lax` session cookies only; dedicated anti-CSRF tokens are not implemented.
+- **No login rate limiting:** `/auth/login` does not enforce per-IP or per-account brute-force throttling.
+- **Tests reset the development database:** Running the Vitest suite executes migrations and `seed()` against the configured database, resetting its state.
+- **Manual attendance has no time guard:** `markAttendanceManual` does not block trainers from marking attendance before a session's `starts_at` timestamp (documented in `tests/trainer-manual-attendance.test.ts`; rule decision pending).
+- **Trainers cannot create courses:** Course creation is restricted to coordinators; trainers can only manage sessions assigned to them.
+

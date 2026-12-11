@@ -91,6 +91,7 @@
               <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
                 <!-- Mark Attended -->
                 <form action="/trainer/sessions/{{ attendanceData.sessionId }}/attendance/{{ item.enrollment_id }}" method="POST">
+                  <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
                   <input type="hidden" name="status" value="attended" />
                   <button type="submit" class="btn btn-secondary" style="min-height: 36px; padding: 0.2rem 0.5rem; font-size: 0.875rem; color: var(--color-success-text);">
                     Present
@@ -99,6 +100,7 @@
 
                 <!-- Mark Absent -->
                 <form action="/trainer/sessions/{{ attendanceData.sessionId }}/attendance/{{ item.enrollment_id }}" method="POST">
+                  <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
                   <input type="hidden" name="status" value="absent" />
                   <button type="submit" class="btn btn-secondary" style="min-height: 36px; padding: 0.2rem 0.5rem; font-size: 0.875rem; color: var(--color-error-text);">
                     Absent
@@ -107,6 +109,7 @@
 
                 <!-- Toggle Completion -->
                 <form action="/trainer/sessions/{{ attendanceData.sessionId }}/completions/{{ item.enrollment_id }}" method="POST">
+                  <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
                   <button type="submit" class="btn btn-secondary" style="min-height: 36px; padding: 0.2rem 0.5rem; font-size: 0.875rem;">
                     {{ "Revoke Completion" if item.completed else "Mark Complete" }}
                   </button>
@@ -126,6 +129,7 @@
   <p>Post updates or notices directly to participants enrolled in this session.</p>
 
   <form action="/trainer/sessions/{{ attendanceData.sessionId }}/announcements" method="POST" style="margin-bottom: 2rem;">
+    <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
     <div class="form-group">
       <label for="announcement-body" class="form-label">
         New Announcement Message

@@ -10,24 +10,14 @@
 {% set heroSlides = [
   {
     src: '/images/hero-workshop.jpg',
-    alt: 'A communal craft table with knitting, an oil painting on a small easel, cross-stitch and a stained glass piece, while people work in the background.'
-  },
-  {
-    src: '/images/hero-workshop.jpg',
-    alt: 'Participants gathered around a sunlit wooden studio table working on hands-on craft projects.'
-  },
-  {
-    src: '/images/hero-workshop.jpg',
-    alt: 'Small-group workshop studio bench with tools, materials, and finished handmade pieces.'
+    alt: 'Workshop participants creating projects together around a communal craft table.'
   }
 ] %}
-{# TODO: Replace placeholder entries above with 3 photos in public/images/hero/ (e.g. hero-01.webp, hero-02.webp, hero-03.webp; ~1920x1080, under ~300 KB each). #}
 
 {# ── Full-screen Welcome Hero with Background Slider ─────────────── #}
 <section
   class="hero-landing"
   role="region"
-  aria-roledescription="carousel"
   aria-label="Workshop photos"
   data-hero-slider
 >
@@ -35,8 +25,6 @@
     {% for slide in heroSlides %}
       <div
         class="hero-slide{% if loop.first %} is-active{% endif %}"
-        role="group"
-        aria-roledescription="slide"
         aria-label="{{ loop.index }} of {{ heroSlides.length }}"
         aria-hidden="{{ 'false' if loop.first else 'true' }}"
         data-slide
@@ -44,8 +32,8 @@
         <img
           src="{{ slide.src }}"
           alt="{{ slide.alt }}"
-          width="1200"
-          height="805"
+          width="1920"
+          height="1080"
           {% if loop.first %}loading="eager" fetchpriority="high"{% else %}loading="lazy"{% endif %}
           class="hero-slide__img"
         />
@@ -73,24 +61,6 @@
         {% endif %}
       </div>
     </div>
-
-        <div class="hero-slider__controls" data-slider-controls role="group" aria-label="Slideshow controls">
-      <button type="button" class="slider-btn" data-slider-toggle aria-label="Pause slideshow" aria-pressed="false">
-        <span aria-hidden="true" data-toggle-icon>||</span>
-      </button>
-      <div class="slider-dots" role="group" aria-label="Choose a slide">
-        {% for slide in heroSlides %}
-          <button
-            type="button"
-            class="slider-dot"
-            data-slider-dot
-            aria-label="Slide {{ loop.index }} of {{ heroSlides.length }}"
-            {% if loop.first %}aria-current="true"{% endif %}
-          >
-            <span class="slider-dot__pip" aria-hidden="true"></span>
-          </button>
-        {% endfor %}
-      </div>
     </div>
   </div>
 

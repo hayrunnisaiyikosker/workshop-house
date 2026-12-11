@@ -3,6 +3,7 @@ import request from 'supertest';
 import { app } from '../src/app.js';
 import { pool, query } from '../src/db/pool.js';
 import { seed } from '../src/db/seed.js';
+import { loginAgent, postWithCsrf } from './helpers/csrf.js';
 
 describe('Phase 3: Announcements System', () => {
   let aliceTrainerAgent: ReturnType<typeof request.agent>;
@@ -16,16 +17,8 @@ describe('Phase 3: Announcements System', () => {
       "SELECT s.id FROM sessions s JOIN users u ON u.id = s.trainer_id WHERE u.email = 'alice.trainer@workshophouse.test' LIMIT 1"
     );
     aliceSessionId = sRes.rows[0]!.id;
-
-    aliceTrainerAgent = request.agent(app);
-    await aliceTrainerAgent
-      .post('/auth/login')
-      .send({ email: 'alice.trainer@workshophouse.test', password: 'Password123!' });
-
-    bobTrainerAgent = request.agent(app);
-    await bobTrainerAgent
-      .post('/auth/login')
-      .send({ email: 'bob.trainer@workshophouse.test', password: 'Password123!' });
+    aliceTrainerAgent = await loginAgent(app, 'alice.trainer@workshophouse.test');
+    bobTrainerAgent = await loginAgent(app, 'bob.trainer@workshophouse.test');
   });
 
   afterAll(async () => {
@@ -33,9 +26,12 @@ describe('Phase 3: Announcements System', () => {
   });
 
   it('Alice trainer can post announcement to her own session', async () => {
-    const res = await aliceTrainerAgent
-      .post(`/trainer/sessions/${aliceSessionId}/announcements`)
-      .send({ body: 'Reminder: Please download Docker Desktop before attending.' });
+    const res = await postWithCsrf(
+      aliceTrainerAgent,
+      '/trainer/sessions',
+      `/trainer/sessions/${aliceSessionId}/announcements`,
+      { body: 'Reminder: Please download Docker Desktop before attending.' }
+    );
 
     expect(res.status).toBe(302);
     expect(res.header.location).toBe(`/trainer/sessions/${aliceSessionId}/attendance`);
@@ -48,9 +44,12 @@ describe('Phase 3: Announcements System', () => {
   });
 
   it('Bob trainer cannot post announcement to Alice session (403 Forbidden)', async () => {
-    const res = await bobTrainerAgent
-      .post(`/trainer/sessions/${aliceSessionId}/announcements`)
-      .send({ body: 'Bob hacking announcements.' });
+    const res = await postWithCsrf(
+      bobTrainerAgent,
+      '/trainer/sessions',
+      `/trainer/sessions/${aliceSessionId}/announcements`,
+      { body: 'Bob hacking announcements.' }
+    );
 
     expect(res.status).toBe(403);
     expect(res.text).toContain('Access Forbidden');

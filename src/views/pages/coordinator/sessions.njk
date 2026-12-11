@@ -46,6 +46,7 @@
               <div style="display: flex; gap: 0.5rem;">
                 <a href="/coordinator/sessions/{{ s.id }}/edit" class="btn btn-secondary" style="min-height: 36px; padding: 0.25rem 0.6rem;">Edit</a>
                 <form action="/coordinator/sessions/{{ s.id }}/delete" method="POST" onsubmit="return confirm('Are you sure you want to delete this session? All enrollments will be permanently removed.');">
+                  <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
                   <button type="submit" class="btn btn-secondary" style="min-height: 36px; padding: 0.25rem 0.6rem; color: var(--color-error-text);">Delete</button>
                 </form>
               </div>

@@ -3,17 +3,14 @@ import request from 'supertest';
 import { app } from '../src/app.js';
 import { pool } from '../src/db/pool.js';
 import { seed } from '../src/db/seed.js';
+import { loginAgent } from './helpers/csrf.js';
 
 describe('Phase 3: Operational Dashboard', () => {
   let coordinatorAgent: ReturnType<typeof request.agent>;
 
   beforeAll(async () => {
     await seed();
-
-    coordinatorAgent = request.agent(app);
-    await coordinatorAgent
-      .post('/auth/login')
-      .send({ email: 'coordinator@workshophouse.test', password: 'Password123!' });
+    coordinatorAgent = await loginAgent(app, 'coordinator@workshophouse.test');
   });
 
   afterAll(async () => {

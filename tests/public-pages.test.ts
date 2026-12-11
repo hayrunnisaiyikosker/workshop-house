@@ -1,3 +1,4 @@
+import { loginAgent } from './helpers/csrf.js';
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import request from 'supertest';
 import { app } from '../src/app.js';
@@ -50,13 +51,9 @@ describe('Public Pages (/about and /community)', () => {
     ];
 
     for (const email of accounts) {
-      const agent = request.agent(app);
-      const loginRes = await agent
-        .post('/auth/login')
-        .send({ email, password: 'Password123!' });
-      expect(loginRes.status).toBe(302);
-
+      const agent = await loginAgent(app, email);
       const aboutRes = await agent.get('/about');
+      
       expect(aboutRes.status).toBe(200);
       expect(aboutRes.text).toContain('href="/about" aria-current="page"');
 

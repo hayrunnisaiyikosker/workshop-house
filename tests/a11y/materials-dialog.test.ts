@@ -5,7 +5,7 @@ async function loginAsLearner(page: Page) {
   await page.fill('input[name="email"]', 'fiona.learner@workshophouse.test');
   await page.fill('input[name="password"]', 'Password123!');
   await Promise.all([
-    page.waitForURL((url) => url.pathname === '/'),
+    page.waitForURL((url) => url.pathname === '/home'),
     page.click('button[type="submit"]'),
   ]);
 }

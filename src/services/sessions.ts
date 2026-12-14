@@ -1,6 +1,10 @@
 import type { SessionFilters } from '../validation/sessionFilters.js';
 import { query, getClient } from '../db/pool.js';
 import type { SessionInput } from '../validation/sessions.js';
+import { courseRepository } from '../lib/repositories/course.repository.js';
+import { sessionRepository } from '../lib/repositories/session.repository.js';
+import { userRepository } from '../lib/repositories/user.repository.js';
+import type { Session } from '../lib/repositories/session.repository.js';
 
 /**
  * Check whether a URL is safe to render as a clickable link.
@@ -73,10 +77,8 @@ export async function listPublicTrainers(): Promise<PublicTrainerSummary[]> {
 }
 
 export async function listTrainers(): Promise<TrainerOption[]> {
-  const result = await query<TrainerOption>(
-    "SELECT id, name, email FROM users WHERE role = 'trainer' ORDER BY name ASC"
-  );
-  return result.rows;
+  const trainers = await userRepository.findByRole('trainer');
+  return trainers.map((t) => ({ id: t.id, name: t.name, email: t.email }));
 }
 
 export async function listSessions(currentUserId?: string): Promise<SessionDetail[]> {
@@ -200,27 +202,18 @@ export async function getSessionById(
   return session;
 }
 
-export async function createSession(data: SessionInput): Promise<SessionDetail> {
-  const result = await query<{ id: string }>(
-    `INSERT INTO sessions (course_id, trainer_id, starts_at, ends_at, room, capacity, resource_url, delivery_mode, meeting_url)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
-     RETURNING id`,
-    [
-      data.course_id,
-      data.trainer_id,
-      new Date(data.starts_at),
-      new Date(data.ends_at),
-      data.room ?? '',
-      data.capacity,
-      data.resource_url || null,
-      data.delivery_mode,
-      data.meeting_url || null,
-    ]
-  );
-
-  const newSessionId = result.rows[0]!.id;
-  const fullSession = await getSessionById(newSessionId);
-  return fullSession!;
+export async function createSession(data: SessionInput): Promise<Session> {
+  return sessionRepository.create({
+    courseId: data.course_id,
+    trainerId: data.trainer_id,
+    startsAt: new Date(data.starts_at),
+    endsAt: new Date(data.ends_at),
+    room: data.room ?? '',
+    capacity: data.capacity,
+    resourceUrl: data.resource_url || null,
+    deliveryMode: data.delivery_mode,
+    meetingUrl: data.meeting_url || null,
+  });
 }
 
 export type UpdateSessionResult =
@@ -380,8 +373,8 @@ export interface CourseOption {
 }
 
 export async function listCourseOptions(): Promise<CourseOption[]> {
-  const result = await query<CourseOption>('SELECT id, title FROM courses ORDER BY title ASC');
-  return result.rows;
+  const allCourses = await courseRepository.findAll();
+  return allCourses.map((c) => ({ id: c.id, title: c.title }));
 }
 
 export async function listSessionsPage(

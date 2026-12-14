@@ -42,7 +42,7 @@ Workshop House follows a strict three-tier architecture with server-side validat
 
 ## 2. Database Schema & Integrity Constraints
 
-All tables are managed via plain SQL migrations ([`001_initial_schema.sql`](file:///c:/Users/hniyi/Desktop/Workshop-project/src/db/migrations/001_initial_schema.sql)). No ORM is used.
+All tables are managed via plain SQL migrations ([`001_initial_schema.sql`](file:///c:/Users/hniyi/Desktop/Workshop-project/db/migrations/001_initial_schema.sql)). No ORM is used.
 
 ### Core Tables & Business Constraints:
 1. **`users`**:

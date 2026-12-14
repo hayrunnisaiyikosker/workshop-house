@@ -11,7 +11,7 @@ Format follows the Week 7 method: Symptom, Boundary, Cause, Fix, Evidence.
 | Boundary | Repository layer (`src/lib/repositories/course.repository.ts`), between the ORM rows and the service. |
 | Cause | The row mapper used `rows[0]!.id!` instead of the id of the current row `r`. |
 | Fix | The repository was rewritten for Prisma with a single `toCourse(row)` mapper used by `findAll`, `findById` and `create`, so the id always comes from the same row. |
-| Evidence | Old code: `git show 5db2d4a^:src/lib/repositories/course.repository.ts`. Fix: commit `5db2d4a`. Manual check: a session created for "Stained Glass Suncatchers" appears under that course. |
+| Evidence | Old code: `git show 5db2d4a^:src/lib/repositories/course.repository.ts`. Fix: commit `5db2d4a`. Regression test: `tests/course-repository.test.ts` ("gives every course its own id"). |
 
 ### 1. Invalid UUID in a URL reached the database
 | | |

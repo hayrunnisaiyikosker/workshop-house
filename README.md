@@ -10,7 +10,7 @@ Built for the **Advanced Web Programming (SFWE475)** course project.
 - **Runtime and language**: Node.js 20+ with TypeScript in strict mode (`strict: true`, `noUncheckedIndexedAccess: true`), native ESM.
 - **Web framework**: Express 5 with thin routes; business rules live in `src/services/`.
 - **Database**: PostgreSQL 16+ with numbered SQL migrations (`db/migrations`) and a re-runnable seed (`db/seed.sql`).
-- **Data access**: a repository layer (`src/lib/repositories/`) on top of **Drizzle ORM**, currently used by the sessions service (session list and detail). Routes and services do not import the ORM client. The other services, including transactional enrollment with `SELECT ... FOR UPDATE`, still use parameterized SQL on the `pg` pool while they are migrated.
+- **Data access**: a repository layer (`src/lib/repositories/`) on top of **Prisma ORM** (`prisma/schema.prisma`, introspected from the SQL migrations with `prisma db pull`; the SQL files in `db/migrations` stay the source of truth). It is currently used by the sessions service (session list and detail). Routes and services do not import the ORM client. The other services, including transactional enrollment with `SELECT ... FOR UPDATE`, still use parameterized SQL on the `pg` pool while they are migrated.
 - **Validation**: server-side request validation with Zod (`src/validation/`, one schema per request type).
 - **Templating**: server-rendered HTML with Nunjucks, semantic HTML5 landmarks and accessible components.
 - **Sessions and auth**: `express-session` backed by PostgreSQL (`connect-pg-simple`), HTTP-only cookies, SameSite=Lax, CSRF tokens, Argon2 password hashing.
@@ -29,8 +29,6 @@ See `docs/architecture.md`, `docs/data-model.md` and `docs/bugs.md`.
 
 ---
 
-## 3. Setup
-
 1. Install dependencies:
    ```bash
    npm install
@@ -46,15 +44,19 @@ See `docs/architecture.md`, `docs/data-model.md` and `docs/bugs.md`.
    SESSION_SECRET=workshop-house-session-secret-change-in-production-123456
    DATABASE_URL=postgresql://postgres:postgrespassword@127.0.0.1:5435/workshop_house
    ```
-3. Start PostgreSQL in the background:
+3. Generate the Prisma client (needs `DATABASE_URL` from `.env`):
+   ```bash
+   npm run db:generate
+   ```
+4. Start PostgreSQL in the background:
    ```bash
    npm run db:up
    ```
-4. Apply the numbered SQL migrations from `db/migrations`:
+5. Apply the numbered SQL migrations from `db/migrations`:
    ```bash
    npm run migrate
    ```
-5. Load the demo data. The seed can be run more than once without creating duplicates.
+6. Load the demo data. The seed can be run more than once without creating duplicates.
    - PowerShell:
      ```powershell
      Get-Content db/seed.sql | docker compose exec -T postgres psql -U postgres -d workshop_house -1 -v ON_ERROR_STOP=1
@@ -63,14 +65,16 @@ See `docs/architecture.md`, `docs/data-model.md` and `docs/bugs.md`.
      ```bash
      docker compose exec -T postgres psql -U postgres -d workshop_house -1 -v ON_ERROR_STOP=1 < db/seed.sql
      ```
-6. Start the development server and open **http://localhost:3000**:
+7. Start the development server and open **http://localhost:3000**:
    ```bash
    npm run dev
    ```
 
-> `db/seed.sql` is the official demo seed. `npm run seed` and `npm test` write different, random data (and `npm run seed` truncates tables), so they can desync the development database. To reset: `docker compose down -v`, then repeat steps 3 to 5.
+> `db/seed.sql` is the official demo seed. `npm run seed` and `npm test` write different, random data (and `npm run seed` truncates tables), so they can desync the development database. To reset: `docker compose down -v`, then repeat steps 4 to 6.
+>
+> Prisma is used for reading only. Do not run `prisma migrate` or `prisma db push`: the SQL files in `db/migrations` are the source of truth. After a schema change, run `npx prisma db pull` and `npm run db:generate`.
 
----
+## 4. Demo accounts
 
 ## 4. Demo accounts
 
@@ -92,7 +96,7 @@ The seed also creates three more learners (Evan, Fiona, George).
 
 - `db/migrations/`: numbered SQL migrations (001, 002, 003)
 - `db/seed.sql`: re-runnable demo data
-- `src/db/schema.ts`, `src/db/drizzle.ts`: Drizzle schema and client
+- `prisma/schema.prisma`, `src/db/prisma.ts`: Prisma schema and client (the generated client in `src/generated/` is git-ignored)
 - `src/lib/repositories/`: data access (course, session, user)
 - `src/services/`: business rules
 - `src/routes/`, `src/validation/`, `src/middleware/`, `src/views/`

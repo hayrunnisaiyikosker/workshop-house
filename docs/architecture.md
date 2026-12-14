@@ -1,0 +1,41 @@
+# Architecture
+
+## Layers
+
+```mermaid
+flowchart LR
+    B["Browser"] --> MW["Middleware<br/>csrf, validateUuidParams"]
+    MW --> R["Express routes<br/>src/routes"]
+    R --> V["Zod schemas<br/>src/validation"]
+    R --> S["Services<br/>src/services"]
+    S --> REPO["Repositories<br/>src/lib/repositories"]
+    REPO --> ORM["Drizzle ORM<br/>src/db/drizzle.ts"]
+    ORM --> POOL["pg Pool<br/>src/db/pool.ts"]
+    S -->|transactions with row locks| POOL
+    POOL --> PG[("PostgreSQL")]
+    R --> N["Nunjucks views<br/>src/views"]
+    R -.->|errors| EH["errorHandler"]
+```
+
+## What each layer does
+
+| Layer | Folder | Responsibility |
+|---|---|---|
+| Middleware | `src/middleware` | CSRF token check, UUID parameter check, central error handler |
+| Routes | `src/routes` | Thin HTTP layer: read the request, call validation and services, render a view |
+| Validation | `src/validation` | One Zod schema per request type; invalid input never reaches the database |
+| Services | `src/services` | Business rules (capacity, check-in window, trainer isolation) |
+| Repositories | `src/lib/repositories` | The only place that imports the ORM client; one module per table group (courses, sessions, users) |
+| ORM | `src/db/drizzle.ts`, `src/db/schema.ts` | Drizzle on top of the existing `pg` pool; the schema covers users, courses, sessions and enrollments |
+| Database | `db/migrations`, `db/seed.sql` | Numbered SQL migrations and a re-runnable seed |
+
+Reads of courses, sessions and users go through the repositories. Transactional writes such as enrollment keep using the `pg` pool directly, so the `SELECT ... FOR UPDATE` lock and the insert stay in one transaction.
+
+## Example: listing sessions
+
+1. The browser requests the session list with a page number.
+2. The route reads the query parameters and calls the sessions service.
+3. The service asks the session repository for one page of rows plus the total count.
+4. The repository builds the query with Drizzle and runs it through the `pg` pool.
+5. PostgreSQL returns the rows; the route renders them with Nunjucks.
+6. If anything throws, the error handler answers with a generic message, never a raw database error.

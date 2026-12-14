@@ -1,142 +1,145 @@
 # Workshop House
 
-A full-stack, accessible web application for running short intensive courses and technical workshops.  
+A full-stack, accessible web application for running short intensive courses and technical workshops.
 Built for the **Advanced Web Programming (SFWE475)** course project.
 
 ---
 
-## 1. Stack & Architectural Principles
+## 1. Stack and architectural principles
 
-- **Runtime & Language**: Node.js 20+ with TypeScript in strict mode (`strict: true`, `noUncheckedIndexedAccess: true`), native ESM.
-- **Web Framework**: Express 5 with thin routing and business rules strictly encapsulated within `src/services/`.
-- **Database**: PostgreSQL 16+ via `pg` with plain parameterized SQL queries. **No ORM** – explicit transactions and row-level locks (`SELECT ... FOR UPDATE`).
-- **Validation**: Server-side request validation using Zod (one schema per request type).
-- **Templating**: Server-rendered HTML using Nunjucks with semantic HTML5 landmarks and accessible components.
-- **Sessions & Auth**: Cookie-based sessions using `express-session` backed by PostgreSQL (`connect-pg-simple`), HTTP-only, SameSite=Lax, and Argon2 password hashing.
-- **Accessibility**: Built to conform strictly with **WCAG 2.2 AA** standards from the foundation.
-- **Testing**: Automated testing with Vitest + Supertest, and accessibility auditing with Playwright + `@axe-core/playwright`.
+- **Runtime and language**: Node.js 20+ with TypeScript in strict mode (`strict: true`, `noUncheckedIndexedAccess: true`), native ESM.
+- **Web framework**: Express 5 with thin routes; business rules live in `src/services/`.
+- **Database**: PostgreSQL 16+ with numbered SQL migrations (`db/migrations`) and a re-runnable seed (`db/seed.sql`).
+- **Data access**: a repository layer (`src/lib/repositories/`) on top of **Drizzle ORM**. Routes and services do not import the ORM client. Transactional operations (enrollment with `SELECT ... FOR UPDATE`) use plain parameterized SQL on the `pg` pool.
+- **Validation**: server-side request validation with Zod (`src/validation/`, one schema per request type).
+- **Templating**: server-rendered HTML with Nunjucks, semantic HTML5 landmarks and accessible components.
+- **Sessions and auth**: `express-session` backed by PostgreSQL (`connect-pg-simple`), HTTP-only cookies, SameSite=Lax, CSRF tokens, Argon2 password hashing.
+- **Accessibility**: built to conform to **WCAG 2.2 AA**.
+- **Testing**: Vitest + Supertest, and accessibility audits with Playwright + `@axe-core/playwright`.
+
+See `docs/architecture.md`, `docs/data-model.md` and `docs/bugs.md`.
 
 ---
 
 ## 2. Prerequisites
 
-Ensure you have the following installed on your machine:
-- **Node.js**: `v20.0.0` or higher (verified on Node.js v24+)
-- **npm**: `v10.0.0` or higher
-- **Docker**: For running PostgreSQL via Docker Compose (or an existing PostgreSQL instance)
+- **Node.js** `v20.0.0` or higher (verified on Node.js v24)
+- **npm** `v10.0.0` or higher
+- **Docker** for PostgreSQL via Docker Compose
 
 ---
 
-## 3. Quick Start & Setup
+## 3. Setup
 
-### Step 1: Install Dependencies
-```bash
-npm install
-```
+1. Install dependencies:
+   ```bash
+   npm install
+   ```
+2. Create your environment file (PowerShell: `Copy-Item .env.example .env`):
+   ```bash
+   cp .env.example .env
+   ```
+   The default `.env` connects to the Docker Compose database on port `5435`:
+   ```env
+   PORT=3000
+   NODE_ENV=development
+   SESSION_SECRET=workshop-house-session-secret-change-in-production-123456
+   DATABASE_URL=postgresql://postgres:postgrespassword@127.0.0.1:5435/workshop_house
+   ```
+3. Start PostgreSQL in the background:
+   ```bash
+   npm run db:up
+   ```
+4. Apply the numbered SQL migrations from `db/migrations`:
+   ```bash
+   npm run migrate
+   ```
+5. Load the demo data. The seed can be run more than once without creating duplicates.
+   - PowerShell:
+     ```powershell
+     Get-Content db/seed.sql | docker compose exec -T postgres psql -U postgres -d workshop_house -1 -v ON_ERROR_STOP=1
+     ```
+   - bash:
+     ```bash
+     docker compose exec -T postgres psql -U postgres -d workshop_house -1 -v ON_ERROR_STOP=1 < db/seed.sql
+     ```
+6. Start the development server and open **http://localhost:3000**:
+   ```bash
+   npm run dev
+   ```
 
-### Step 2: Configure Environment Variables
-Copy the provided `.env.example` file to create `.env`:
-```bash
-cp .env.example .env
-```
-*(On Windows PowerShell: `Copy-Item .env.example .env`)*
-
-The default configuration in `.env` connects to the Docker Compose PostgreSQL database on port `5435`:
-```env
-PORT=3000
-NODE_ENV=development
-SESSION_SECRET=workshop-house-session-secret-change-in-production-123456
-DATABASE_URL=postgresql://postgres:postgrespassword@127.0.0.1:5435/workshop_house
-```
-
-### Step 3: Start the PostgreSQL Database
-Start the database container in the background:
-```bash
-npm run db:up
-```
-
-### Step 4: Run Migrations
-Apply the initial SQL database schema:
-```bash
-npm run migrate
-```
-
-### Step 5: Seed Demo Data
-Populate the database with courses, trainers, learners, and workshop sessions:
-```bash
-npm run seed
-```
-*(The seed script is idempotent and can be re-run at any time to reset to a clean demo state).*
-
-### Step 6: Start the Development Server
-```bash
-npm run dev
-```
-Open your browser and navigate to: **`http://localhost:3000`**
+> `db/seed.sql` is the official demo seed. `npm run seed` and `npm test` write different, random data (and `npm run seed` truncates tables), so they can desync the development database. To reset: `docker compose down -v`, then repeat steps 3 to 5.
 
 ---
 
-## 4. Demo User Accounts
+## 4. Demo accounts
 
-All demo accounts share the password: **`Password123!`**
+All demo accounts share the password **`Password123!`**.
 
-| Role | Email Address | Description |
+| Role | Email | Description |
 | :--- | :--- | :--- |
-| **Coordinator** | `coordinator@workshophouse.test` | Full access to manage courses, sessions, and view platform dashboard. |
-| **Trainer 1** | `alice.trainer@workshophouse.test` | Instructor for Course 1. Can manage attendance, check-in, announcements, and materials for assigned sessions. |
-| **Trainer 2** | `bob.trainer@workshophouse.test` | Instructor for Course 2. |
-| **Learner 1** | `charlie.learner@workshophouse.test` | Enrolled learner with active sessions, check-in codes, and course access. |
-| **Learner 2** | `diana.learner@workshophouse.test` | Enrolled learner. |
+| Coordinator | `coordinator@workshophouse.test` | Manages courses and sessions, sees the dashboard. |
+| Trainer 1 | `alice.trainer@workshophouse.test` | Instructor for Chunky Knitting. Manages attendance, check-in, announcements and materials of her sessions. |
+| Trainer 2 | `bob.trainer@workshophouse.test` | Instructor for Stained Glass Suncatchers. |
+| Learner 1 | `charlie.learner@workshophouse.test` | Enrolled learner with check-in codes. |
+| Learner 2 | `diana.learner@workshophouse.test` | Enrolled learner. |
+
+The seed also creates three more learners (Evan, Fiona, George).
 
 ---
 
-## 5. Available Scripts
+## 5. Project structure
 
-| Script | Command | Description |
-| :--- | :--- | :--- |
-| `npm run dev` | `tsx watch src/server.ts` | Runs the development server with live reload. |
-| `npm run build` | `tsc` | Compiles TypeScript under strict mode to `./dist`. |
-| `npm start` | `node dist/server.js` | Runs the compiled production server. |
-| `npm test` | `vitest run` | Runs all 56 unit and integration tests sequentially. |
-| `npm run test:watch` | `vitest` | Runs tests in interactive watch mode. |
-| `npm run test:a11y` | `playwright test tests/a11y` | Runs automated axe-core accessibility and keyboard walkthrough tests. |
-| `npm run migrate` | `tsx src/db/migrate.ts` | Executes pending SQL migration files. |
-| `npm run seed` | `tsx src/db/seed.ts` | Resets and seeds demo accounts, sessions, and enrollments. |
-| `npm run db:up` | `docker compose up -d` | Starts the Docker PostgreSQL container. |
+- `db/migrations/`: numbered SQL migrations (001, 002, 003)
+- `db/seed.sql`: re-runnable demo data
+- `src/db/schema.ts`, `src/db/drizzle.ts`: Drizzle schema and client
+- `src/lib/repositories/`: data access (course, session, user)
+- `src/services/`: business rules
+- `src/routes/`, `src/validation/`, `src/middleware/`, `src/views/`
+- `tests/`: Vitest suites and Playwright accessibility tests
+- `docs/`: architecture, data model, bug notes
 
 ---
 
-## 6. Core Business Rules Implemented
+## 6. Available scripts
 
-- **BR-01 / NFR-03 (Row-Level Locking Concurrency)**: Workshop enrollment executes inside an atomic SQL transaction with an explicit `SELECT ... FROM sessions WHERE id=$1 FOR UPDATE` lock. Simultaneous requests for the last available seat guarantee exactly one success and one refusal (`"X of X seats taken"`).
-- **Dynamic Seats**: Remaining seats are always computed on query (`capacity - COUNT(active enrollments)`), never stored as a database field.
-- **Seat Reclaim & Re-enrollment**: Cancelling an enrollment frees the seat immediately. Re-enrolling reactivates the previous row (`status='active'`, `cancelled_at=NULL`) without creating duplicate records.
-- **Capacity Floor**: Coordinators cannot reduce session capacity below the current count of active enrollments.
-- **Trainer Isolation**: Trainers may only modify resources, view attendance, conduct check-ins, and publish announcements for their own assigned sessions. Cross-session operations return `403 Forbidden`.
-- **Resource Protection**: Course material links are only revealed to actively enrolled learners, the session's trainer, and coordinators.
-- **Check-in Window & Code Integrity**: Code check-in is restricted to 30 minutes before session start until session end. Cancelled enrollments, invalid codes, or codes from other sessions are rejected with clear error feedback. Scanning the same code twice produces no duplicate record.
-
----
-
-## 7. Accessibility (WCAG 2.2 AA) Features
-
-- **Semantic Landmarks**: Semantic header, navigation, main content, and footer landmarks on every page.
-- **Skip Link**: Accessible `.skip-link` at the top of the DOM to jump straight to `#main-content`.
-- **Error Summary & ARIA**: Form validation errors trigger an accessible error summary banner (`role="alert"`, `tabindex="-1"`) with anchored links to invalid inputs connected via `aria-describedby` and `aria-invalid`.
-- **Live Regions**: Dynamic flash messages render inside `role="status"` and `role="alert"` regions.
-- **Contrast & Zoom**: Minimum 4.5:1 contrast ratio across normal text; touch targets $\ge 44 \times 44\text{ px}$; scales smoothly up to 200% zoom.
-- **Customizable Preferences**: Users can toggle 100%, 125%, 150% font scaling, High Contrast mode, Reduced Motion, and Keyboard Shortcuts via `/preferences`.
-- **Keyboard Shortcuts (WCAG 2.1.4)**: Modifiers (`Alt + Shift`) ensure shortcuts do not conflict with screen readers or speech typing:
-  - `Alt + Shift + S`: Browse Workshops
-  - `Alt + Shift + M`: My Sessions
-  - `Alt + Shift + D`: Dashboard
-  - `Alt + Shift + A`: Trainer Sessions / Attendance
-  - `Alt + Shift + K`: Focus Check-in Code Field
-  - `Alt + Shift + H`: Open Keyboard Help Modal
-  - `Esc`: Close open modal dialogs
+| Script | Description |
+| :--- | :--- |
+| `npm run dev` | Development server with live reload. |
+| `npm run build` | Compiles TypeScript to `./dist` and copies views and migrations. |
+| `npm start` | Runs the compiled server. |
+| `npm test` | Runs the Vitest unit and integration tests. Writes test data to the configured database. |
+| `npm run test:watch` | Vitest in watch mode. |
+| `npm run test:a11y` | Playwright and axe-core accessibility tests. |
+| `npm run migrate` | Applies pending SQL migrations. |
+| `npm run seed` | Developer seed (`src/db/seed.ts`); resets tables. Prefer `db/seed.sql` for the demo. |
+| `npm run db:up` | Starts the Docker PostgreSQL container. |
 
 ---
 
-## 8. License
+## 7. Core business rules
 
-Course Project &bull; Advanced Web Programming (SFWE475). All rights reserved.
+- **Concurrent enrollment**: enrollment runs in one SQL transaction with `SELECT ... FROM sessions WHERE id=$1 FOR UPDATE`. Two simultaneous requests for the last seat give exactly one success and one refusal.
+- **Dynamic seats**: remaining seats are computed on query (`capacity - active enrollments`), never stored.
+- **Seat reclaim and re-enrollment**: cancelling frees the seat; re-enrolling reactivates the previous row without duplicates (`UNIQUE (session_id, learner_id)`).
+- **Capacity floor**: capacity cannot be reduced below the number of active enrollments.
+- **Trainer isolation**: trainers can only manage their own sessions; other sessions return `403`.
+- **Resource protection**: material links are visible only to enrolled learners, the session trainer and coordinators.
+- **Check-in window**: code check-in opens 30 minutes before the start and closes at the end of the session. Cancelled enrollments, invalid codes and codes of other sessions are rejected; scanning the same code twice creates no duplicate.
+
+---
+
+## 8. Accessibility (WCAG 2.2 AA)
+
+- Semantic landmarks and a skip link to `#main-content` on every page.
+- Form errors appear in an accessible summary (`role="alert"`) with links to invalid fields (`aria-describedby`, `aria-invalid`).
+- Flash messages use `role="status"` and `role="alert"` live regions.
+- Contrast of at least 4.5:1, touch targets of at least 44x44 px, usable at 200% zoom.
+- `/preferences` offers font scaling (100%, 125%, 150%), high contrast, reduced motion and keyboard shortcuts.
+- Keyboard shortcuts use `Alt + Shift` (WCAG 2.1.4): `S` browse workshops, `M` my sessions, `D` dashboard, `A` trainer attendance, `K` focus check-in code, `H` keyboard help, `Esc` closes dialogs.
+
+---
+
+## 9. License
+
+Course project, Advanced Web Programming (SFWE475). All rights reserved.

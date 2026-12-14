@@ -4,6 +4,15 @@ Format follows the Week 7 method: Symptom, Boundary, Cause, Fix, Evidence.
 
 ## Fixed bugs
 
+### 0. Course list returned the same id for every course
+| | |
+|---|---|
+| Symptom | Found in code review before release: every course returned by `courseRepository.findAll()` carried the id of the first course, so a session created from the course list for any other course would have been attached to the first course. |
+| Boundary | Repository layer (`src/lib/repositories/course.repository.ts`), between the ORM rows and the service. |
+| Cause | The row mapper used `rows[0]!.id!` instead of the id of the current row `r`. |
+| Fix | The repository was rewritten for Prisma with a single `toCourse(row)` mapper used by `findAll`, `findById` and `create`, so the id always comes from the same row. |
+| Evidence | Old code: `git show 5db2d4a^:src/lib/repositories/course.repository.ts`. Fix: commit `5db2d4a`. Manual check: a session created for "Stained Glass Suncatchers" appears under that course. |
+
 ### 1. Invalid UUID in a URL reached the database
 | | |
 |---|---|

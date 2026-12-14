@@ -7,6 +7,10 @@ export interface Course {
   createdAt: Date;
 }
 
+export interface CourseWithSessionCount extends Course {
+  sessionCount: number;
+}
+
 type CourseRow = { id: string; title: string; description: string; created_at: Date };
 
 function toCourse(row: CourseRow): Course {
@@ -26,6 +30,16 @@ export const courseRepository = {
     return rows.map(toCourse);
   },
 
+  /** List every course with the number of sessions that belong to it. */
+  async findAllWithSessionCount(): Promise<CourseWithSessionCount[]> {
+    const [rows, counts] = await Promise.all([
+      prisma.courses.findMany({ orderBy: { title: 'asc' } }),
+      prisma.sessions.groupBy({ by: ['course_id'], _count: { _all: true } }),
+    ]);
+    const byCourse = new Map(counts.map((c) => [c.course_id, c._count._all]));
+    return rows.map((row) => ({ ...toCourse(row), sessionCount: byCourse.get(row.id) ?? 0 }));
+  },
+
   /** Find a single course by its UUID. */
   async findById(id: string): Promise<Course | null> {
     const row = await prisma.courses.findUnique({ where: { id } });
@@ -36,5 +50,18 @@ export const courseRepository = {
   async create(data: { title: string; description: string }): Promise<Course> {
     const row = await prisma.courses.create({ data });
     return toCourse(row);
+  },
+
+  /** Update a course; returns null when the id does not exist. */
+  async update(id: string, data: { title: string; description: string }): Promise<Course | null> {
+    const result = await prisma.courses.updateMany({ where: { id }, data });
+    if (result.count === 0) return null;
+    return courseRepository.findById(id);
+  },
+
+  /** Delete a course; returns false when the id does not exist. */
+  async delete(id: string): Promise<boolean> {
+    const result = await prisma.courses.deleteMany({ where: { id } });
+    return result.count > 0;
   },
 };

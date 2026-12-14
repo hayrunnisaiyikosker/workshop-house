@@ -1,0 +1,130 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model migrations {
+  id         Int      @id @default(dbgenerated("nextval('_migrations_id_seq'::regclass)"))
+  name       String   @unique
+  applied_at DateTime @default(now()) @db.Timestamptz(6)
+
+  @@map("_migrations")
+}
+
+model announcements {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  session_id String   @db.Uuid
+  author_id  String   @db.Uuid
+  body       String
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+  users      users    @relation(fields: [author_id], references: [id], onUpdate: NoAction)
+  sessions   sessions @relation(fields: [session_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model attendance {
+  id            String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  enrollment_id String      @unique @db.Uuid
+  status        String
+  method        String
+  marked_by     String      @db.Uuid
+  marked_at     DateTime    @default(now()) @db.Timestamptz(6)
+  enrollments   enrollments @relation(fields: [enrollment_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  users         users       @relation(fields: [marked_by], references: [id], onUpdate: NoAction)
+}
+
+model completions {
+  id            String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  enrollment_id String      @unique @db.Uuid
+  recorded_by   String      @db.Uuid
+  completed_at  DateTime    @default(now()) @db.Timestamptz(6)
+  enrollments   enrollments @relation(fields: [enrollment_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  users         users       @relation(fields: [recorded_by], references: [id], onUpdate: NoAction)
+}
+
+model courses {
+  id          String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title       String
+  description String
+  created_at  DateTime   @default(now()) @db.Timestamptz(6)
+  sessions    sessions[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model enrollments {
+  id           String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  session_id   String       @db.Uuid
+  learner_id   String       @db.Uuid
+  status       String
+  enrolled_at  DateTime     @default(now()) @db.Timestamptz(6)
+  cancelled_at DateTime?    @db.Timestamptz(6)
+  checkin_code String       @unique
+  attendance   attendance?
+  completions  completions?
+  users        users        @relation(fields: [learner_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  sessions     sessions     @relation(fields: [session_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([session_id, learner_id], map: "uq_session_learner")
+  @@index([learner_id], map: "idx_enrollments_learner_id")
+  @@index([session_id, status], map: "idx_enrollments_session_status")
+}
+
+model session {
+  sid    String   @id @db.VarChar
+  sess   Json     @db.Json
+  expire DateTime @db.Timestamp(6)
+
+  @@index([expire], map: "IDX_session_expire")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model sessions {
+  id            String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  course_id     String          @db.Uuid
+  trainer_id    String          @db.Uuid
+  starts_at     DateTime        @db.Timestamptz(6)
+  ends_at       DateTime        @db.Timestamptz(6)
+  room          String
+  capacity      Int
+  resource_url  String?
+  created_at    DateTime        @default(now()) @db.Timestamptz(6)
+  delivery_mode String          @default("in_person")
+  meeting_url   String?
+  announcements announcements[]
+  enrollments   enrollments[]
+  courses       courses         @relation(fields: [course_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  users         users           @relation(fields: [trainer_id], references: [id], onUpdate: NoAction)
+
+  @@index([starts_at], map: "idx_sessions_starts_at")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model user_preferences {
+  user_id           String  @id @db.Uuid
+  text_scale        String  @default("100")
+  high_contrast     Boolean @default(false)
+  reduced_motion    Boolean @default(false)
+  shortcuts_enabled Boolean @default(true)
+  users             users   @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model users {
+  id               String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name             String
+  email            String            @unique
+  password_hash    String
+  role             String
+  created_at       DateTime          @default(now()) @db.Timestamptz(6)
+  announcements    announcements[]
+  attendance       attendance[]
+  completions      completions[]
+  enrollments      enrollments[]
+  sessions         sessions[]
+  user_preferences user_preferences?
+}

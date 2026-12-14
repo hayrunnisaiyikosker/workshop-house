@@ -41,8 +41,7 @@ Workshop House follows a strict three-tier architecture with server-side validat
 ---
 
 ## 2. Database Schema & Integrity Constraints
-
-All tables are managed via plain SQL migrations ([`001_initial_schema.sql`](db/migrations/001_initial_schema.sql), `002`, `003`). Data access goes through a repository layer on Drizzle ORM; transactional operations use plain parameterized SQL.
+All tables are managed via plain SQL migrations ([`001_initial_schema.sql`](db/migrations/001_initial_schema.sql), `002`, `003`). Data access goes through a repository layer on Prisma ORM; transactional operations use plain parameterized SQL.
 
 ### Core Tables & Business Constraints:
 1. **`users`**:

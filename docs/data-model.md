@@ -1,4 +1,5 @@
 # Data Model Diagram
+> `prisma/schema.prisma` is introspected from this schema with `prisma db pull`. It also contains two infrastructure tables that are not part of the domain model: `migrations` (migration tracking) and `session` (login sessions of `connect-pg-simple`, not to be confused with workshop `sessions`).
 
 ## Mermaid ER Diagram
 
@@ -98,20 +99,19 @@ erDiagram
 
 **Why it exists:** Ensures a session always has at least one seat available. A session with zero or negative capacity would be nonsensical and would allow infinite enrollments, breaking the business rule that "capacity cannot be lowered below active enrollments" (BR-08).
 
-**Enforcement:** The `integer('capacity').notNull()` in Drizzle + `CHECK (capacity > 0)` in the SQL migration `001_initial_schema.sql:32`. This constraint is also checked in the service layer via `src/services/sessions.ts:253`.
+**Enforcement:** `CHECK (capacity > 0)` in the SQL migration `001_initial_schema.sql:32`. Prisma does not model CHECK constraints, so the database itself enforces it. The rule is also checked in the service layer via `src/services/sessions.ts:253`.
 
 ### `uq_session_learner` on `enrollments`
 
 **Why it exists:** Ensures a learner can only have one enrollment row per session (active or cancelled). Prevents duplicate enrollment records, which would cause ambiguity in attendance tracking, check-in code generation, and seat counting.
 
-**Enforcement:** `CONSTRAINT uq_session_learner UNIQUE (session_id, learner_id)` in migration `001_initial_schema.sql:47`. In Drizzle, this is expressed via the `checkinCode text UNIQUE NOT NULL` and the compound unique constraint. The `ON CONFLICT (session_id, learner_id) DO NOTHING` in `db/seed.sql` and the repository `findById` logic depend on this constraint.
+**Enforcement:** `CONSTRAINT uq_session_learner UNIQUE (session_id, learner_id)` in migration `001_initial_schema.sql:47`. The `ON CONFLICT (session_id, learner_id) DO NOTHING` in `db/seed.sql` depends on this constraint.
 
 ### `role IN ('learner', 'trainer', 'coordinator')` on `users`
 
 **Why it exists:** Restricts the `role` column to three valid values, preventing invalid data such as `role = 'admin'` or `role = ''`. This supports the trainer isolation business rule (trainers may only modify their own sessions) and the role-based UI rendering.
 
-**Enforcement:** `CHECK (role IN ('learner', 'trainer', 'coordinator'))` in migration `001_initial_schema.sql:12` + Drizzle schema `role: text('role').notNull()`.
-
+**Enforcement:** `CHECK (role IN ('learner', 'trainer', 'coordinator'))` in migration `001_initial_schema.sql:12`. Prisma does not model CHECK constraints, so the database enforces it.
 ## Diagram Conventions
 
 - **PK:** Primary key

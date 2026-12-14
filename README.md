@@ -29,6 +29,8 @@ See `docs/architecture.md`, `docs/data-model.md` and `docs/bugs.md`.
 
 ---
 
+## 3. Setup
+
 1. Install dependencies:
    ```bash
    npm install
@@ -74,7 +76,7 @@ See `docs/architecture.md`, `docs/data-model.md` and `docs/bugs.md`.
 >
 > Prisma is used for reading only. Do not run `prisma migrate` or `prisma db push`: the SQL files in `db/migrations` are the source of truth. After a schema change, run `npx prisma db pull` and `npm run db:generate`.
 
-## 4. Demo accounts
+---
 
 ## 4. Demo accounts
 

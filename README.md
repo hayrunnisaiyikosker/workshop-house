@@ -10,7 +10,7 @@ Built for the **Advanced Web Programming (SFWE475)** course project.
 - **Runtime and language**: Node.js 20+ with TypeScript in strict mode (`strict: true`, `noUncheckedIndexedAccess: true`), native ESM.
 - **Web framework**: Express 5 with thin routes; business rules live in `src/services/`.
 - **Database**: PostgreSQL 16+ with numbered SQL migrations (`db/migrations`) and a re-runnable seed (`db/seed.sql`).
-- **Data access**: a repository layer (`src/lib/repositories/`) on top of **Drizzle ORM**. Routes and services do not import the ORM client. Transactional operations (enrollment with `SELECT ... FOR UPDATE`) use plain parameterized SQL on the `pg` pool.
+- **Data access**: a repository layer (`src/lib/repositories/`) on top of **Drizzle ORM**, currently used by the sessions service (session list and detail). Routes and services do not import the ORM client. The other services, including transactional enrollment with `SELECT ... FOR UPDATE`, still use parameterized SQL on the `pg` pool while they are migrated.
 - **Validation**: server-side request validation with Zod (`src/validation/`, one schema per request type).
 - **Templating**: server-rendered HTML with Nunjucks, semantic HTML5 landmarks and accessible components.
 - **Sessions and auth**: `express-session` backed by PostgreSQL (`connect-pg-simple`), HTTP-only cookies, SameSite=Lax, CSRF tokens, Argon2 password hashing.

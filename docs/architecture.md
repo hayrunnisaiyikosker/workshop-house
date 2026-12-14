@@ -29,7 +29,7 @@ flowchart LR
 | ORM | `src/db/drizzle.ts`, `src/db/schema.ts` | Drizzle on top of the existing `pg` pool; the schema covers users, courses, sessions and enrollments |
 | Database | `db/migrations`, `db/seed.sql` | Numbered SQL migrations and a re-runnable seed |
 
-Reads of courses, sessions and users go through the repositories. Transactional writes such as enrollment keep using the `pg` pool directly, so the `SELECT ... FOR UPDATE` lock and the insert stay in one transaction.
+The session list and session detail pages read courses, sessions and users through the repositories (the sessions service is the first one migrated). The other services (enrollment, attendance, auth, announcements, dashboard) still run parameterized SQL on the `pg` pool. Enrollment must stay there for now: its `SELECT ... FOR UPDATE` lock and the insert have to share one transaction. Moving the remaining reads behind repositories is planned work. Transactional writes such as enrollment keep using the `pg` pool directly, so the `SELECT ... FOR UPDATE` lock and the insert stay in one transaction.
 
 ## Example: listing sessions
 

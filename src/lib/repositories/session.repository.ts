@@ -1,6 +1,4 @@
-import { db } from '../../db/drizzle.js';
-import { sessions } from '../../db/schema.js';
-import { eq } from 'drizzle-orm';
+import { prisma } from '../../db/prisma.js';
 
 export type DeliveryMode = 'in_person' | 'online';
 
@@ -18,7 +16,37 @@ export interface Session {
   createdAt: Date;
 }
 
-/** Repository for the `sessions` table. All access goes through Drizzle. */
+type SessionRow = {
+  id: string;
+  course_id: string;
+  trainer_id: string;
+  starts_at: Date;
+  ends_at: Date;
+  room: string;
+  capacity: number;
+  resource_url: string | null;
+  delivery_mode: string;
+  meeting_url: string | null;
+  created_at: Date;
+};
+
+function toSession(row: SessionRow): Session {
+  return {
+    id: row.id,
+    courseId: row.course_id,
+    trainerId: row.trainer_id,
+    startsAt: row.starts_at,
+    endsAt: row.ends_at,
+    room: row.room,
+    capacity: row.capacity,
+    resourceUrl: row.resource_url,
+    deliveryMode: row.delivery_mode === 'online' ? 'online' : 'in_person',
+    meetingUrl: row.meeting_url,
+    createdAt: row.created_at,
+  };
+}
+
+/** Repository for the `sessions` table. All access goes through Prisma. */
 export const sessionRepository = {
   /** Insert a new session and return the created row. */
   async create(data: {
@@ -32,80 +60,25 @@ export const sessionRepository = {
     deliveryMode: DeliveryMode;
     meetingUrl: string | null;
   }): Promise<Session> {
-    const rows = await db
-      .insert(sessions)
-      .values({
-        courseId: data.courseId,
-        trainerId: data.trainerId,
-        startsAt: data.startsAt,
-        endsAt: data.endsAt,
+    const row = await prisma.sessions.create({
+      data: {
+        course_id: data.courseId,
+        trainer_id: data.trainerId,
+        starts_at: data.startsAt,
+        ends_at: data.endsAt,
         room: data.room,
         capacity: data.capacity,
-        resourceUrl: data.resourceUrl,
-        deliveryMode: data.deliveryMode,
-        meetingUrl: data.meetingUrl,
-      })
-      .returning({
-        id: sessions.id,
-        courseId: sessions.courseId,
-        trainerId: sessions.trainerId,
-        startsAt: sessions.startsAt,
-        endsAt: sessions.endsAt,
-        room: sessions.room,
-        capacity: sessions.capacity,
-        resourceUrl: sessions.resourceUrl,
-        deliveryMode: sessions.deliveryMode,
-        meetingUrl: sessions.meetingUrl,
-        createdAt: sessions.createdAt,
-      });
-    const r = rows[0];
-    if (!r) throw new Error('Failed to create session');
-    return {
-      id: r.id as string,
-      courseId: r.courseId as string,
-      trainerId: r.trainerId as string,
-      startsAt: r.startsAt as Date,
-      endsAt: r.endsAt as Date,
-      room: r.room as string,
-      capacity: r.capacity as number,
-      resourceUrl: r.resourceUrl as string | null,
-      deliveryMode: (r.deliveryMode ?? 'in_person') as DeliveryMode,
-      meetingUrl: r.meetingUrl as string | null,
-      createdAt: r.createdAt as Date,
-    };
+        resource_url: data.resourceUrl,
+        delivery_mode: data.deliveryMode,
+        meeting_url: data.meetingUrl,
+      },
+    });
+    return toSession(row);
   },
 
   /** Find a single session by its UUID. */
   async findById(id: string): Promise<Session | null> {
-    const rows = await db
-      .select({
-        id: sessions.id,
-        courseId: sessions.courseId,
-        trainerId: sessions.trainerId,
-        startsAt: sessions.startsAt,
-        endsAt: sessions.endsAt,
-        room: sessions.room,
-        capacity: sessions.capacity,
-        resourceUrl: sessions.resourceUrl,
-        deliveryMode: sessions.deliveryMode,
-        meetingUrl: sessions.meetingUrl,
-        createdAt: sessions.createdAt,
-      })
-      .from(sessions)
-      .where(eq(sessions.id, id));
-    if (rows.length === 0) return null;
-    return {
-      id: rows[0]!.id! as string,
-      courseId: rows[0]!.courseId! as string,
-      trainerId: rows[0]!.trainerId! as string,
-      startsAt: rows[0]!.startsAt as Date,
-      endsAt: rows[0]!.endsAt as Date,
-      room: rows[0]!.room as string,
-      capacity: rows[0]!.capacity as number,
-      resourceUrl: rows[0]!.resourceUrl as string | null,
-      deliveryMode: (rows[0]!.deliveryMode ?? 'in_person') as DeliveryMode,
-      meetingUrl: rows[0]!.meetingUrl as string | null,
-      createdAt: rows[0]!.createdAt as Date,
-    };
+    const row = await prisma.sessions.findUnique({ where: { id } });
+    return row ? toSession(row) : null;
   },
 };

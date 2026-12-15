@@ -49,15 +49,14 @@ export async function updateCourse(id: string, data: CourseInput): Promise<Cours
   return course ? toServiceCourse(course) : null;
 }
 
-export async function deleteCourse(id: string): Promise<boolean> {
-  try {
-    return await courseRepository.delete(id);
-  } catch (err) {
-    // Keep the error code the routes already know: Prisma reports a foreign key
-    // violation as P2003, PostgreSQL itself as 23503.
-    if (typeof err === 'object' && err !== null && 'code' in err && (err as { code: unknown }).code === 'P2003') {
-      throw Object.assign(new Error('Course still has sessions'), { code: '23503' });
-    }
-    throw err;
-  }
+export type DeleteCourseOutcome = 'deleted' | 'not_found' | 'has_sessions';
+
+export async function deleteCourse(id: string): Promise<DeleteCourseOutcome> {
+  // The database would cascade the delete to the sessions, so refuse here instead
+  // of silently removing sessions that learners may be enrolled in.
+  const sessionCount = await courseRepository.countSessions(id);
+  if (sessionCount > 0) return 'has_sessions';
+  const deleted = await courseRepository.delete(id);
+  return deleted ? 'deleted' : 'not_found';
+
 }

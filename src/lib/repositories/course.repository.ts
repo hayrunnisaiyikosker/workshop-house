@@ -59,6 +59,11 @@ export const courseRepository = {
     return courseRepository.findById(id);
   },
 
+    /** Count the sessions that belong to a course. */
+  async countSessions(id: string): Promise<number> {
+    return prisma.sessions.count({ where: { course_id: id } });
+  },
+
   /** Delete a course; returns false when the id does not exist. */
   async delete(id: string): Promise<boolean> {
     const result = await prisma.courses.deleteMany({ where: { id } });

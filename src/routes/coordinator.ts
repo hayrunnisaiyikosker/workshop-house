@@ -61,6 +61,19 @@ coordinatorRouter.post('/courses/new', async (req: Request, res: Response) => {
   res.redirect('/coordinator/courses');
 });
 
+coordinatorRouter.post('/courses/:id/delete', async (req: Request, res: Response) => {
+  const courseId = req.params['id'] as string;
+  const outcome = await deleteCourse(courseId);
+  if (outcome === 'has_sessions') {
+    req.session.flashError = 'This course still has sessions. Delete or move its sessions first.';
+  } else if (outcome === 'not_found') {
+    req.session.flashError = 'Course not found.';
+  } else {
+    req.session.flashSuccess = 'Course deleted.';
+  }
+  res.redirect('/coordinator/courses');
+});
+
 coordinatorRouter.get('/courses/:id/edit', async (req: Request, res: Response) => {
   const course = await getCourseById(req.params['id'] as string);
   if (!course) {
@@ -98,13 +111,6 @@ coordinatorRouter.post('/courses/:id/edit', async (req: Request, res: Response) 
   }
 
   req.session.flashSuccess = 'Course successfully updated!';
-  res.redirect('/coordinator/courses');
-});
-
-coordinatorRouter.post('/courses/:id/delete', async (req: Request, res: Response) => {
-  const courseId = req.params['id'] as string;
-  await deleteCourse(courseId);
-  req.session.flashSuccess = 'Course deleted.';
   res.redirect('/coordinator/courses');
 });
 

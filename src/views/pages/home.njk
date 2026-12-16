@@ -1,97 +1,33 @@
 {% extends "layout.njk" %}
+{% from "components/workshop-card.njk" import workshopCard %}
 
 {% block head %}
+  <link rel="preload" as="image" href="/images/hero/hero-1.jpg" />
   <script src="/js/hero-slider.js" defer></script>
+  <script src="/js/workshop-filter.js" defer></script>
 {% endblock %}
 
 {% block content %}
 
-{# ── Hero slides (add/replace entries here; place files in public/images/hero/) ── #}
-{% set heroSlides = [
-  {
-    src: '/images/hero-workshop.jpg',
-    alt: 'Workshop participants creating projects together around a communal craft table.'
-  }
-] %}
+{% include "components/hero.njk" %}
 
-{# ── Full-screen Welcome Hero with Background Slider ─────────────── #}
-<section
-  class="hero-landing"
-  role="region"
-  aria-label="Workshop photos"
-  data-hero-slider
->
-  <div class="hero-slider__track" data-slider-track aria-live="off">
-    {% for slide in heroSlides %}
-      <div
-        class="hero-slide{% if loop.first %} is-active{% endif %}"
-        aria-label="{{ loop.index }} of {{ heroSlides.length }}"
-        aria-hidden="{{ 'false' if loop.first else 'true' }}"
-        data-slide
-      >
-        <img
-          src="{{ slide.src }}"
-          alt="{{ slide.alt }}"
-          width="1920"
-          height="1080"
-          {% if loop.first %}loading="eager" fetchpriority="high"{% else %}loading="lazy"{% endif %}
-          class="hero-slide__img"
-        />
+{# ── Upcoming workshops section ─────────────────────────────────────── #}
+<section id="upcoming-workshops" class="sessions-section" aria-labelledby="sessions-heading" data-workshop-filter>
+  <div class="sessions-section__top">
+    <div class="sessions-section__intro">
+      <h2 id="sessions-heading" class="sessions-section__heading">Gathered around the bench this month</h2>
+      <p class="sessions-section__subtitle">Small-group sessions led by local makers and instructors.</p>
+    </div>
+
+    {% if categories and categories.length > 0 %}
+      <div class="category-chips" role="group" aria-label="Filter workshops by category">
+        <button type="button" class="category-chip is-active" data-filter-chip="all" aria-pressed="true">All</button>
+        {% for cat in categories %}
+          <button type="button" class="category-chip" data-filter-chip="{{ cat }}" aria-pressed="false">{{ cat }}</button>
+        {% endfor %}
       </div>
-    {% endfor %}
+    {% endif %}
   </div>
-
-  <div class="hero-landing__inner">
-    <div class="hero-card">
-      <h1 class="hero__title">Learn a craft by doing, together.</h1>
-      <p class="hero__lead">Small-group workshops in hands-on skills. Book a seat, show up, and make something real.</p>
-      <div class="hero__actions">
-        {% if currentUser %}
-          {% if currentUser.role == 'coordinator' %}
-            <a href="/coordinator/sessions" class="btn btn-primary">Continue</a>
-          {% elseif currentUser.role == 'trainer' %}
-            <a href="/trainer/sessions" class="btn btn-primary">Continue</a>
-          {% else %}
-            <a href="/my-sessions" class="btn btn-primary">Continue</a>
-          {% endif %}
-          <a href="/sessions" class="btn btn-secondary">Browse Workshops</a>
-        {% else %}
-          <a href="/sessions" class="btn btn-primary">Browse Workshops</a>
-          <a href="/auth/login" class="btn btn-secondary">Sign In</a>
-        {% endif %}
-      </div>
-    </div>
-    </div>
-  </div>
-
-  <a href="#upcoming-workshops" class="hero-landing__scroll">
-    <span>Upcoming workshops</span>
-    <span aria-hidden="true">&darr;</span>
-  </a>
-</section>
-
-{# ── Signed-in user quick links ───────────────────────────────────── #}
-{% if currentUser %}
-  <div class="quick-strip" role="region" aria-label="Quick links">
-    <div class="hero__actions">
-      {% if currentUser.role != 'learner' %}
-      <a href="/dashboard" class="btn btn-secondary">Analytics Dashboard</a>
-      {% endif %}
-      {% if currentUser.role == 'coordinator' %}
-        <a href="/coordinator/sessions" class="btn btn-secondary">Coordinator Dashboard</a>
-      {% elseif currentUser.role == 'trainer' %}
-        <a href="/trainer/sessions" class="btn btn-secondary">Trainer Dashboard</a>
-      {% else %}
-        <a href="/my-sessions" class="btn btn-secondary">My Enrolled Sessions</a>
-      {% endif %}
-      
-    </div>
-  </div>
-{% endif %}
-
-{# ── Upcoming sessions ────────────────────────────────────────────── #}
-<section id="upcoming-workshops" class="sessions-section" aria-labelledby="sessions-heading">
-  <h2 id="sessions-heading" class="sessions-section__heading">Upcoming Workshops</h2>
 
   {% set allSessions = sessions | default([]) %}
 
@@ -99,84 +35,31 @@
     <div class="empty-state" role="status">
       <p>No upcoming workshops are scheduled yet. Check back soon!</p>
     </div>
-
   {% else %}
-    {# Featured session #}
-    {% set featured = featuredSession %}
-    {% set featuredFull = featured.remaining_seats <= 0 %}
-    <article class="session-card session-card--featured" aria-labelledby="featured-title">
-      <div class="session-card__header">
-        {% if featuredFull %}
-          <span class="session-card__label session-card__label--full">Full</span>
-          <span class="session-card__seats session-card__seats--full">Full (0 of {{ featured.capacity }})</span>
-        {% else %}
-          <span class="session-card__label">Next up</span>
-          <span class="session-card__seats">
-            <span aria-hidden="true">&#10033;</span>
-            {{ featured.remaining_seats }} of {{ featured.capacity }} seats free
-          </span>
-        {% endif %}
-      </div>
-      <h3 id="featured-title" class="session-card__title">{{ featured.course_title }}</h3>
-      <p class="session-card__desc">{{ featured.course_description | truncate(160) }}</p>
-      <dl class="session-card__meta">
-        <div class="session-card__meta-item">
-          <dt>When</dt>
-          <dd>{{ featured.starts_at | formatDate }}</dd>
-        </div>
-        <div class="session-card__meta-item">
-          <dt>Delivery</dt>
-          <dd>{% if featured.delivery_mode == 'online' %}💻 Online{% else %}🏢 In person{% if featured.room %} &bull; {{ featured.room }}{% endif %}{% endif %}</dd>
-        </div>
-        <div class="session-card__meta-item">
-          <dt>Trainer</dt>
-          <dd>{{ featured.trainer_name }}</dd>
-        </div>
-      </dl>
-      {% if featuredFull %}
-        <a href="/sessions/{{ featured.id }}" class="btn btn-secondary session-card__cta">Session details</a>
-      {% else %}
-        <a href="/sessions/{{ featured.id }}" class="btn btn-primary session-card__cta">View details</a>
-      {% endif %}
-    </article>
+    {{ workshopCard(featuredSession, true, "featured-title") }}
 
-    {# Remaining sessions as smaller cards #}
     {% if allSessions.length > 0 %}
-      <div class="session-grid{% if allSessions.length <= 2 %} session-grid--two{% endif %}" aria-label="More upcoming sessions">
+      <div class="session-grid" aria-label="More upcoming sessions">
         {% for session in allSessions %}
           {% if loop.index <= 3 %}
-            <article class="session-card" aria-labelledby="session-title-{{ loop.index }}">
-              <div class="session-card__header">
-                {% if session.remaining_seats <= 0 %}
-                  <span class="session-card__seats session-card__seats--full">
-                    Full (0 of {{ session.capacity }})
-                  </span>
-                {% else %}
-                  <span class="session-card__seats">
-                    {{ session.remaining_seats }} of {{ session.capacity }} seats free
-                  </span>
-                {% endif %}
-              </div>
-              <h3 id="session-title-{{ loop.index }}" class="session-card__title">{{ session.course_title }}</h3>
-              <p class="session-card__desc">{{ session.course_description | truncate(80) }}</p>
-              <div class="session-card__footer">
-                <span class="session-card__meta-inline">{{ session.starts_at | formatDate }} &bull; {{ session.trainer_name }} &bull; {% if session.delivery_mode == 'online' %}💻 Online{% else %}🏢 In person{% endif %}</span>
-                <a href="/sessions/{{ session.id }}" class="btn btn-secondary session-card__cta-sm">View</a>
-              </div>
-            </article>
+            {{ workshopCard(session, false, "session-title-" ~ loop.index) }}
           {% endif %}
         {% endfor %}
       </div>
     {% endif %}
 
+    <div class="empty-state" role="status" data-filter-empty hidden>
+      <p>No workshops in this category are shown here. <a href="/sessions">Browse all workshops</a> to see the full schedule.</p>
+    </div>
+
     <div class="sessions-section__more">
-      <a href="/sessions" class="btn btn-secondary">See all workshops &rarr;</a>
+      <a href="/sessions" class="btn btn-primary">See all workshops &rarr;</a>
     </div>
   {% endif %}
 </section>
 
 {# ── How it works info cards (non-clickable) ──────────────────────── #}
-<section class="info-section" aria-labelledby="how-it-works-heading">
+<section id="how-it-works" class="info-section" aria-labelledby="how-it-works-heading">
   <h2 id="how-it-works-heading" class="info-section__heading">How Workshop House works</h2>
   <p class="info-section__intro">Three simple steps from browsing to showing up.</p>
   <div class="info-grid">

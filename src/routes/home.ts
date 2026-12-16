@@ -1,7 +1,46 @@
 import { Router, type Request, type Response } from 'express';
-import { listPublicTrainers, listSessions } from '../services/sessions.js';
+import { listPublicTrainers, listSessions, type SessionDetail } from '../services/sessions.js';
 
 export const homeRouter = Router();
+
+const CARD_TINTS = ['sage', 'blush', 'lavender'] as const;
+type CardTint = (typeof CARD_TINTS)[number];
+
+function deriveCategory(title: string, deliveryMode: string): string {
+  const lower = title.toLowerCase();
+  if (/knit|textile|sew|weave|fiber|embroider/.test(lower)) return 'Textiles';
+  if (/glass|ceramic|pottery|clay|mosaic/.test(lower)) return 'Glass & Clay';
+  if (/wood|carv|carpentry|joinery/.test(lower)) return 'Woodcraft';
+  if (/print|paper|book|draw|paint|sketch|calligraph/.test(lower)) return 'Paper & Print';
+  if (deliveryMode === 'online') return 'Online Studio';
+  return 'Studio Craft';
+}
+
+interface HomeSessionView extends SessionDetail {
+  category: string;
+  tint: CardTint;
+}
+
+function enrichHomeSessions(sessions: SessionDetail[]): {
+  enriched: HomeSessionView[];
+  categories: string[];
+} {
+  const categoryTintMap = new Map<string, CardTint>();
+  const categories: string[] = [];
+
+  const enriched = sessions.map((s) => {
+    const category = deriveCategory(s.course_title, s.delivery_mode);
+    let tint = categoryTintMap.get(category);
+    if (!tint) {
+      tint = CARD_TINTS[categories.length % CARD_TINTS.length] ?? 'sage';
+      categoryTintMap.set(category, tint);
+      categories.push(category);
+    }
+    return { ...s, category, tint };
+  });
+
+  return { enriched, categories };
+}
 
 homeRouter.get('/', (_req: Request, res: Response) => {
   res.redirect(301, '/home');
@@ -16,18 +55,21 @@ homeRouter.get('/home', async (req: Request, res: Response) => {
     .filter((s) => new Date(s.ends_at) >= now)
     .sort((a, b) => new Date(a.starts_at).getTime() - new Date(b.starts_at).getTime());
 
+  const { enriched, categories } = enrichHomeSessions(upcoming);
+
   // Feature the earliest upcoming session that still has free seats;
   // if all upcoming sessions are full, feature the earliest one.
-  const featuredSession = upcoming.find((s) => s.remaining_seats > 0) ?? upcoming[0] ?? null;
+  const featuredSession = enriched.find((s) => s.remaining_seats > 0) ?? enriched[0] ?? null;
   const otherSessions = featuredSession
-    ? upcoming.filter((s) => s.id !== featuredSession.id)
+    ? enriched.filter((s) => s.id !== featuredSession.id)
     : [];
 
   res.render('pages/home.njk', {
     pageTitle: 'Home - Workshop House',
     featuredSession,
     sessions: otherSessions,
-    hasUpcoming: upcoming.length > 0,
+    categories,
+    hasUpcoming: enriched.length > 0,
   });
 });
 

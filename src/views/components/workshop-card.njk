@@ -1,0 +1,85 @@
+{# ── Workshop Card Macro (featured or standard grid card) ─────────────── #}
+{% macro workshopCard(session, isFeatured, titleId) %}
+  {% set isFull = session.remaining_seats <= 0 %}
+  {% set tintClass = "session-card--tint-" ~ (session.tint or "sage") %}
+  <article
+    class="session-card {{ tintClass }}{% if isFeatured %} session-card--featured{% endif %}"
+    data-workshop-card
+    data-category="{{ session.category or 'Studio Craft' }}"
+    aria-labelledby="{{ titleId }}"
+  >
+    <div class="session-card__media" aria-hidden="true">
+      <span class="session-card__category-tag">{{ session.category or 'Studio Craft' }}</span>
+      <svg class="session-card__media-icon" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        {% if session.delivery_mode == 'online' %}
+          <rect x="2" y="3" width="20" height="14" rx="2"/>
+          <line x1="8" y1="21" x2="16" y2="21"/>
+          <line x1="12" y1="17" x2="12" y2="21"/>
+        {% else %}
+          <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+          <path d="M2 17l10 5 10-5"/>
+          <path d="M2 12l10 5 10-5"/>
+        {% endif %}
+      </svg>
+    </div>
+
+    <div class="session-card__body">
+      <div class="session-card__header">
+        <div class="session-card__badges">
+          {% if isFeatured %}
+            {% if isFull %}
+              <span class="session-card__label session-card__label--full">Full</span>
+            {% else %}
+              <span class="session-card__label">Next up</span>
+            {% endif %}
+          {% endif %}
+          <span class="delivery-indicator">
+            {% if session.delivery_mode == 'online' %}
+              <span class="delivery-dot delivery-dot--online" aria-hidden="true"></span>
+              <span class="delivery-label">Online</span>
+            {% else %}
+              <span class="delivery-dot delivery-dot--in-person" aria-hidden="true"></span>
+              <span class="delivery-label">In person</span>{% if session.room %}<span class="delivery-room"> &middot; {{ session.room }}</span>{% endif %}
+            {% endif %}
+          </span>
+        </div>
+
+        {% if isFull %}
+          <span class="session-card__seats session-card__seats--full">Full (0 of {{ session.capacity }})</span>
+        {% else %}
+          <span class="session-card__seats">{{ session.remaining_seats }} of {{ session.capacity }} seats free</span>
+        {% endif %}
+      </div>
+
+      <h3 id="{{ titleId }}" class="session-card__title">{{ session.course_title }}</h3>
+
+      <p class="session-card__desc">
+        {% if isFeatured %}
+          {{ session.course_description | truncate(160) }}
+        {% else %}
+          {{ session.course_description | truncate(95) }}
+        {% endif %}
+      </p>
+
+      <dl class="session-card__meta">
+        <div class="session-card__meta-item">
+          <dt>When</dt>
+          <dd>{{ session.starts_at | formatDate }}</dd>
+        </div>
+        <div class="session-card__meta-item">
+          <dt>Trainer</dt>
+          <dd>{{ session.trainer_name }}</dd>
+        </div>
+      </dl>
+
+      <div class="session-card__footer">
+        <a
+          href="/sessions/{{ session.id }}"
+          class="btn {% if isFeatured and not isFull %}btn-primary{% else %}btn-secondary{% endif %} session-card__cta"
+        >
+          {% if isFull %}Session details{% else %}View details{% endif %}
+        </a>
+      </div>
+    </div>
+  </article>
+{% endmacro %}

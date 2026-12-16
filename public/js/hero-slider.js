@@ -1,27 +1,32 @@
 /**
  * Hero photo slider for Workshop House homepage.
- * Progressive enhancement: without JS, the first slide remains visible.
+ * Supports autoplay (6s), pause/play (WCAG 2.2.2), reduced-motion respect,
+ * hover/focus pause, prev/next buttons, dot indicators, keyboard arrows, and touch swipe.
  */
 (function () {
-  const hero = document.querySelector('[data-hero-slider]');
+  var hero = document.querySelector('[data-hero-slider]');
   if (!hero) return;
 
-  const track = hero.querySelector('[data-slider-track]');
-  const slides = Array.from(hero.querySelectorAll('[data-slide]'));
-  const toggleBtn = hero.querySelector('[data-slider-toggle]');
-  const dots = Array.from(hero.querySelectorAll('[data-slider-dot]'));
-  const controls = hero.querySelector('[data-slider-controls]');
+  var track = hero.querySelector('[data-slider-track]');
+  var slides = Array.from(hero.querySelectorAll('[data-slide]'));
+  var toggleBtn = hero.querySelector('[data-slider-toggle]');
+  var prevBtn = hero.querySelector('[data-slider-prev]');
+  var nextBtn = hero.querySelector('[data-slider-next]');
+  var dots = Array.from(hero.querySelectorAll('[data-slider-dot]'));
 
   if (!track || slides.length === 0) return;
 
-  const INTERVAL_MS = 6000;
-  const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var INTERVAL_MS = 6000;
+  var SWIPE_THRESHOLD = 40;
+  var mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  let currentIndex = 0;
-  let userPaused = isReducedMotion();
-  let pointerInside = false;
-  let focusInside = false;
-  let timerId = null;
+  var currentIndex = 0;
+  var userPaused = isReducedMotion();
+  var pointerInside = false;
+  var focusInside = false;
+  var timerId = null;
+  var touchStartX = null;
+  var touchStartY = null;
 
   function isReducedMotion() {
     return (
@@ -31,17 +36,17 @@
   }
 
   function setSlide(index) {
-    const total = slides.length;
+    var total = slides.length;
     currentIndex = ((index % total) + total) % total;
 
-    slides.forEach((slide, i) => {
-      const active = i === currentIndex;
+    slides.forEach(function (slide, i) {
+      var active = i === currentIndex;
       slide.classList.toggle('is-active', active);
       slide.setAttribute('aria-hidden', active ? 'false' : 'true');
     });
 
-    dots.forEach((dot, i) => {
-      const active = i === currentIndex;
+    dots.forEach(function (dot, i) {
+      var active = i === currentIndex;
       if (active) {
         dot.setAttribute('aria-current', 'true');
       } else {
@@ -51,7 +56,7 @@
   }
 
   function updateControlsAndLive() {
-    const isPlaying = !userPaused && !isReducedMotion();
+    var isPlaying = !userPaused && !isReducedMotion();
     track.setAttribute('aria-live', isPlaying ? 'off' : 'polite');
 
     if (toggleBtn) {
@@ -60,9 +65,9 @@
         'aria-label',
         isPlaying ? 'Pause slideshow' : 'Play slideshow'
       );
-      const icon = toggleBtn.querySelector('[data-toggle-icon]');
+      var icon = toggleBtn.querySelector('[data-toggle-icon]');
       if (icon) {
-        icon.textContent = isPlaying ? '||' : '>';
+        icon.textContent = isPlaying ? '||' : '\u25B6';
       }
       toggleBtn.dataset.state = isPlaying ? 'playing' : 'paused';
     }
@@ -90,16 +95,14 @@
       return;
     }
 
-    timerId = window.setInterval(() => {
+    timerId = window.setInterval(function () {
       setSlide(currentIndex + 1);
     }, INTERVAL_MS);
   }
 
   if (toggleBtn) {
-    toggleBtn.addEventListener('click', () => {
-      if (isReducedMotion() && userPaused) {
-        // Allow explicit user play only if reduced motion is not forcing pause?
-        // Per spec: if prefers-reduced-motion OR data-reduced-motion="true", never auto-advance.
+    toggleBtn.addEventListener('click', function () {
+      if (isReducedMotion()) {
         userPaused = true;
         syncTimer();
         return;
@@ -109,55 +112,89 @@
     });
   }
 
-  dots.forEach((dot, i) => {
-    dot.addEventListener('click', () => {
+  if (prevBtn) {
+    prevBtn.addEventListener('click', function () {
+      setSlide(currentIndex - 1);
+      syncTimer();
+    });
+  }
+
+  if (nextBtn) {
+    nextBtn.addEventListener('click', function () {
+      setSlide(currentIndex + 1);
+      syncTimer();
+    });
+  }
+
+  dots.forEach(function (dot, i) {
+    dot.addEventListener('click', function () {
       setSlide(i);
       syncTimer();
     });
   });
 
-  if (controls) {
-    controls.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowLeft') {
-        e.preventDefault();
-        setSlide(currentIndex - 1);
-        syncTimer();
-      } else if (e.key === 'ArrowRight') {
-        e.preventDefault();
-        setSlide(currentIndex + 1);
-        syncTimer();
-      }
-    });
-  }
+  hero.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      setSlide(currentIndex - 1);
+      syncTimer();
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      setSlide(currentIndex + 1);
+      syncTimer();
+    }
+  });
 
-  hero.addEventListener('mouseenter', () => {
+  hero.addEventListener('touchstart', function (e) {
+    if (e.touches && e.touches.length === 1) {
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    }
+  }, { passive: true });
+
+  hero.addEventListener('touchend', function (e) {
+    if (touchStartX === null || !e.changedTouches || e.changedTouches.length === 0) return;
+    var dx = e.changedTouches[0].clientX - touchStartX;
+    var dy = e.changedTouches[0].clientY - touchStartY;
+    touchStartX = null;
+    touchStartY = null;
+
+    if (Math.abs(dx) >= SWIPE_THRESHOLD && Math.abs(dx) > Math.abs(dy)) {
+      if (dx < 0) {
+        setSlide(currentIndex + 1);
+      } else {
+        setSlide(currentIndex - 1);
+      }
+      syncTimer();
+    }
+  }, { passive: true });
+
+  hero.addEventListener('mouseenter', function () {
     pointerInside = true;
     syncTimer();
   });
 
-  hero.addEventListener('mouseleave', () => {
+  hero.addEventListener('mouseleave', function () {
     pointerInside = false;
     syncTimer();
   });
 
-  hero.addEventListener('focusin', () => {
+  hero.addEventListener('focusin', function () {
     focusInside = true;
     syncTimer();
   });
 
-  hero.addEventListener('focusout', (e) => {
+  hero.addEventListener('focusout', function (e) {
     if (!hero.contains(e.relatedTarget)) {
       focusInside = false;
       syncTimer();
     }
   });
 
-  document.addEventListener('visibilitychange', () => {
-    syncTimer();
-  });
+  document.addEventListener('visibilitychange', syncTimer);
 
   if (typeof mediaQuery.addEventListener === 'function') {
-    mediaQuery.addEventListener('change', () => {
+    mediaQuery.addEventListener('change', function () {
       if (isReducedMotion()) {
         userPaused = true;
       }
@@ -165,7 +202,7 @@
     });
   }
 
-  const observer = new MutationObserver(() => {
+  var observer = new MutationObserver(function () {
     if (isReducedMotion()) {
       userPaused = true;
     }

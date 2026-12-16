@@ -1,59 +1,80 @@
 :root {
-font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
-  
+  /* Typography families (self-hosted in /public/fonts/) */
+  --font-display: 'Playfair Display', Georgia, 'Iowan Old Style', 'Palatino Linotype', serif;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font-body);
+
   /* Crisp font rendering */
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
-  
+
   /* Optimal reading comfort */
   font-size: 16px;
   line-height: 1.6;
-  color: #1a1a1a;
-    --font-scale: 1;
+  --font-scale: 1;
   --font-base: calc(1rem * var(--font-scale));
 
-  /* Colors: warm cream / brown / terracotta */
-  --color-bg: #fdfaf5;
-  --color-surface: #ffffff;
-  --color-surface-hover: #f5f0e8;
-  --color-border: #d9c7b3;
-  --color-text: #3f2e1e;
-  --color-text-muted: #6b5a4a;
+  /* ── Design Tokens: Light Theme ── */
+  --bg: #FBF6EF;
+  --surface: #FFFDF9;
+  --surface-hover: #F3ECE2;
+  --ink: #3A2318;
+  --ink-muted: #63483A;
+  --primary: #B8431F;
+  --primary-hover: #963517;
+  --primary-contrast: #FFFFFF;
 
-  --color-primary: #b8441f;
-  --color-primary-hover: #9a3819;
-  --color-primary-contrast: #ffffff;
+  /* Soft card tints (decorative only) */
+  --tint-sage: #DDE8D3;
+  --tint-blush: #F6D9CC;
+  --tint-lavender: #D9CDE8;
+
+  /* Semantic aliases used across existing components */
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-hover: var(--surface-hover);
+  --color-border: #DFD1C0;
+  --color-text: var(--ink);
+  --color-text-muted: var(--ink-muted);
+
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-contrast: var(--primary-contrast);
 
   /* Links */
-  --color-link: #9a3819;
-  --color-link-hover: #7a2c12;
-  --color-link-visited: #7a3b69;
+  --color-link: #9E3717;
+  --color-link-hover: #7A2910;
+  --color-link-visited: #743464;
 
-  /* Input borders (at least 3:1 on white and cream) */
-  --input-border-color: #8a7461;
+  /* Input borders (at least 3:1 on surface and bg) */
+  --input-border-color: #806958;
 
   /* Semantic states */
-  --color-error-bg: #fef2f2;
-  --color-error-border: #b91c1c;
-  --color-error-text: #991b1b;
+  --color-error-bg: #FEF2F2;
+  --color-error-border: #B91C1C;
+  --color-error-text: #991B1B;
 
-  --color-success-bg: #f0fdf4;
-  --color-success-border: #15803d;
+  --color-success-bg: #F0FDF4;
+  --color-success-border: #15803D;
   --color-success-text: #166534;
 
-  --color-warning-bg: #fffbeb;
-  --color-warning-border: #b45309;
-  --color-warning-text: #92400e;
+  --color-warning-bg: #FFFBEB;
+  --color-warning-border: #B45309;
+  --color-warning-text: #92400E;
 
-  --color-info-bg: #eef3f6;
-  --color-info-border: #52697f;
-  --color-info-text: #3f2e1e;
+  --color-info-bg: #EEF3F6;
+  --color-info-border: #52697F;
+  --color-info-text: #3A2318;
 
-  /* Decorative pastels ONLY - never for text, borders relied on for contrast, or interactive states */
-  --color-pastel-peach: #f6c8c0;
-  --color-pastel-butter: #f4d96b;
-  --color-pastel-sage: #bfd9c2;
+  /* Legacy pastel aliases */
+  --color-pastel-peach: var(--tint-blush);
+  --color-pastel-butter: #F4D96B;
+  --color-pastel-sage: var(--tint-sage);
+
+  /* Delivery indicator tokens */
+  --dot-online: #15803D;
+  --dot-in-person: #B8431F;
 
   /* Spacing scale */
   --spacing-1: 0.25rem;
@@ -63,16 +84,63 @@ font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "He
   --spacing-5: 2rem;
 
   /* Shadows */
-  --shadow-sm: 0 1px 2px rgba(63, 46, 30, 0.08);
-  --shadow-md: 0 4px 6px -1px rgba(63, 46, 30, 0.12);
-  --shadow-lg: 0 10px 15px -3px rgba(63, 46, 30, 0.14);
+  --shadow-sm: 0 1px 2px rgba(58, 35, 24, 0.07);
+  --shadow-md: 0 4px 12px rgba(58, 35, 24, 0.1);
+  --shadow-lg: 0 12px 28px rgba(58, 35, 24, 0.14);
 
   /* Focus, shape, layout */
-  --focus-ring: 3px solid #b8441f;
+  --focus-ring: 3px solid #B8431F;
   --focus-offset: 2px;
-  --border-radius: 6px;
-  --container-max-width: 1024px;
-  --header-h: 4.75rem;
+  --border-radius: 8px;
+  --radius-lg: 18px;
+  --container-max-width: 1120px;
+  --header-h: 64px;
+}
+
+/* ── Design Tokens: Dark Theme ── */
+[data-theme="dark"] {
+  --bg: #1E1613;
+  --surface: #2A201B;
+  --surface-hover: #352923;
+  --ink: #F3E9DF;
+  --ink-muted: #CBBBAE;
+  --primary: #E0764F;
+  --primary-hover: #EA8B68;
+  --primary-contrast: #1E1613;
+
+  --tint-sage: #273223;
+  --tint-blush: #392620;
+  --tint-lavender: #2D2638;
+
+  --color-border: #44352D;
+  --color-link: #F09472;
+  --color-link-hover: #F7B095;
+  --color-link-visited: #D5A6E6;
+  --input-border-color: #A59082;
+
+  --color-error-bg: #3B1A1A;
+  --color-error-border: #F87171;
+  --color-error-text: #FECACA;
+
+  --color-success-bg: #173221;
+  --color-success-border: #4ADE80;
+  --color-success-text: #BBF7D0;
+
+  --color-warning-bg: #382812;
+  --color-warning-border: #FBBF24;
+  --color-warning-text: #FDE68A;
+
+  --color-info-bg: #1C2A38;
+  --color-info-border: #60A5FA;
+  --color-info-text: #DBEAFE;
+
+  --dot-online: #4ADE80;
+  --dot-in-person: #E0764F;
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 12px 28px rgba(0, 0, 0, 0.5);
+  --focus-ring: 3px solid #E0764F;
 }
 
 [data-text-scale="125"] {
@@ -83,8 +151,20 @@ font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "He
   --font-scale: 1.5;
 }
 
-/* High contrast mode */
+/* High contrast mode (overrides light and dark themes) */
 [data-high-contrast="true"] {
+  --bg: #000000;
+  --surface: #000000;
+  --surface-hover: #1a1a1a;
+  --ink: #ffffff;
+  --ink-muted: #e2e8f0;
+  --primary: #ffff00;
+  --primary-hover: #ffff66;
+  --primary-contrast: #000000;
+  --tint-sage: #000000;
+  --tint-blush: #000000;
+  --tint-lavender: #000000;
+
   --color-bg: #000000;
   --color-surface: #000000;
   --color-surface-hover: #1a1a1a;
@@ -117,6 +197,9 @@ font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "He
   --color-info-bg: #000000;
   --color-info-border: #66ccff;
   --color-info-text: #66ccff;
+
+  --dot-online: #00ff66;
+  --dot-in-person: #ffff00;
 
   --focus-ring: 3px solid #00ffff;
   --focus-offset: 3px;
@@ -1531,13 +1614,8 @@ html { scroll-padding-top: var(--header-h); }
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-:root {
-  --font-display: 'Playfair Display', Georgia, 'Iowan Old Style', 'Palatino Linotype', serif;
-  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-}
-
 body, button, input, select, textarea { font-family: var(--font-body); }
-body { font-size: 1.0625rem; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+body { font-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem); line-height: 1.6; -webkit-font-smoothing: antialiased; }
 
 h1, h2, h3, h4,
 .site-header .brand-link,
@@ -1548,13 +1626,13 @@ h1, h2, h3, h4,
 .sessions-section__heading,
 .info-section__heading {
   font-family: var(--font-display);
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
 }
 h1 { font-size: clamp(2.25rem, 4vw + 1rem, 3.5rem); }
 h2 { font-size: clamp(1.625rem, 2vw + 1rem, 2.25rem); }
-h3 { font-size: 1.375rem; }
+h3 { font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem); }
 p, li { max-width: 70ch; }
 
 /* Nav & small UI text: slightly tighter sans */
@@ -1582,7 +1660,7 @@ p, li { max-width: 70ch; }
 .sessions-section__heading::after,
 .info-section__heading::after {
   content: ""; display: block; width: 3rem; height: 3px; margin: 0.6rem auto 0;
-  background: #b8441f; border-radius: 2px;
+  background: var(--primary); border-radius: 2px;
 }
 
 /* ── Header: shorter, larger nav text ── */
@@ -1667,7 +1745,7 @@ p, li { max-width: 70ch; }
    ═══════════════════════════════════════════════════════════════════ */
 
 .info-section {
-  background: #fbeee9;
+  background: var(--tint-blush);
   border-radius: 16px;
 }
 
@@ -1677,8 +1755,9 @@ p, li { max-width: 70ch; }
 }
 
 .site-footer {
-  background-color: #3f2e1e;
-  color: #fdfaf5;
+  background-color: var(--surface);
+  color: var(--ink);
+  border-top: 1px solid var(--color-border);
 }
 
 .site-footer .footer-brand-link,
@@ -1686,27 +1765,27 @@ p, li { max-width: 70ch; }
 .site-footer .footer-brand-link:hover,
 .site-footer .footer-description,
 .site-footer .footer-copyright {
-  color: #fdfaf5;
+  color: var(--ink);
 }
 
 .site-footer h2,
 .site-footer .site-footer__heading {
-  color: #e9d3b8;
+  color: var(--ink-muted);
 }
 
 .site-footer .footer-link,
 .site-footer .footer-link:visited {
-  color: #f3e6d6;
+  color: var(--color-link);
 }
 
 .site-footer .footer-link:hover {
-  color: #f3e6d6;
+  color: var(--color-link-hover);
   text-decoration: underline;
 }
 
 .site-footer .footer-column--full,
 .site-footer .footer-copyright {
-  border-top-color: rgba(255, 255, 255, 0.2);
+  border-top-color: var(--color-border);
 }
 
 [data-high-contrast="true"] .site-footer {

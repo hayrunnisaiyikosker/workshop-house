@@ -101,6 +101,13 @@ export function createApp(): express.Application {
   const publicPath = path.join(__dirname, '..', 'public');
   app.use(express.static(publicPath));
 
+  nunjucksEnv.addGlobal('imageExists', (urlPath: string | null | undefined): boolean => {
+    if (!urlPath || !urlPath.startsWith('/')) return false;
+    const resolved = path.resolve(publicPath, urlPath.slice(1));
+    if (!resolved.startsWith(path.resolve(publicPath))) return false;
+    return fs.existsSync(resolved);
+  });
+
   // Body parsers
   app.use(express.urlencoded({ extended: true }));
   app.use(express.json());

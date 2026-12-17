@@ -1,0 +1,23 @@
+{# ── Reusable Responsive Figure Macro (never renders broken images) ── #}
+{% macro mediaFigure(src, alt, width = 1200, height = 900, caption = "", extraClass = "") %}
+  <figure class="media-figure{% if extraClass %} {{ extraClass }}{% endif %}">
+    <div class="media-frame">
+      {% if imageExists(src) %}
+        <img
+          src="{{ src }}"
+          alt="{{ alt }}"
+          width="{{ width }}"
+          height="{{ height }}"
+          loading="lazy"
+          decoding="async"
+          class="media-frame__img"
+        />
+      {% else %}
+        <div class="media-frame__placeholder" role="img" aria-label="{{ alt }}"></div>
+      {% endif %}
+    </div>
+    {% if caption %}
+      <figcaption class="media-figure__caption">{{ caption }}</figcaption>
+    {% endif %}
+  </figure>
+{% endmacro %}

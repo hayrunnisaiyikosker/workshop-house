@@ -12,7 +12,7 @@
 {% include "components/hero.njk" %}
 
 {# ── Upcoming workshops section ─────────────────────────────────────── #}
-<section id="upcoming-workshops" class="sessions-section" aria-labelledby="sessions-heading" data-workshop-filter>
+<section id="workshops" class="sessions-section" aria-labelledby="sessions-heading" data-workshop-filter>
   <div class="sessions-section__top">
     <div class="sessions-section__intro">
       <h2 id="sessions-heading" class="sessions-section__heading">Gathered around the bench this month</h2>
@@ -58,27 +58,105 @@
   {% endif %}
 </section>
 
-{# ── How it works info cards (non-clickable) ──────────────────────── #}
-<section id="how-it-works" class="info-section" aria-labelledby="how-it-works-heading">
-  <h2 id="how-it-works-heading" class="info-section__heading">How Workshop House works</h2>
-  <p class="info-section__intro">Three simple steps from browsing to showing up.</p>
-  <div class="info-grid">
+{# ── Warm "third place" info section (Stitch screenshot 3) ──────────── #}
+<section class="third-place" aria-labelledby="third-place-heading">
+  <div class="third-place__grid">
+    <div class="third-place__media media-frame">
+      <img
+        src="/images/home/third_place_pastel.jpeg"
+        alt="Long wooden table with flowers, jugs and paint palettes set for a workshop"
+        width="1200"
+        height="900"
+        loading="lazy"
+        decoding="async"
+        class="media-frame__img"
+      />
+    </div>
 
-    <article class="info-card info-card--peach" aria-labelledby="info-discover">
-      <h3 id="info-discover" class="info-card__title">Discover workshops</h3>
-      <p class="info-card__desc">Browse upcoming hands-on sessions, check available seats, and review studio details before you book.</p>
+    <div class="third-place__content">
+      <h2 id="third-place-heading" class="third-place__title">A warm place to make things, together</h2>
+      <p class="third-place__intro">
+        Workshop House brings small groups together around shared tables for hands-on craft sessions. Pick a date, reserve your seat, and arrive with tools and materials ready.
+      </p>
+
+      <ul class="third-place__list">
+        <li class="third-place__row">
+          <div>
+            <strong class="third-place__row-title">Small groups</strong>
+            <p class="third-place__row-desc">Limited seats per session so everyone has space and guidance.</p>
+          </div>
+          <span class="third-place__row-tag">LIMITED SEATS</span>
+        </li>
+        <li class="third-place__row">
+          <div>
+            <strong class="third-place__row-title">Online or in person</strong>
+            <p class="third-place__row-desc">Delivery mode and studio room or join link shown on every workshop.</p>
+          </div>
+          <span class="third-place__row-tag">FLEXIBLE</span>
+        </li>
+        <li class="third-place__row">
+          <div>
+            <strong class="third-place__row-title">Take home what you make</strong>
+            <p class="third-place__row-desc">Finish a piece during the session and keep what you create.</p>
+          </div>
+          <span class="third-place__row-tag">HANDS-ON</span>
+        </li>
+      </ul>
+
+      <div class="third-place__actions">
+        <a href="/sessions" class="btn btn-secondary">Browse workshops</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="home-cards-row">
+    <article class="home-info-card home-info-card--blush" aria-labelledby="how-booking-heading">
+      <span class="home-info-card__eyebrow">HOW BOOKING WORKS</span>
+      <h3 id="how-booking-heading" class="home-info-card__title">Three steps from calendar to bench</h3>
+      <ol class="booking-steps">
+        <li class="booking-steps__item">
+          <span class="booking-steps__icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </span>
+          <div>
+            <strong>1. Browse</strong>
+            <p>Explore upcoming workshops, dates, delivery mode, and remaining seats.</p>
+          </div>
+        </li>
+        <li class="booking-steps__item">
+          <span class="booking-steps__icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          </span>
+          <div>
+            <strong>2. Reserve</strong>
+            <p>Sign in and reserve your seat to receive a personal check-in code.</p>
+          </div>
+        </li>
+        <li class="booking-steps__item">
+          <span class="booking-steps__icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          </span>
+          <div>
+            <strong>3. Check in</strong>
+            <p>Bring your QR or check-in code when the session opens for check-in.</p>
+          </div>
+        </li>
+      </ol>
+      <a href="/about" class="home-info-card__link">Learn more on the About page &rarr;</a>
     </article>
 
-    <article class="info-card info-card--butter" aria-labelledby="info-reserve">
-      <h3 id="info-reserve" class="info-card__title">Reserve your seat</h3>
-      <p class="info-card__desc">Sign in with your account to claim an open spot, view your schedule, or cancel if plans change.</p>
+    {% set safeContactEmail = contactEmail or "hello@workshophouse.studio" %}
+    <article class="home-info-card home-info-card--lavender" aria-labelledby="questions-heading">
+      <span class="home-info-card__eyebrow">QUESTIONS?</span>
+      <h3 id="questions-heading" class="home-info-card__title">Need help choosing a workshop or booking a seat?</h3>
+      <p class="home-info-card__desc">
+        Write to our coordinator team anytime, or meet the trainers leading sessions this month on our Community page.
+      </p>
+      <div class="home-info-card__actions">
+        <a href="mailto:{{ safeContactEmail }}" class="btn btn-primary">{{ safeContactEmail }}</a>
+        <a href="/community" class="btn btn-secondary">Visit Community</a>
+      </div>
     </article>
-
-    <article class="info-card info-card--sage" aria-labelledby="info-checkin">
-      <h3 id="info-checkin" class="info-card__title">Check in with QR</h3>
-      <p class="info-card__desc">Bring your personal QR code or check-in code when you arrive so your trainer can mark your attendance.</p>
-    </article>
-
   </div>
 </section>
 

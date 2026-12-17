@@ -6,14 +6,12 @@ export const homeRouter = Router();
 const CARD_TINTS = ['sage', 'blush', 'lavender'] as const;
 type CardTint = (typeof CARD_TINTS)[number];
 
-function deriveCategory(title: string, deliveryMode: string): string {
+function deriveCategory(title: string): string {
   const lower = title.toLowerCase();
-  if (/knit|textile|sew|weave|fiber|embroider/.test(lower)) return 'Textiles';
-  if (/glass|ceramic|pottery|clay|mosaic/.test(lower)) return 'Glass & Clay';
-  if (/wood|carv|carpentry|joinery/.test(lower)) return 'Woodcraft';
-  if (/print|paper|book|draw|paint|sketch|calligraph/.test(lower)) return 'Paper & Print';
-  if (deliveryMode === 'online') return 'Online Studio';
-  return 'Studio Craft';
+  if (/knit|textile|sew|weave|fiber|embroider/.test(lower)) return 'Knitting & Textiles';
+  if (/glass|ceramic|pottery|clay|mosaic/.test(lower)) return 'Glass & Ceramics';
+  if (/paint|watercolor|acrylic|draw|sketch/.test(lower)) return 'Painting';
+  return 'Other';
 }
 
 interface HomeSessionView extends SessionDetail {
@@ -29,7 +27,7 @@ function enrichHomeSessions(sessions: SessionDetail[]): {
   const categories: string[] = [];
 
   const enriched = sessions.map((s) => {
-    const category = deriveCategory(s.course_title, s.delivery_mode);
+    const category = deriveCategory(s.course_title);
     let tint = categoryTintMap.get(category);
     if (!tint) {
       tint = CARD_TINTS[categories.length % CARD_TINTS.length] ?? 'sage';

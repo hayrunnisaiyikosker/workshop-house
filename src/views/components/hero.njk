@@ -14,19 +14,22 @@
 {% set heroSlides = [
   {
     src: "/images/hero/hero-1.jpg",
-    alt: "Workshop participants creating projects together around a communal craft table.",
+    alt: "Group of people knitting and painting at a long wooden workshop table",
+    label: "NEXT UP",
     title: slide1Title,
     subtitle: slide1Subtitle
   },
   {
-    src: "/images/hero/hero-2.jpg",
-    alt: "Tools, yarn, and natural materials arranged on a sunlit wooden workbench.",
+    src: "/images/hero/hero_2.jpg",
+    alt: "People painting in a bright glass-walled craft studio",
+    label: "SMALL GROUPS",
     title: "Small-group guidance",
     subtitle: "Learn step by step alongside an experienced trainer."
   },
   {
-    src: "/images/hero/hero-3.jpg",
-    alt: "Finished handmade pieces displayed on a warm studio shelf after a session.",
+    src: "/images/hero/hero_3.jpg",
+    alt: "Friends holding up their finished handmade pieces",
+    label: "STUDIO CRAFT",
     title: "Take home what you make",
     subtitle: "Leave each session with a finished piece and new skills."
   }
@@ -41,7 +44,7 @@
       <div class="hero__actions">
         <a href="/sessions" class="btn btn-primary">Browse workshops</a>
         {% if currentUser %}
-          <a href="#upcoming-workshops" class="btn btn-secondary">Upcoming sessions</a>
+          <a href="#workshops" class="btn btn-secondary">Upcoming sessions</a>
         {% else %}
           <a href="/auth/login" class="btn btn-secondary">Sign in</a>
         {% endif %}
@@ -56,77 +59,90 @@
       tabindex="0"
       data-hero-slider
     >
-      <div class="hero-slider__track" data-slider-track aria-live="off">
-        {% for slide in heroSlides %}
-          <figure
-            class="hero-slide{% if loop.first %} is-active{% endif %}"
-            aria-label="Slide {{ loop.index }} of {{ heroSlides.length }}"
-            aria-hidden="{{ 'false' if loop.first else 'true' }}"
-            data-slide
-          >
-            <img
-              src="{{ slide.src }}"
-              alt="{{ slide.alt }}"
-              width="1200"
-              height="900"
-              {% if loop.first %}loading="eager" fetchpriority="high"{% else %}loading="lazy"{% endif %}
-              class="hero-slide__img"
-            />
-            <figcaption class="hero-slide__caption">
-              <strong class="hero-slide__caption-title">{{ slide.title }}</strong>
-              <span class="hero-slide__caption-text">{{ slide.subtitle }}</span>
-            </figcaption>
-          </figure>
-        {% endfor %}
-      </div>
-
-      <button
-        type="button"
-        class="hero-slider__arrow hero-slider__arrow--prev"
-        aria-label="Previous slide"
-        data-slider-prev
-      >
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-          <polyline points="15 18 9 12 15 6"/>
-        </svg>
-      </button>
-
-      <button
-        type="button"
-        class="hero-slider__arrow hero-slider__arrow--next"
-        aria-label="Next slide"
-        data-slider-next
-      >
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-          <polyline points="9 18 15 12 9 6"/>
-        </svg>
-      </button>
-
-      <div class="hero-slider__controls" data-slider-controls>
-        <button
-          type="button"
-          class="slider-btn"
-          aria-label="Pause slideshow"
-          aria-pressed="false"
-          data-slider-toggle
-        >
-          <span aria-hidden="true" data-toggle-icon>||</span>
-        </button>
-
-        <div class="slider-dots" role="group" aria-label="Slide pagination">
+      <div class="hero-slider__viewport">
+        <div class="hero-slider__track" data-slider-track aria-live="off">
           {% for slide in heroSlides %}
-            <button
-              type="button"
-              class="slider-dot"
-              aria-label="Go to slide {{ loop.index }}"
-              {% if loop.first %}aria-current="true"{% endif %}
-              data-slider-dot
+            <div
+              class="hero-slide{% if loop.first %} is-active{% endif %}"
+              aria-label="Slide {{ loop.index }} of {{ heroSlides.length }}"
+              aria-hidden="{{ 'false' if loop.first else 'true' }}"
+              data-slide
+              data-caption-label="{{ slide.label }}"
+              data-caption-title="{{ slide.title }}"
+              data-caption-text="{{ slide.subtitle }}"
             >
-              <span class="slider-dot__pip" aria-hidden="true"></span>
-            </button>
+              <img
+                src="{{ slide.src }}"
+                alt="{{ slide.alt }}"
+                width="1200"
+                height="900"
+                {% if loop.first %}loading="eager" fetchpriority="high"{% else %}loading="lazy"{% endif %}
+                decoding="async"
+                class="hero-slide__img"
+              />
+            </div>
           {% endfor %}
         </div>
+
+        <button
+          type="button"
+          class="hero-slider__arrow hero-slider__arrow--prev"
+          aria-label="Previous slide"
+          data-slider-prev
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <polyline points="15 18 9 12 15 6"/>
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          class="hero-slider__arrow hero-slider__arrow--next"
+          aria-label="Next slide"
+          data-slider-next
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <polyline points="9 18 15 12 9 6"/>
+          </svg>
+        </button>
+
+        <div class="hero-slider__controls" data-slider-controls>
+          <button
+            type="button"
+            class="slider-btn"
+            aria-label="Pause slideshow"
+            aria-pressed="false"
+            data-slider-toggle
+          >
+            <span aria-hidden="true" data-toggle-icon>||</span>
+          </button>
+
+          <div class="slider-dots" role="group" aria-label="Slide pagination">
+            {% for slide in heroSlides %}
+              <button
+                type="button"
+                class="slider-dot"
+                aria-label="Go to slide {{ loop.index }}"
+                {% if loop.first %}aria-current="true"{% endif %}
+                data-slider-dot
+              >
+                <span class="slider-dot__pip" aria-hidden="true"></span>
+              </button>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-caption-card" data-slider-caption>
+        <span class="hero-caption-card__label" data-caption-label-el>{{ heroSlides[0].label }}</span>
+        <strong class="hero-caption-card__title" data-caption-title-el>{{ heroSlides[0].title }}</strong>
+        <span class="hero-caption-card__text" data-caption-text-el>{{ heroSlides[0].subtitle }}</span>
       </div>
     </div>
   </div>
+
+  <a href="#workshops" class="hero__scroll">
+    <span>Upcoming workshops</span>
+    <span aria-hidden="true">&darr;</span>
+  </a>
 </section>

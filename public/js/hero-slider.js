@@ -13,6 +13,9 @@
   var prevBtn = hero.querySelector('[data-slider-prev]');
   var nextBtn = hero.querySelector('[data-slider-next]');
   var dots = Array.from(hero.querySelectorAll('[data-slider-dot]'));
+  var captionLabel = hero.querySelector('[data-caption-label-el]');
+  var captionTitle = hero.querySelector('[data-caption-title-el]');
+  var captionText = hero.querySelector('[data-caption-text-el]');
 
   if (!track || slides.length === 0) return;
 
@@ -53,6 +56,13 @@
         dot.removeAttribute('aria-current');
       }
     });
+
+    var activeSlide = slides[currentIndex];
+    if (activeSlide) {
+      if (captionLabel) captionLabel.textContent = activeSlide.getAttribute('data-caption-label') || '';
+      if (captionTitle) captionTitle.textContent = activeSlide.getAttribute('data-caption-title') || '';
+      if (captionText) captionText.textContent = activeSlide.getAttribute('data-caption-text') || '';
+    }
   }
 
   function updateControlsAndLive() {

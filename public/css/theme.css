@@ -1002,7 +1002,7 @@ tbody tr:hover {
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--primary);
+  color: var(--ink);
 }
 
 .hero-caption-card__title {
@@ -2536,7 +2536,11 @@ p, li { max-width: 70ch; }
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--primary);
+  color: var(--color-link);
+}
+
+.editorial-cta__card .editorial-eyebrow {
+  color: var(--ink);
 }
 
 .editorial-pill {
@@ -2691,7 +2695,7 @@ p, li { max-width: 70ch; }
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--primary);
+  color: var(--ink);
 }
 
 .about-step__title {
@@ -2890,7 +2894,7 @@ p, li { max-width: 70ch; }
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--primary);
+  color: var(--ink);
 }
 
 .trainer-card__name {

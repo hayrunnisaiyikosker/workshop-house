@@ -148,9 +148,10 @@ The seed also creates three more learners (Evan, Fiona, George).
 
 ## 9. Design system
 
-- **Design tokens (`public/css/theme.css`)**: Centralized CSS custom properties for light (`:root`) and dark (`[data-theme="dark"]`) themes (`--bg`, `--surface`, `--ink`, `--primary`, `--primary-contrast`) plus decorative soft card tints (`--tint-sage`, `--tint-blush`, `--tint-lavender`). Typography pairs self-hosted **Playfair Display** (headings, weight `600`, `line-height: 1.1`) with **Inter** (body/UI, `font-display: swap`).
+- **Design tokens (`public/css/theme.css`)**: Centralized CSS custom properties for light (`:root`) and dark (`[data-theme="dark"]`) themes (`--bg`, `--surface`, `--ink`, `--primary`, `--primary-contrast`, `--footer-bg`, `--footer-ink`) plus decorative soft card tints (`--tint-sage`, `--tint-blush`, `--tint-lavender`). Typography pairs self-hosted **Playfair Display** (headings `H1`/`H2`, weight `600`, `line-height: 1.1`) with **Inter** (body/UI, `font-display: swap`, `font-synthesis: none`).
 - **Dark mode (`public/js/theme-toggle.js`, `src/views/components/theme-toggle.njk`)**: Defaults to `prefers-color-scheme`, persists user selection in `localStorage` (`wh-theme`), and applies `data-theme` in `<head>` before first paint to prevent a flash of unstyled content.
-- **Hero slider (`src/views/components/hero.njk`, `public/js/hero-slider.js`)**: 3-slide image carousel under `public/images/hero/` (`hero-1.jpg`, `hero-2.jpg`, `hero-3.jpg`) with 6-second autoplay, pause/play control (WCAG 2.2.2), hover/focus pause, `prefers-reduced-motion` respect, prev/next arrows, dot pagination, keyboard arrow navigation, and touch swipe.
+- **Hero slider (`src/views/components/hero.njk`, `public/js/hero-slider.js`)**: 3-slide image carousel under `public/images/hero/` (`hero-1.jpg`, `hero_2.jpg`, `hero_3.jpg`) with overhanging caption card on desktop, 6-second autoplay, pause/play control (WCAG 2.2.2), hover/focus pause, `prefers-reduced-motion` respect, prev/next arrows, dot pagination, keyboard arrow navigation, and touch swipe.
+- **Site photography**: Site photography under `public/images/` is AI-generated for demonstration purposes. Missing image files fall back to tinted placeholders or initials without broken image icons.
 
 ---
 

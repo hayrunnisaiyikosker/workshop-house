@@ -60,20 +60,63 @@ export interface TrainerOption {
 
 export interface PublicTrainerSummary {
   trainer_name: string;
+  bio: string | null;
+  skills: string[];
+  avatar_url: string | null;
+  show_email: boolean;
+  email: string | null;
+  upcoming_count: number;
   course_titles: string[];
+  initials: string;
+}
+
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'T';
+  if (parts.length === 1) return parts[0]!.slice(0, 2).toUpperCase();
+  return (parts[0]!.charAt(0) + parts[parts.length - 1]!.charAt(0)).toUpperCase();
 }
 
 export async function listPublicTrainers(): Promise<PublicTrainerSummary[]> {
-  const result = await query<PublicTrainerSummary>(
+  const result = await query<{
+    trainer_name: string;
+    bio: string | null;
+    skills: string[] | null;
+    avatar_url: string | null;
+    show_email: boolean;
+    email: string;
+    upcoming_count: number;
+    course_titles: string[] | null;
+  }>(
     `SELECT u.name AS trainer_name,
-            ARRAY_AGG(DISTINCT c.title ORDER BY c.title) AS course_titles
-     FROM sessions s
-     JOIN courses c ON c.id = s.course_id
-     JOIN users u ON u.id = s.trainer_id
-     GROUP BY u.id, u.name
+            u.bio,
+            u.skills,
+            u.avatar_url,
+            u.show_email,
+            u.email,
+            COUNT(DISTINCT s.id) FILTER (WHERE s.ends_at >= NOW())::int AS upcoming_count,
+            COALESCE(
+              ARRAY_AGG(DISTINCT c.title ORDER BY c.title) FILTER (WHERE c.title IS NOT NULL),
+              '{}'
+            ) AS course_titles
+     FROM users u
+     LEFT JOIN sessions s ON s.trainer_id = u.id
+     LEFT JOIN courses c ON c.id = s.course_id
+     WHERE u.role = 'trainer'
+     GROUP BY u.id, u.name, u.bio, u.skills, u.avatar_url, u.show_email, u.email
      ORDER BY u.name ASC`
   );
-  return result.rows;
+  return result.rows.map((row) => ({
+    trainer_name: row.trainer_name,
+    bio: row.bio,
+    skills: row.skills ?? [],
+    avatar_url: row.avatar_url,
+    show_email: Boolean(row.show_email),
+    email: row.show_email ? row.email : null,
+    upcoming_count: row.upcoming_count ?? 0,
+    course_titles: row.course_titles ?? [],
+    initials: getInitials(row.trainer_name),
+  }));
 }
 
 export async function listTrainers(): Promise<TrainerOption[]> {

@@ -120,6 +120,10 @@ model users {
   email            String            @unique
   password_hash    String
   role             String
+  bio              String?
+  skills           String[]
+  avatar_url       String?
+  show_email       Boolean           @default(false)
   created_at       DateTime          @default(now()) @db.Timestamptz(6)
   announcements    announcements[]
   attendance       attendance[]

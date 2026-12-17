@@ -1,63 +1,195 @@
 {% extends "layout.njk" %}
+{% from "components/figure.njk" import mediaFigure %}
 
 {% block content %}
-<div class="content-page">
-  <header class="content-page__header">
-    <h1 class="content-page__title">Community</h1>
-    <p class="content-page__lead">
-      Workshop House brings learners and practitioners together to practice hands-on skills in small, focused groups.
-    </p>
-  </header>
+<div class="editorial-page">
+  {# ── Section 1: Community Hero ────────────────────────────────────── #}
+  <section class="editorial-hero" aria-labelledby="community-hero-title">
+    <div class="editorial-hero__grid">
+      <div class="editorial-hero__copy">
+        <span class="editorial-pill editorial-pill--sage">WORKSHOP HOUSE COMMUNITY</span>
+        <h1 id="community-hero-title" class="content-page__title">Good things are made together.</h1>
+        <div class="editorial-accent" aria-hidden="true"></div>
+        <p class="editorial-hero__lead">
+          Workshop House brings learners and practitioners together to practice hands-on skills in small, focused groups.
+        </p>
+        <div class="editorial-hero__actions">
+          <a href="/sessions" class="btn btn-primary">Browse Workshops</a>
+          {% if not currentUser %}
+            <a href="/auth/login" class="btn btn-secondary">Sign In</a>
+          {% endif %}
+        </div>
+      </div>
 
-  <section class="content-section" aria-labelledby="trainers-title">
-    <h2 id="trainers-title" class="content-section__title">Meet our trainers</h2>
-    {% if trainers and trainers.length > 0 %}
-      <div class="trainer-grid">
-        {% for trainer in trainers %}
-          <article class="trainer-card" aria-labelledby="trainer-name-{{ loop.index }}">
-            <h3 id="trainer-name-{{ loop.index }}" class="trainer-card__name">{{ trainer.trainer_name }}</h3>
-            <p class="trainer-card__label">Workshops led:</p>
-            <ul class="trainer-card__courses">
-              {% for title in trainer.course_titles %}
-                <li>{{ title }}</li>
-              {% endfor %}
-            </ul>
-          </article>
-        {% endfor %}
+      <div class="editorial-hero__media">
+        {{ mediaFigure(
+          "/images/community/garden_workshop_pastel.jpeg",
+          "Learners and practitioners painting together at an outdoor garden table",
+          1200,
+          900,
+          "",
+          "editorial-hero__figure"
+        ) }}
       </div>
-    {% else %}
-      <div class="empty-state" role="status">
-        <p>No trainers are listed yet because no workshop sessions are currently scheduled.</p>
-      </div>
-    {% endif %}
+    </div>
   </section>
 
-  <section class="content-section" aria-labelledby="guidelines-title">
-    <h2 id="guidelines-title" class="content-section__title">Community guidelines</h2>
-    <ol class="content-steps">
-      <li>Arrive on time so you can check in with your personal QR code or check-in code.</li>
-      <li>Cancel early before a session starts if you cannot attend, so your seat is freed for another learner.</li>
-      <li>Be respectful of fellow learners, trainers, and shared studio tools and spaces.</li>
-      <li>Follow your trainer's instructions during hands-on activities.</li>
-      <li>Check the workshop listing and any trainer announcements for materials or items you are asked to bring.</li>
+  {# ── Section 2: Meet Our Trainers ─────────────────────────────────── #}
+  <section class="editorial-band" aria-labelledby="trainers-title">
+    <div class="editorial-band__inner">
+      <div class="editorial-section-head">
+        <span class="editorial-eyebrow">MEET OUR TRAINERS</span>
+        <h2 id="trainers-title" class="content-section__title">Practitioners leading the bench</h2>
+      </div>
+
+      {% set cardTints = ["blush", "sage", "lavender"] %}
+      {% if trainers and trainers.length > 0 %}
+        <div class="trainer-grid">
+          {% for trainer in trainers %}
+            {% set tint = cardTints[loop.index0 % 3] %}
+            <article class="trainer-card trainer-card--{{ tint }}" aria-labelledby="trainer-name-{{ loop.index }}">
+              <div class="trainer-card__header">
+                <div class="trainer-avatar">
+                  {% if trainer.avatar_url and imageExists(trainer.avatar_url) %}
+                    <img
+                      src="{{ trainer.avatar_url }}"
+                      alt="Portrait of {{ trainer.trainer_name }}"
+                      width="72"
+                      height="72"
+                      loading="lazy"
+                      decoding="async"
+                      class="trainer-avatar__img"
+                    />
+                  {% else %}
+                    <span class="trainer-avatar__initials" aria-hidden="true">{{ trainer.initials }}</span>
+                  {% endif %}
+                </div>
+
+                <div class="trainer-card__identity">
+                  <span class="trainer-card__role">Trainer</span>
+                  <h3 id="trainer-name-{{ loop.index }}" class="trainer-card__name">{{ trainer.trainer_name }}</h3>
+                </div>
+              </div>
+
+              {% if trainer.bio %}
+                <p class="trainer-card__bio">{{ trainer.bio }}</p>
+              {% endif %}
+
+              {% if trainer.skills and trainer.skills.length > 0 %}
+                <ul class="trainer-card__skills" aria-label="Skills">
+                  {% for skill in trainer.skills %}
+                    <li class="trainer-skill-pill">{{ skill }}</li>
+                  {% endfor %}
+                </ul>
+              {% endif %}
+
+              <div class="trainer-card__meta">
+                <span class="trainer-card__count">
+                  {{ trainer.upcoming_count }} upcoming workshop{% if trainer.upcoming_count != 1 %}s{% endif %}
+                </span>
+                {% if trainer.show_email and trainer.email %}
+                  <a href="mailto:{{ trainer.email }}" class="trainer-card__email">{{ trainer.email }}</a>
+                {% endif %}
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state" role="status">
+          <p>No trainers are listed yet.</p>
+        </div>
+      {% endif %}
+    </div>
+  </section>
+
+  {# ── Section 3: Events & Spaces Gallery ───────────────────────────── #}
+  {% set galleryItems = [
+    {
+      src: "/images/community/garden_workshop_pastel.jpeg",
+      alt: "Small group painting together in a sunlit garden",
+      caption: "Painting in the garden"
+    },
+    {
+      src: "/images/community/evening_event_pastel.jpeg",
+      alt: "Evening painting session around a shared studio table",
+      caption: "Evening painting night"
+    },
+    {
+      src: "/images/community/open_air_cinema.jpeg",
+      alt: "Open-air cinema in a garden with cushions, blankets and string lights at dusk",
+      caption: "Open-air cinema nights"
+    },
+    {
+      src: "/images/community/open-air-cinema-2.jpg",
+      alt: "Popcorn, tea and knitting under string lights in the studio garden",
+      caption: "Popcorn, tea and knitting under the stars"
+    },
+    {
+      src: "/images/community/showcase_space_pastel.jpeg",
+      alt: "Handmade pottery, glass, and textiles arranged in the studio showcase corner",
+      caption: "Our showcase corner"
+    }
+  ] %}
+
+  <section class="editorial-section" aria-labelledby="events-spaces-title">
+    <div class="editorial-section-head">
+      <span class="editorial-eyebrow">EVENTS &amp; SPACES</span>
+      <h2 id="events-spaces-title" class="content-section__title">Around the studio and garden</h2>
+    </div>
+
+    <div class="gallery-grid">
+      {% for item in galleryItems %}
+        {% if imageExists(item.src) %}
+          {{ mediaFigure(item.src, item.alt, 1200, 900, item.caption) }}
+        {% endif %}
+      {% endfor %}
+    </div>
+  </section>
+
+  {# ── Section 4: Community Guidelines ──────────────────────────────── #}
+  <section class="editorial-section" aria-labelledby="guidelines-title">
+    <div class="editorial-section-head">
+      <span class="editorial-pill">COMMUNITY GUIDELINES</span>
+      <h2 id="guidelines-title" class="content-section__title">Shared expectations for every studio session</h2>
+    </div>
+
+    <ol class="guidelines-grid">
+      <li class="guideline-card">
+        <span class="guideline-card__num" aria-hidden="true">1</span>
+        <p class="guideline-card__text">Arrive on time so you can check in with your personal QR code or check-in code.</p>
+      </li>
+      <li class="guideline-card">
+        <span class="guideline-card__num" aria-hidden="true">2</span>
+        <p class="guideline-card__text">Cancel early before a session starts if you cannot attend, so your seat is freed for another learner.</p>
+      </li>
+      <li class="guideline-card">
+        <span class="guideline-card__num" aria-hidden="true">3</span>
+        <p class="guideline-card__text">Be respectful of fellow learners, trainers, and shared studio tools and spaces.</p>
+      </li>
+      <li class="guideline-card">
+        <span class="guideline-card__num" aria-hidden="true">4</span>
+        <p class="guideline-card__text">Follow your trainer's instructions during hands-on activities.</p>
+      </li>
+      <li class="guideline-card">
+        <span class="guideline-card__num" aria-hidden="true">5</span>
+        <p class="guideline-card__text">Check the workshop listing and any trainer announcements for materials or items you are asked to bring.</p>
+      </li>
     </ol>
   </section>
 
-  {% if contactEmail %}
-  <section class="content-section" aria-labelledby="contact-title">
-    <h2 id="contact-title" class="content-section__title">Contact us</h2>
-    <p class="prose-block">
-      Have a question about upcoming workshops, studio access, or group bookings? Email our program team at
-      <a href="mailto:{{ contactEmail }}">{{ contactEmail }}</a>.
-    </p>
+  {# ── Section 5: Contact Us ────────────────────────────────────────── #}
+  {% set safeContactEmail = contactEmail or "hello@workshophouse.studio" %}
+  <section class="editorial-cta" aria-labelledby="contact-title">
+    <div class="editorial-cta__card">
+      <div class="editorial-cta__copy">
+        <span class="editorial-eyebrow">CONTACT US</span>
+        <h2 id="contact-title" class="content-section__title">We'd love to hear from you.</h2>
+        <p class="editorial-cta__desc">
+          Have a question about upcoming workshops, studio access, or group bookings? Reach our team directly by email.
+        </p>
+      </div>
+      <a href="mailto:{{ safeContactEmail }}" class="btn btn-primary">{{ safeContactEmail }}</a>
+    </div>
   </section>
-  {% endif %}
-
-  <div class="content-page__actions">
-    <a href="/sessions" class="btn btn-primary">Browse Workshops</a>
-    {% if not currentUser %}
-      <a href="/auth/login" class="btn btn-secondary">Sign In</a>
-    {% endif %}
-  </div>
 </div>
 {% endblock %}

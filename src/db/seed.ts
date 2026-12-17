@@ -43,11 +43,19 @@ export async function seed(): Promise<void> {
         name: 'Alice Trainer',
         email: 'alice.trainer@workshophouse.test',
         role: 'trainer',
+        bio: 'Fiber artist and hand-knitting instructor focused on relaxed, beginner-friendly studio sessions.',
+        skills: ['Chunky Knitting', 'Natural Fibers', 'Beginner Textiles'],
+        avatar_url: '/images/trainers/alice-trainer.jpg',
+        show_email: true,
       },
       {
         name: 'Bob Trainer',
         email: 'bob.trainer@workshophouse.test',
         role: 'trainer',
+        bio: 'Stained glass maker teaching copper-foil cutting, soldering, and suncatcher design.',
+        skills: ['Stained Glass', 'Copper Foil', 'Soldering'],
+        avatar_url: '/images/trainers/bob-trainer.jpg',
+        show_email: true,
       },
       {
         name: 'Charlie Learner',
@@ -79,11 +87,29 @@ export async function seed(): Promise<void> {
     const usersMap = new Map<string, string>(); // email -> id
 
     for (const u of usersData) {
+      const profile = u as {
+        name: string;
+        email: string;
+        role: string;
+        bio?: string;
+        skills?: string[];
+        avatar_url?: string;
+        show_email?: boolean;
+      };
       const res = await client.query<{ id: string }>(
-        `INSERT INTO users (name, email, password_hash, role)
-         VALUES ($1, $2, $3, $4)
+        `INSERT INTO users (name, email, password_hash, role, bio, skills, avatar_url, show_email)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
          RETURNING id`,
-        [u.name, u.email, passwordHash, u.role]
+        [
+          profile.name,
+          profile.email,
+          passwordHash,
+          profile.role,
+          profile.bio ?? null,
+          profile.skills ?? null,
+          profile.avatar_url ?? null,
+          profile.show_email ?? false,
+        ]
       );
       const userId = res.rows[0]!.id;
       usersMap.set(u.email, userId);

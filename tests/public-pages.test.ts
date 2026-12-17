@@ -22,25 +22,36 @@ describe('Public Pages (/about and /community)', () => {
     expect(res.text).toContain('href="/about" aria-current="page"');
   });
 
-  it('GET /community returns 200 for unauthenticated visitors, lists seeded trainers, and hides emails', async () => {
+  it('GET /community returns 200 for unauthenticated visitors, lists seeded trainers, and respects show_email', async () => {
     const res = await request(app).get('/community');
     expect(res.status).toBe(200);
     expect(res.text).toContain('Community');
     expect(res.text).toContain('href="/community" aria-current="page"');
     expect(res.text).toContain('href="/about"');
 
-    const trainers = await query<{ name: string; email: string }>(
-      `SELECT DISTINCT u.name, u.email
-       FROM sessions s
-       JOIN users u ON u.id = s.trainer_id`
+    const trainers = await query<{ name: string; email: string; show_email: boolean }>(
+      `SELECT name, email, show_email
+       FROM users
+       WHERE role = 'trainer'`
     );
     expect(trainers.rows.length).toBeGreaterThan(0);
 
     for (const trainer of trainers.rows) {
       expect(res.text).toContain(trainer.name);
-      expect(res.text).not.toContain(trainer.email);
+      if (trainer.show_email) {
+        expect(res.text).toContain(trainer.email);
+      } else {
+        expect(res.text).not.toContain(trainer.email);
+      }
     }
-    expect(res.text).not.toContain('@workshophouse.test');
+
+    // Non-trainer emails must never appear on the public community page
+    const nonTrainers = await query<{ email: string }>(
+      `SELECT email FROM users WHERE role <> 'trainer'`
+    );
+    for (const user of nonTrainers.rows) {
+      expect(res.text).not.toContain(user.email);
+    }
   });
 
   it('GET /about and GET /community return 200 for authenticated learner, trainer, and coordinator', async () => {

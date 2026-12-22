@@ -1338,6 +1338,14 @@ tbody tr:hover {
   opacity: 0.65;
 }
 
+.session-card__media-img {
+  width: 36px;
+  height: 36px;
+  object-fit: cover;
+  display: block;
+  opacity: 1;
+}
+
 .session-card__body {
   padding: var(--spacing-4);
   display: flex;
@@ -1369,7 +1377,8 @@ tbody tr:hover {
     padding: 1.5rem;
   }
 
-  .session-card--featured .session-card__media-icon {
+  .session-card--featured .session-card__media-icon,
+  .session-card--featured .session-card__media-img {
     width: 56px;
     height: 56px;
     align-self: center;

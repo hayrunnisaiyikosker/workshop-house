@@ -17,7 +17,16 @@ function deriveCategory(title: string): string {
 interface HomeSessionView extends SessionDetail {
   category: string;
   tint: CardTint;
+  photo: string;
 }
+
+// Existing workshop photos matched to the derived categories.
+const CATEGORY_PHOTOS: Record<string, string> = {
+  'Knitting & Textiles': '/images/hero/hero-1.jpg',
+  'Glass & Ceramics': '/images/home/show_what_you_made_pastel.jpeg',
+  Painting: '/images/hero/hero_2.jpg',
+  Other: '/images/home/showcase_space_pastel.jpeg',
+};
 
 function enrichHomeSessions(sessions: SessionDetail[]): {
   enriched: HomeSessionView[];
@@ -34,7 +43,12 @@ function enrichHomeSessions(sessions: SessionDetail[]): {
       categoryTintMap.set(category, tint);
       categories.push(category);
     }
-    return { ...s, category, tint };
+    return {
+      ...s,
+      category,
+      tint,
+      photo: CATEGORY_PHOTOS[category] ?? CATEGORY_PHOTOS['Other'] ?? '/images/home/showcase_space_pastel.jpeg',
+    };
   });
 
   return { enriched, categories };

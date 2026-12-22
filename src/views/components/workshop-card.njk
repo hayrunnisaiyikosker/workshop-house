@@ -10,17 +10,17 @@
   >
     <div class="session-card__media" aria-hidden="true">
       <span class="session-card__category-tag">{{ session.category or 'Studio Craft' }}</span>
-      <svg class="session-card__media-icon" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-        {% if session.delivery_mode == 'online' %}
-          <rect x="2" y="3" width="20" height="14" rx="2"/>
-          <line x1="8" y1="21" x2="16" y2="21"/>
-          <line x1="12" y1="17" x2="12" y2="21"/>
-        {% else %}
-          <path d="M12 2L2 7l10 5 10-5-10-5z"/>
-          <path d="M2 17l10 5 10-5"/>
-          <path d="M2 12l10 5 10-5"/>
-        {% endif %}
-      </svg>
+      {% set cardPhoto = session.photo or '/images/home/showcase_space_pastel.jpeg' %}
+      <img
+        src="{{ cardPhoto }}"
+        alt=""
+        width="36"
+        height="36"
+        loading="lazy"
+        decoding="async"
+        class="session-card__media-img"
+        aria-hidden="true"
+      />
     </div>
 
     <div class="session-card__body">

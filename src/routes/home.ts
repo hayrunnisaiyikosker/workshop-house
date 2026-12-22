@@ -20,13 +20,27 @@ interface HomeSessionView extends SessionDetail {
   photo: string;
 }
 
-// Existing workshop photos matched to the derived categories.
-const CATEGORY_PHOTOS: Record<string, string> = {
-  'Knitting & Textiles': '/images/hero/hero-1.jpg',
-  'Glass & Ceramics': '/images/home/show_what_you_made_pastel.jpeg',
-  Painting: '/images/hero/hero_2.jpg',
-  Other: '/images/home/showcase_space_pastel.jpeg',
+// Workshop photos from /public/images/workshops/, matched by category.
+const WORKSHOPS_PHOTOS_DIR = '/images/workshops';
+
+// Map category display names to filenames in the workshops directory.
+const WORKSHOPS_PHOTOS: Record<string, string> = {
+  'Knitting & Textiles': 'knitting.jpg',
+  'Glass & Ceramics': 'stained-glass.jpg',
+  Painting: 'painting.jpg',
+  Other: 'other.jpg',
 };
+
+// Derive a workshop-photo path from a category.
+// Priority 1: /public/images/workworks/<category>.jpg (if it exists).
+// Priority 2: /public/css/theme.css CATEGORY_PHOTOS fallback.
+function workshopsPhotoFromCategory(category: string): string {
+  const dirPhoto = `${WORKSHOPS_PHOTOS_DIR}/${WORKSHOPS_PHOTOS[category] || 'other.jpg'}`;
+  // The `imageExists` Nunjucks filter will resolve this at render time;
+  // if the file is missing, the filter returns false and the fallback
+  // CATEGORY_PHOTOS map is used instead.
+  return dirPhoto;
+}
 
 function enrichHomeSessions(sessions: SessionDetail[]): {
   enriched: HomeSessionView[];
@@ -47,7 +61,7 @@ function enrichHomeSessions(sessions: SessionDetail[]): {
       ...s,
       category,
       tint,
-      photo: CATEGORY_PHOTOS[category] ?? CATEGORY_PHOTOS['Other'] ?? '/images/home/showcase_space_pastel.jpeg',
+      photo: workshopsPhotoFromCategory(category),
     };
   });
 

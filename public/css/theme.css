@@ -3067,5 +3067,17 @@ p, li { max-width: 70ch; }
   aspect-ratio: 4 / 3;
 }
 
-
+/* Text size preference: scale the whole page evenly, like browser zoom */
+:root[data-text-scale] { --font-scale: 1; --ui-zoom: 1; }
+html[data-text-scale="125"] { --ui-zoom: 1.25; zoom: 1.25; }
+html[data-text-scale="150"] { --ui-zoom: 1.5; zoom: 1.5; }
+html:not([data-text-scale="100"]) .hero-section {
+  height: auto;
+  min-height: calc(100svh / var(--ui-zoom) - var(--header-h));
+}
+html:not([data-text-scale="100"]) .hero-slider__viewport {
+  height: clamp(260px, calc(62svh / var(--ui-zoom)), 560px);
+}
+html:not([data-text-scale="100"]) .site-header { height: auto; }
+html:not([data-text-scale="100"]) .site-header .header-container { display: flex; flex-wrap: wrap; padding-block: 0.5rem; }
 

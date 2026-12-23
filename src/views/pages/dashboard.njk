@@ -1,103 +1,135 @@
 {% extends "layout.njk" %}
 
 {% block content %}
-<div class="header-container" style="margin-bottom: 1.5rem; justify-content: space-between;">
-  <h1>Workshop Analytics & Performance Dashboard</h1>
-  <div style="display: flex; gap: 0.5rem;">
-    {% if currentUser.role == 'coordinator' %}
-      <a href="/coordinator/sessions/new" class="btn btn-primary">+ New Session</a>
-    {% endif %}
-  </div>
-</div>
+<div class="dash-shell">
+  <header class="dash-header">
+    <div class="dash-header__top">
+      <div>
+        <span class="dash-eyebrow">Studio Overview</span>
+        <h1 class="dash-header__title">Workshop Analytics & Performance Dashboard</h1>
+      </div>
+      {% if currentUser.role == 'coordinator' %}
+        <a href="/coordinator/sessions/new" class="btn btn-primary dash-new-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+          <span>+ New Session</span>
+        </a>
+      {% endif %}
+    </div>
 
-<!-- Metrics Overview Cards -->
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
-  <div class="card" style="text-align: center; padding: 1.25rem;">
-    <p style="margin: 0; font-size: 0.875rem; color: var(--color-text-muted); font-weight: 600;">COURSES</p>
-    <p style="margin: 0.5rem 0 0 0; font-size: 2rem; font-weight: 700;">{{ metrics.totalCourses }}</p>
-  </div>
+    <div class="dash-summary">
+      <p class="dash-summary__text">
+        Workshop House is currently tracking
+        <span class="dash-summary__chip">{{ metrics.totalCourses }} course{% if metrics.totalCourses != 1 %}s{% endif %}</span>
+        across
+        <span class="dash-summary__chip">{{ metrics.totalSessions }} session{% if metrics.totalSessions != 1 %}s{% endif %}</span>,
+        with
+        <span class="dash-summary__chip dash-summary__chip--accent">{{ metrics.totalActiveEnrollments }} active enrollment{% if metrics.totalActiveEnrollments != 1 %}s{% endif %}</span>,
+        <span class="dash-summary__chip dash-summary__chip--sage">{{ metrics.totalAttended }} attended ({{ metrics.attendanceRate }}%)</span>,
+        and
+        <span class="dash-summary__chip dash-summary__chip--sage">{{ metrics.totalCompletions }} completion{% if metrics.totalCompletions != 1 %}s{% endif %}</span>.
+      </p>
+    </div>
+  </header>
 
-  <div class="card" style="text-align: center; padding: 1.25rem;">
-    <p style="margin: 0; font-size: 0.875rem; color: var(--color-text-muted); font-weight: 600;">SESSIONS</p>
-    <p style="margin: 0.5rem 0 0 0; font-size: 2rem; font-weight: 700;">{{ metrics.totalSessions }}</p>
-  </div>
+  <!-- Metrics Overview Cards -->
+  <section aria-label="Key workshop metrics" class="dash-kpi-grid">
+    <div class="dash-kpi-card">
+      <span class="dash-kpi-card__label">COURSES</span>
+      <span class="dash-kpi-card__value">{{ metrics.totalCourses }}</span>
+    </div>
 
-  <div class="card" style="text-align: center; padding: 1.25rem;">
-    <p style="margin: 0; font-size: 0.875rem; color: var(--color-text-muted); font-weight: 600;">ACTIVE ENROLLMENTS</p>
-    <p style="margin: 0.5rem 0 0 0; font-size: 2rem; font-weight: 700; color: var(--color-primary);">{{ metrics.totalActiveEnrollments }}</p>
-  </div>
+    <div class="dash-kpi-card">
+      <span class="dash-kpi-card__label">SESSIONS</span>
+      <span class="dash-kpi-card__value">{{ metrics.totalSessions }}</span>
+    </div>
 
-  <div class="card" style="text-align: center; padding: 1.25rem;">
-    <p style="margin: 0; font-size: 0.875rem; color: var(--color-text-muted); font-weight: 600;">ATTENDED</p>
-    <p style="margin: 0.5rem 0 0 0; font-size: 2rem; font-weight: 700; color: var(--color-success-text);">{{ metrics.totalAttended }}</p>
-  </div>
+    <div class="dash-kpi-card">
+      <span class="dash-kpi-card__label">ACTIVE ENROLLMENTS</span>
+      <span class="dash-kpi-card__value dash-kpi-card__value--primary">{{ metrics.totalActiveEnrollments }}</span>
+    </div>
 
-  <div class="card" style="text-align: center; padding: 1.25rem;">
-    <p style="margin: 0; font-size: 0.875rem; color: var(--color-text-muted); font-weight: 600;">ATTENDANCE RATE</p>
-    <p style="margin: 0.5rem 0 0 0; font-size: 2rem; font-weight: 700; color: var(--color-success-text);">{{ metrics.attendanceRate }}%</p>
-  </div>
+    <div class="dash-kpi-card">
+      <span class="dash-kpi-card__label">ATTENDED</span>
+      <span class="dash-kpi-card__value dash-kpi-card__value--success">{{ metrics.totalAttended }}</span>
+    </div>
 
-  <div class="card" style="text-align: center; padding: 1.25rem;">
-    <p style="margin: 0; font-size: 0.875rem; color: var(--color-text-muted); font-weight: 600;">COMPLETIONS</p>
-    <p style="margin: 0.5rem 0 0 0; font-size: 2rem; font-weight: 700; color: var(--color-primary);">{{ metrics.totalCompletions }}</p>
-  </div>
-</div>
+    <div class="dash-kpi-card">
+      <span class="dash-kpi-card__label">ATTENDANCE RATE</span>
+      <span class="dash-kpi-card__value dash-kpi-card__value--success">{{ metrics.attendanceRate }}%</span>
+    </div>
 
-<!-- Sessions Breakdown -->
-<h2>Session Performance Breakdown</h2>
+    <div class="dash-kpi-card">
+      <span class="dash-kpi-card__label">COMPLETIONS</span>
+      <span class="dash-kpi-card__value dash-kpi-card__value--primary">{{ metrics.totalCompletions }}</span>
+    </div>
+  </section>
 
-{% if metrics.sessions.length === 0 %}
-  <div class="card">
-    <p>No active workshop sessions available for metrics analysis.</p>
-  </div>
-{% else %}
-  <div class="table-responsive">
-    <table aria-label="Session performance metrics">
-      <thead>
-        <tr>
-          <th scope="col">Course Title</th>
-          <th scope="col">Trainer</th>
-          <th scope="col">Room</th>
-          <th scope="col">Date</th>
-          <th scope="col">Enrolled / Cap</th>
-          <th scope="col">Attended</th>
-          <th scope="col">Completed</th>
-          <th scope="col">Actions</th>
-        </tr>
-      </thead>
-      <tbody>
+  <!-- Sessions Breakdown -->
+  <section aria-labelledby="breakdown-heading" class="dash-breakdown">
+    <h2 id="breakdown-heading" class="dash-breakdown__title">Session Performance Breakdown</h2>
+
+    {% if metrics.sessions.length === 0 %}
+      <div class="card">
+        <p>No active workshop sessions available for metrics analysis.</p>
+      </div>
+    {% else %}
+      <div class="dash-session-list">
         {% for s in metrics.sessions %}
-          <tr>
-            <td><strong><a href="/sessions/{{ s.id }}">{{ s.courseTitle }}</a></strong></td>
-            <td>{{ s.trainerName }}</td>
-            <td>{{ s.room }}</td>
-            <td class="nowrap">{{ s.startsAt | formatDate }}</td>
-            <td>{{ s.activeCount }} / {{ s.capacity }}</td>
-            <td>
-              <span style="font-weight: 700; color: var(--color-success-text);">
-                {{ s.attendedCount }}
-              </span>
-            </td>
-            <td>
-              <span style="font-weight: 700; color: var(--color-primary);">
-                {{ s.completionCount }}
-              </span>
-            </td>
-            <td>
+          <article class="dash-session-row">
+            <div class="dash-session-row__main">
+              <h3 class="dash-session-row__title">
+                <a href="/sessions/{{ s.id }}">{{ s.courseTitle }}</a>
+              </h3>
+              <p class="dash-session-row__time">{{ s.startsAt | formatDate }}</p>
+              <div class="dash-session-row__meta">
+                <span class="dash-meta-item">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                    <circle cx="12" cy="7" r="4" />
+                  </svg>
+                  <span>{{ s.trainerName }}</span>
+                </span>
+                <span class="dash-meta-item">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                    <path d="M3 21h18" />
+                    <path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16" />
+                    <path d="M9 9h.01" />
+                  </svg>
+                  <span>{{ s.room }}</span>
+                </span>
+              </div>
+            </div>
+
+            <div class="dash-session-row__stats">
+              <div class="dash-pills">
+                <span class="dash-pill">
+                  {{ s.activeCount }} / {{ s.capacity }} enrolled
+                </span>
+                <span class="dash-pill{% if s.attendedCount > 0 %} dash-pill--sage{% endif %}">
+                  {{ s.attendedCount }} attended
+                </span>
+                <span class="dash-pill{% if s.completionCount > 0 %} dash-pill--sage{% endif %}">
+                  {{ s.completionCount }} completed
+                </span>
+              </div>
+
               {% if currentUser.role == 'trainer' or currentUser.role == 'coordinator' %}
-                <a href="/trainer/sessions/{{ s.id }}/attendance" class="btn btn-secondary" style="min-height: 36px; padding: 0.25rem 0.6rem; font-size: 0.875rem;">
+                <a href="/trainer/sessions/{{ s.id }}/attendance" class="btn btn-secondary dash-row-btn">
                   Attendance &rarr;
                 </a>
               {% else %}
-                <a href="/sessions/{{ s.id }}" class="btn btn-secondary" style="min-height: 36px; padding: 0.25rem 0.6rem; font-size: 0.875rem;">
+                <a href="/sessions/{{ s.id }}" class="btn btn-secondary dash-row-btn">
                   View
                 </a>
               {% endif %}
-            </td>
-          </tr>
+            </div>
+          </article>
         {% endfor %}
-      </tbody>
-    </table>
-  </div>
-{% endif %}
+      </div>
+    {% endif %}
+  </section>
+</div>
 {% endblock %}

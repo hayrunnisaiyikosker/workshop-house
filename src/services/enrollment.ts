@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import { getClient, query } from '../db/pool.js';
-import { isSafeHttpUrl } from './sessions.js';
+import { isSafeHttpUrl, DEFAULT_COURSE_IMAGE } from './sessions.js';
 
 /** Alphabet for check-in codes: no I, O, 0, 1 to avoid confusion */
 const CHECKIN_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -37,6 +37,7 @@ export interface LearnerEnrollmentItem {
   session_id: string;
   course_title: string;
   course_description: string;
+  course_image_url: string;
   trainer_name: string;
   room: string;
   starts_at: Date;
@@ -254,6 +255,7 @@ export async function listLearnerEnrollments(learnerId: string): Promise<Learner
       e.session_id,
       c.title AS course_title,
       c.description AS course_description,
+      c.image_url AS course_image_url,
       u.name AS trainer_name,
       s.room,
       s.delivery_mode,
@@ -299,6 +301,7 @@ export async function listLearnerEnrollments(learnerId: string): Promise<Learner
   const result = await query<LearnerEnrollmentItem>(sql, [learnerId]);
   return result.rows.map((r) => ({
     ...r,
+    course_image_url: r.course_image_url || DEFAULT_COURSE_IMAGE,
     resource_url_is_safe: isSafeHttpUrl(r.resource_url),
     meeting_url_is_safe: isSafeHttpUrl(r.meeting_url),
     // My Sessions is learner-only: the join link is visible only for an active enrollment.

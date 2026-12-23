@@ -11,11 +11,13 @@ learnerRouter.get('/my-sessions', async (req: Request, res: Response) => {
   const learnerId = req.currentUser!.id;
   const enrollments = await listLearnerEnrollments(learnerId);
 
-  // Generate SVG QR codes for active enrollments
+  // Generate SVG QR codes only for upcoming active enrollments (not yet attended/completed)
   const items = await Promise.all(
     enrollments.map(async (e) => {
+      const isAttended = Boolean(e.completed || e.attendance_status === 'attended');
+      const isUpcoming = e.status === 'active' && !isAttended;
       let qrSvg: string | null = null;
-      if (e.status === 'active' && e.checkin_code) {
+      if (isUpcoming && e.checkin_code) {
         qrSvg = await generateQRCodeSvg(e.checkin_code);
       }
       return {
@@ -25,8 +27,15 @@ learnerRouter.get('/my-sessions', async (req: Request, res: Response) => {
     })
   );
 
+  const attendedEnrollments = items.filter((e) => e.completed || e.attendance_status === 'attended');
+  const cancelledEnrollments = items.filter((e) => e.status === 'cancelled' && !e.completed && e.attendance_status !== 'attended');
+  const upcomingEnrollments = items.filter((e) => e.status === 'active' && !e.completed && e.attendance_status !== 'attended');
+
   res.render('pages/learner/my-sessions.njk', {
     pageTitle: 'My Workshop Sessions - Workshop House',
     enrollments: items,
+    upcomingEnrollments,
+    attendedEnrollments,
+    cancelledEnrollments,
   });
 });

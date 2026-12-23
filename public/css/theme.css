@@ -4460,3 +4460,202 @@ html:not([data-text-scale="100"]) .site-header .header-container { display: flex
   justify-content: space-between;
   gap: 1.25rem;
 }
+
+
+/* ── My Sessions Grouped Enrollment Cards ──────────────────────────────── */
+.mysess-group {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.mysess-group__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.mysess-group__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.mysess-group__hint {
+  margin: 0.35rem 0 0;
+  font-size: 0.9375rem;
+  color: var(--ink-muted);
+}
+
+.mysess-group__count {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-muted);
+}
+
+.mysess-card-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.mysess-card {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--surface);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+@media (min-width: 900px) {
+  .mysess-card {
+    flex-direction: row;
+  }
+}
+
+.mysess-card__media {
+  display: block;
+  width: 100%;
+  height: 12rem;
+  background-color: var(--surface-hover);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+@media (min-width: 900px) {
+  .mysess-card__media {
+    width: 15rem;
+    height: auto;
+    min-height: 13rem;
+  }
+}
+
+.mysess-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.mysess-card__body {
+  flex: 1;
+  min-width: 0;
+  padding: 1.35rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.15rem;
+}
+
+.mysess-card__top {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.mysess-card__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.mysess-card__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.28;
+}
+
+.mysess-card__title a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.mysess-card__title a:hover {
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+.mysess-card__meta {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-size: 0.9375rem;
+  color: var(--ink-muted);
+}
+
+.mysess-card__meta-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.mysess-card__meta-row dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.mysess-card__meta-row svg {
+  flex-shrink: 0;
+  color: var(--primary);
+}
+
+.mysess-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.mysess-inline-form {
+  display: inline-flex;
+  margin: 0;
+}
+
+.mysess-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  flex-shrink: 0;
+  min-height: 40px;
+  padding: 0.45rem 1.05rem;
+  border-radius: 999px;
+}
+
+.mysess-card__stub {
+  padding: 1.35rem 1.5rem;
+  background-color: var(--surface-hover);
+  border-top: 1px dashed var(--color-border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  flex-shrink: 0;
+}
+
+@media (min-width: 900px) {
+  .mysess-card__stub {
+    width: 14rem;
+    border-top: 0;
+    border-left: 1px dashed var(--color-border);
+  }
+}
+
+.mysess-card__stub .mysess-qr-frame svg {
+  width: 120px;
+  height: 120px;
+  display: block;
+}

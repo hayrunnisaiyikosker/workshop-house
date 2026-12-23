@@ -11,35 +11,40 @@ async function loginAsDiana(page: Page) {
 }
 
 test.describe('My Sessions Layout (/my-sessions)', () => {
-  test('Actions column is fully visible without clipping at 1280px for Diana', async ({ page }) => {
+  test('Enrollment cards and action buttons are visible without clipping or wrapping at 1280px for Diana', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await loginAsDiana(page);
     await page.goto('/my-sessions');
 
-    const tableWrap = page.locator('.table-responsive');
-    await expect(tableWrap).toBeVisible();
+    const cards = page.locator('.mysess-card');
+    await expect(cards.first()).toBeVisible();
 
-    const clipCheck = await page.evaluate(() => {
-      const wrap = document.querySelector('.table-responsive');
-      if (!wrap) return { found: false, clipped: true };
-      const wrapRect = wrap.getBoundingClientRect();
-      const actionCells = Array.from(
-        wrap.querySelectorAll('thead th:last-child, tbody td:last-child')
-      );
-      const anyClipped = actionCells.some((cell) => {
-        const rect = cell.getBoundingClientRect();
-        return rect.right > wrapRect.right + 1;
-      });
+    const check = await page.evaluate(() => {
+      const cardEls = Array.from(document.querySelectorAll('.mysess-card'));
+      if (cardEls.length === 0) return { found: false, clipped: true, wrapped: true };
+      let anyClipped = false;
+      let anyWrapped = false;
+
+      for (const card of cardEls) {
+        const cardRect = card.getBoundingClientRect();
+        const btns = Array.from(card.querySelectorAll<HTMLElement>('.mysess-action-btn'));
+        for (const btn of btns) {
+          const r = btn.getBoundingClientRect();
+          if (r.right > cardRect.right + 1) anyClipped = true;
+          if (r.height > 54) anyWrapped = true;
+        }
+      }
+
       return {
         found: true,
-        scrollWidth: wrap.scrollWidth,
-        clientWidth: wrap.clientWidth,
-        clipped: anyClipped || wrap.scrollWidth > wrap.clientWidth + 1,
+        clipped: anyClipped || document.documentElement.scrollWidth > window.innerWidth,
+        wrapped: anyWrapped,
       };
     });
 
-    expect(clipCheck.found).toBe(true);
-    expect(clipCheck.clipped).toBe(false);
+    expect(check.found).toBe(true);
+    expect(check.clipped).toBe(false);
+    expect(check.wrapped).toBe(false);
   });
 
   test('page body has no horizontal scroll at 320px for Diana', async ({ page }) => {

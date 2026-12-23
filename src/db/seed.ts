@@ -127,20 +127,22 @@ export async function seed(): Promise<void> {
       {
         title: 'Chunky Knitting for Beginners',
         description: 'A hands-on introduction to hand knitting, from casting on to finishing your first scarf, with wool and wooden needles provided.',
+        image_url: '/images/workshops/knitting.jpg',
       },
       {
         title: 'Stained Glass Suncatchers',
         description: 'Cut, foil and solder a small colorful stained glass piece to take home, with all tools and glass provided.',
+        image_url: '/images/workshops/stained-glass.jpg',
       },
     ];
 
     const courseIds: string[] = [];
     for (const c of coursesData) {
       const res = await client.query<{ id: string }>(
-        `INSERT INTO courses (title, description)
-         VALUES ($1, $2)
+        `INSERT INTO courses (title, description, image_url)
+         VALUES ($1, $2, $3)
          RETURNING id`,
-        [c.title, c.description]
+        [c.title, c.description, c.image_url]
       );
       courseIds.push(res.rows[0]!.id);
     }
@@ -155,24 +157,26 @@ export async function seed(): Promise<void> {
     const learnerFionaId = usersMap.get('fiona.learner@workshophouse.test')!;
     const learnerGeorgeId = usersMap.get('george.learner@workshophouse.test')!;
 
-    // 3. Sessions (past, near-full, full, upcoming)
+    // 3. Sessions (past, near-full, full, upcoming) with realistic daytime hours
     const now = new Date();
+    function atDaytime(daysOffset: number, startHour: number, durationHours: number): { start: Date; end: Date } {
+      const start = new Date(now.getTime() + daysOffset * 24 * 60 * 60 * 1000);
+      start.setHours(startHour, 0, 0, 0);
+      const end = new Date(start.getTime() + durationHours * 60 * 60 * 1000);
+      return { start, end };
+    }
 
-    // Past session: ended yesterday
-    const pastStart = new Date(now.getTime() - 2 * 24 * 60 * 60 * 1000);
-    const pastEnd = new Date(now.getTime() - 2 * 24 * 60 * 60 * 1000 + 4 * 60 * 60 * 1000);
+    // Past session: 2 days ago, 10:00–14:00
+    const { start: pastStart, end: pastEnd } = atDaytime(-2, 10, 4);
 
-    // Full session: capacity 2, 2 active enrollments
-    const fullStart = new Date(now.getTime() + 1 * 24 * 60 * 60 * 1000);
-    const fullEnd = new Date(now.getTime() + 1 * 24 * 60 * 60 * 1000 + 3 * 60 * 60 * 1000);
+    // Full session: tomorrow, 14:00–17:00 (capacity 2, 2 active enrollments)
+    const { start: fullStart, end: fullEnd } = atDaytime(1, 14, 3);
 
-    // Near-full session: capacity 4, 3 active enrollments
-    const nearFullStart = new Date(now.getTime() + 3 * 24 * 60 * 60 * 1000);
-    const nearFullEnd = new Date(now.getTime() + 3 * 24 * 60 * 60 * 1000 + 3 * 60 * 60 * 1000);
+    // Near-full session: +3 days, 10:00–13:00 (capacity 4, 3 active enrollments)
+    const { start: nearFullStart, end: nearFullEnd } = atDaytime(3, 10, 3);
 
-    // Upcoming session: capacity 20, 1 active enrollment
-    const upcomingStart = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
-    const upcomingEnd = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000 + 4 * 60 * 60 * 1000);
+    // Upcoming session: +7 days, 13:00–17:00 (capacity 20, 1 active enrollment)
+    const { start: upcomingStart, end: upcomingEnd } = atDaytime(7, 13, 4);
 
     const pastSessionRes = await client.query<{ id: string }>(
       `INSERT INTO sessions (course_id, trainer_id, starts_at, ends_at, room, capacity, resource_url)

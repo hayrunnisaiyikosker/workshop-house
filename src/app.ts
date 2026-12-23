@@ -63,22 +63,54 @@ export function createApp(): express.Application {
     return str.charAt(0).toUpperCase() + str.slice(1);
   });
 
+  const getDateParts = (d: Date) => {
+    const fmt = new Intl.DateTimeFormat('en-GB', {
+      timeZone: env.APP_TIMEZONE,
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    });
+    const map: Record<string, string> = {};
+    for (const part of fmt.formatToParts(d)) {
+      map[part.type] = part.value;
+    }
+    return {
+      dateLabel: `${map['weekday']}, ${map['day']} ${map['month']}`,
+      timeLabel: `${map['hour']}:${map['minute']}`,
+    };
+  };
+
   nunjucksEnv.addFilter('formatDate', (val: unknown) => {
     if (!val) return '';
     const d = val instanceof Date ? val : new Date(String(val));
     if (isNaN(d.getTime())) return '';
-    // Display in configured timezone (APP_TIMEZONE, default Europe/Istanbul)
     try {
-      return d.toLocaleString('sv-SE', {
-        timeZone: env.APP_TIMEZONE,
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-        hour: '2-digit',
-        minute: '2-digit',
-      }).replace('T', ' ').slice(0, 16);
+      const { dateLabel, timeLabel } = getDateParts(d);
+      return `${dateLabel} · ${timeLabel}`;
     } catch {
       return d.toISOString().replace('T', ' ').slice(0, 16);
+    }
+  });
+
+  nunjucksEnv.addFilter('formatSessionRange', (startVal: unknown, endVal: unknown) => {
+    if (!startVal) return '';
+    const s = startVal instanceof Date ? startVal : new Date(String(startVal));
+    if (isNaN(s.getTime())) return '';
+    try {
+      const sp = getDateParts(s);
+      if (!endVal) return `${sp.dateLabel} · ${sp.timeLabel}`;
+      const e = endVal instanceof Date ? endVal : new Date(String(endVal));
+      if (isNaN(e.getTime())) return `${sp.dateLabel} · ${sp.timeLabel}`;
+      const ep = getDateParts(e);
+      if (sp.dateLabel === ep.dateLabel) {
+        return `${sp.dateLabel} · ${sp.timeLabel}–${ep.timeLabel}`;
+      }
+      return `${sp.dateLabel} · ${sp.timeLabel} – ${ep.dateLabel} · ${ep.timeLabel}`;
+    } catch {
+      return s.toISOString().replace('T', ' ').slice(0, 16);
     }
   });
 

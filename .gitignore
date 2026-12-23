@@ -7,3 +7,5 @@ coverage/
 playwright-report/
 test-results/
 src/generated/
+
+public/images/workshops/uploads/

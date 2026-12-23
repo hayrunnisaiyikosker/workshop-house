@@ -134,7 +134,7 @@
   --focus-offset: 2px;
   --border-radius: 8px;
   --radius-lg: 18px;
-  --container-max-width: 1120px;
+  --container-max-width: 1200px;
   --header-h: 64px;
 }
 
@@ -3308,7 +3308,7 @@ html:not([data-text-scale="100"]) .site-header .header-container { display: flex
 
 /* ── Stitch Inner Page: Preferences & Accessibility ────────────────────── */
 .prefs-shell {
-  max-width: 65rem;
+  max-width: 100%;
   margin: 0 auto;
   padding: 1rem 0 2rem;
   display: flex;
@@ -4317,4 +4317,42 @@ html:not([data-text-scale="100"]) .site-header .header-container { display: flex
 
 .sess-pagination {
   padding-top: 0.5rem;
+}
+
+
+/* ── Global Header Mobile Overflow Fix (<= 520px) ───────────────────────── */
+@media (max-width: 520px) {
+  .site-header .header-container {
+    gap: 0.4rem;
+    padding-inline: 0.75rem;
+  }
+
+  .brand-link {
+    min-width: 0;
+    font-size: 1rem;
+    gap: 0.35rem;
+  }
+
+  .brand-link span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .header-actions {
+    gap: 0.35rem;
+    flex-shrink: 0;
+  }
+
+  .account-menu-button {
+    padding-inline: 0.6rem;
+    gap: 0.25rem;
+    max-width: 8.5rem;
+  }
+
+  .account-menu-button__name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }

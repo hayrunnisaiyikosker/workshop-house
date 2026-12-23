@@ -4043,3 +4043,278 @@ html:not([data-text-scale="100"]) .site-header .header-container { display: flex
   font-size: 0.875rem;
   font-weight: 700;
 }
+
+
+/* ── Stitch Inner Page: Available Workshop Sessions (/sessions) ─────────── */
+.sess-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.sess-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.sess-header__text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.sess-header__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3.5vw, 2.35rem);
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+.sess-header__lead {
+  margin: 0;
+  max-width: 60ch;
+  color: var(--ink-muted);
+  font-size: 1.0625rem;
+}
+
+.sess-create-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-shrink: 0;
+}
+
+.sess-filter-bar {
+  background-color: var(--surface);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  padding: 1rem 1.25rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.sess-input-icon-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.sess-input-icon {
+  position: absolute;
+  left: 0.75rem;
+  color: var(--ink-muted);
+  pointer-events: none;
+}
+
+.sess-input-icon-wrap input {
+  padding-left: 2.25rem;
+}
+
+.sess-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.sess-result-count {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-muted);
+}
+
+.sess-view-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  background-color: var(--surface);
+}
+
+.sess-view-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 36px;
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
+}
+
+.sess-empty {
+  padding: 2.25rem 1.5rem;
+  border-radius: 16px;
+  background-color: var(--surface);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-sm);
+}
+
+.sess-empty__text {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 1.0625rem;
+}
+
+.sess-table-wrap {
+  border-radius: 16px;
+  border: 1px solid var(--color-border);
+  background-color: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.sess-cards-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+
+@media (min-width: 640px) {
+  .sess-cards-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .sess-cards-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.sess-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding: 1.5rem;
+  border-radius: 16px;
+  background-color: var(--surface);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-sm);
+}
+
+.sess-card__top {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+}
+
+.sess-card__badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.sess-status-pill,
+.sess-delivery-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  background-color: var(--surface-hover);
+  border: 1px solid var(--color-border);
+  color: var(--ink-muted);
+}
+
+.sess-delivery-pill {
+  color: var(--ink);
+}
+
+.sess-card__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.28;
+}
+
+.sess-card__title a,
+.sess-card__link {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.sess-card__title a:hover,
+.sess-card__link:hover {
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+.sess-card__meta {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  font-size: 0.9375rem;
+  color: var(--ink-muted);
+}
+
+.sess-card__meta-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.sess-card__meta-row dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.sess-card__meta-row svg {
+  flex-shrink: 0;
+  color: var(--primary);
+}
+
+.sess-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.sess-seats-open {
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-success-text);
+}
+
+.sess-seats-full {
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-error-text);
+}
+
+.sess-not-enrolled {
+  color: var(--ink-muted);
+}
+
+.sess-details-btn {
+  min-height: 40px;
+  padding: 0.4rem 1rem;
+  border-radius: 999px;
+  font-size: 0.9375rem;
+}
+
+.sess-pagination {
+  padding-top: 0.5rem;
+}

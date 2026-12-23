@@ -5,76 +5,155 @@
 {% endblock %}
 
 {% block content %}
-<div style="max-width: 600px; margin: 0 auto;">
-  <h1>User Accessibility & Display Preferences</h1>
+<div class="prefs-shell">
+  <header class="prefs-header">
+    <div class="prefs-badge">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+        <polyline points="22 4 12 14.01 9 11.01" />
+      </svg>
+      <span>Changes apply automatically</span>
+    </div>
+    <h1 class="prefs-header__title">User Accessibility & Display Preferences</h1>
+    <p class="prefs-header__lead">
+      Customize how Workshop House looks and reads for you. Your preferences are saved to your account and apply across sessions and devices.
+    </p>
+  </header>
 
   {% include "components/error-summary.njk" %}
 
-  <div class="card">
-    <p>Customize your viewing and interaction experience. Your preferences are saved to your account and apply across sessions and devices.</p>
+  <form action="/preferences" method="POST" novalidate class="prefs-form">
+    <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
 
-    <form action="/preferences" method="POST" novalidate style="margin-top: 1.5rem;">
-      <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
-      <!-- Text Scale -->
-      <fieldset style="border: 2px solid var(--color-border); border-radius: var(--border-radius); padding: 1rem 1.25rem; margin-bottom: 1.5rem;">
-        <legend style="font-weight: 700; padding: 0 0.5rem;">Text Size & Scaling</legend>
-        <p style="font-size: 0.875rem; color: var(--color-text-muted); margin-top: 0;">
-          Adjust the base font size for improved readability.
-        </p>
-        <div style="display: flex; gap: 1.5rem; flex-wrap: wrap; margin-top: 0.5rem;">
-          <label style="display: flex; align-items: center; gap: 0.5rem; min-height: 44px; cursor: pointer;">
-            <input type="radio" name="text_scale" value="100" {% if values.text_scale == '100' or not values.text_scale %}checked{% endif %} />
-            <span>100% (Default)</span>
-          </label>
-          <label style="display: flex; align-items: center; gap: 0.5rem; min-height: 44px; cursor: pointer;">
-            <input type="radio" name="text_scale" value="125" {% if values.text_scale == '125' %}checked{% endif %} />
-            <span>125% (Large)</span>
-          </label>
-          <label style="display: flex; align-items: center; gap: 0.5rem; min-height: 44px; cursor: pointer;">
-            <input type="radio" name="text_scale" value="150" {% if values.text_scale == '150' %}checked{% endif %} />
-            <span>150% (Extra Large)</span>
-          </label>
-        </div>
-      </fieldset>
+    <!-- Text Size & Scaling -->
+    <fieldset class="prefs-section">
+      <legend class="prefs-section__title">Text Size &amp; Scaling</legend>
+      <p class="prefs-section__desc">Scale headings, workshop descriptions, and controls up to 150%.</p>
 
-      <!-- Visual & Motion Settings -->
-      <fieldset style="border: 2px solid var(--color-border); border-radius: var(--border-radius); padding: 1rem 1.25rem; margin-bottom: 1.5rem;">
-        <legend style="font-weight: 700; padding: 0 0.5rem;">Contrast & Motion</legend>
-        
-        <div class="form-group" style="margin-bottom: 1rem;">
-          <label style="display: flex; align-items: center; gap: 0.75rem; min-height: 44px; cursor: pointer;">
-            <input type="checkbox" name="high_contrast" value="true" {% if values.high_contrast %}checked{% endif %} style="width: 20px; height: 20px;" />
-            <span><strong>High Contrast Mode</strong> (Enhances text and border distinction)</span>
-          </label>
-        </div>
+      <div class="prefs-size-grid">
+        <label class="prefs-size-card">
+          <input
+            type="radio"
+            class="prefs-sr-input"
+            name="text_scale"
+            value="100" {% if values.text_scale == '100' or not values.text_scale %}checked{% endif %}
+          />
+          <span class="prefs-size-card__meta">
+            <span class="prefs-size-card__value">100%</span>
+            <span class="prefs-size-card__label">Default studio scale</span>
+          </span>
+          <span class="prefs-size-card__active" aria-hidden="true">Active</span>
+        </label>
 
-        <div class="form-group" style="margin-bottom: 0;">
-          <label style="display: flex; align-items: center; gap: 0.75rem; min-height: 44px; cursor: pointer;">
-            <input type="checkbox" name="reduced_motion" value="true" {% if values.reduced_motion %}checked{% endif %} style="width: 20px; height: 20px;" />
-            <span><strong>Reduce Motion</strong> (Disables transitions and animations)</span>
-          </label>
-        </div>
-      </fieldset>
+        <label class="prefs-size-card">
+          <input
+            type="radio"
+            class="prefs-sr-input"
+            name="text_scale"
+            value="125" {% if values.text_scale == '125' %}checked{% endif %}
+          />
+          <span class="prefs-size-card__meta">
+            <span class="prefs-size-card__value">125%</span>
+            <span class="prefs-size-card__label">Larger reading text</span>
+          </span>
+          <span class="prefs-size-card__active" aria-hidden="true">Active</span>
+        </label>
 
-      <!-- Keyboard Shortcuts Toggle (WCAG 2.1.4) -->
-      <fieldset style="border: 2px solid var(--color-border); border-radius: var(--border-radius); padding: 1rem 1.25rem; margin-bottom: 1.5rem;">
-        <legend style="font-weight: 700; padding: 0 0.5rem;">Keyboard Shortcuts</legend>
-        <p style="font-size: 0.875rem; color: var(--color-text-muted); margin-top: 0;">
-          In compliance with WCAG 2.1.4, character key shortcuts can be disabled to avoid interference with assistive speech inputs.
-        </p>
-        <div class="form-group" style="margin-bottom: 0;">
-          <label style="display: flex; align-items: center; gap: 0.75rem; min-height: 44px; cursor: pointer;">
-            <input type="checkbox" name="shortcuts_enabled" value="true" {% if values.shortcuts_enabled %}checked{% endif %} style="width: 20px; height: 20px;" />
-            <span><strong>Enable Keyboard Shortcuts</strong> (Alt+Shift modifiers)</span>
-          </label>
-        </div>
-      </fieldset>
-
-      <div style="display: flex; gap: 1rem;">
-        <button type="submit" class="btn btn-primary">Save Preferences</button>
-        <a href="/home" class="btn btn-secondary">Cancel</a>
+        <label class="prefs-size-card">
+          <input
+            type="radio"
+            class="prefs-sr-input"
+            name="text_scale"
+            value="150" {% if values.text_scale == '150' %}checked{% endif %}
+          />
+          <span class="prefs-size-card__meta">
+            <span class="prefs-size-card__value">150%</span>
+            <span class="prefs-size-card__label">Extra-large &amp; comfortable</span>
+          </span>
+          <span class="prefs-size-card__active" aria-hidden="true">Active</span>
+        </label>
       </div>
-    </form>
-  </div>
+    </fieldset>
+
+    <!-- Contrast & Motion -->
+    <fieldset class="prefs-section prefs-section--bordered">
+      <legend class="prefs-section__title">Contrast &amp; Motion</legend>
+      <p class="prefs-section__desc">Fine-tune borders, contrast, and motion across all Workshop House pages.</p>
+
+      <div class="prefs-switch-list">
+        <label class="prefs-switch-row">
+          <span class="prefs-switch-row__text">
+            <span class="prefs-switch-row__title">High contrast mode</span>
+            <span class="prefs-switch-row__desc">Strengthens card outlines, button borders, and text separation.</span>
+          </span>
+          <span class="prefs-switch">
+            <input
+              type="checkbox"
+              name="high_contrast"
+              value="true"
+              class="prefs-sr-input"
+              {% if values.high_contrast %}checked{% endif %}
+            />
+            <span class="prefs-switch__track" aria-hidden="true">
+              <span class="prefs-switch__thumb"></span>
+            </span>
+          </span>
+        </label>
+
+        <label class="prefs-switch-row">
+          <span class="prefs-switch-row__text">
+            <span class="prefs-switch-row__title">Reduce motion</span>
+            <span class="prefs-switch-row__desc">Minimizes hover lift, carousel sliding, and theme fade transitions.</span>
+          </span>
+          <span class="prefs-switch">
+            <input
+              type="checkbox"
+              name="reduced_motion"
+              value="true"
+              class="prefs-sr-input"
+              {% if values.reduced_motion %}checked{% endif %}
+            />
+            <span class="prefs-switch__track" aria-hidden="true">
+              <span class="prefs-switch__thumb"></span>
+            </span>
+          </span>
+        </label>
+      </div>
+    </fieldset>
+
+    <!-- Keyboard Shortcuts (WCAG 2.1.4) -->
+    <fieldset class="prefs-section prefs-section--bordered">
+      <legend class="prefs-section__title">Keyboard Shortcuts</legend>
+      <p class="prefs-section__desc">
+        In compliance with WCAG 2.1.4, character key shortcuts can be disabled to avoid interference with assistive speech inputs.
+      </p>
+
+      <div class="prefs-switch-list">
+        <label class="prefs-switch-row">
+          <span class="prefs-switch-row__text">
+            <span class="prefs-switch-row__title">Enable keyboard shortcuts</span>
+            <span class="prefs-switch-row__desc">Quick navigation using Alt+Shift modifier keys.</span>
+          </span>
+          <span class="prefs-switch">
+            <input
+              type="checkbox"
+              name="shortcuts_enabled"
+              value="true"
+              class="prefs-sr-input"
+              {% if values.shortcuts_enabled %}checked{% endif %}
+            />
+            <span class="prefs-switch__track" aria-hidden="true">
+              <span class="prefs-switch__thumb"></span>
+            </span>
+          </span>
+        </label>
+      </div>
+    </fieldset>
+
+    <div class="prefs-actions">
+      <button type="submit" class="btn btn-primary">Save Preferences</button>
+      <a href="/home" class="btn btn-secondary">Back to Home</a>
+    </div>
+  </form>
 </div>
 {% endblock %}

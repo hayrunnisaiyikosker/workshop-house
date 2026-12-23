@@ -3091,3 +3091,216 @@ html:not([data-text-scale="100"]) .site-header .header-container { display: flex
   .session-card--featured .session-card__media { aspect-ratio: auto; padding: 0; min-height: 20rem; }
   .session-card--featured .session-card__media-img { width: 100%; height: 100%; }
 }
+
+
+/* ── Stitch Inner Page: Error Pages (404 / 403) ────────────────────────── */
+.error-stage {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100svh - var(--header-h) - 10rem);
+  padding: 2rem 1rem;
+}
+
+.error-stage__blob {
+  position: absolute;
+  border-radius: 999px;
+  pointer-events: none;
+  opacity: 0.55;
+}
+
+.error-stage__blob--top {
+  top: -5rem;
+  left: -5rem;
+  width: 18rem;
+  height: 18rem;
+  background-color: var(--surface-hover);
+}
+
+.error-stage__blob--bottom {
+  bottom: -5rem;
+  right: -4rem;
+  width: 16rem;
+  height: 16rem;
+  background-color: var(--tint-blush);
+}
+
+[data-theme="dark"] .error-stage__blob--top,
+[data-theme="dark"] .error-stage__blob--bottom {
+  opacity: 0.16;
+}
+
+.error-card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 42rem;
+  background-color: var(--surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  padding: 2rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1.5rem;
+}
+
+@media (min-width: 640px) {
+  .error-card {
+    padding: 3rem 2.5rem;
+  }
+}
+
+.error-card__icon {
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 999px;
+  background-color: var(--surface-hover);
+  border: 1px solid var(--color-border);
+  color: var(--primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.error-card--forbidden .error-card__icon {
+  background-color: var(--tint-blush);
+  color: var(--ink);
+}
+
+[data-theme="dark"] .error-card--forbidden .error-card__icon {
+  background-color: rgba(224, 118, 79, 0.2);
+  color: var(--primary);
+}
+
+.error-card__header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.error-card__eyebrow {
+  display: inline-block;
+  padding: 0.3rem 0.9rem;
+  border-radius: 999px;
+  background-color: var(--tint-lavender);
+  color: var(--ink);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.error-card--forbidden .error-card__eyebrow {
+  background-color: var(--tint-blush);
+  color: var(--ink);
+}
+
+[data-theme="dark"] .error-card__eyebrow {
+  background-color: rgba(217, 205, 232, 0.18);
+  color: var(--ink);
+}
+
+[data-theme="dark"] .error-card--forbidden .error-card__eyebrow {
+  background-color: rgba(224, 118, 79, 0.2);
+  color: var(--ink);
+}
+
+.error-card__code {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(3.5rem, 10vw, 5.25rem);
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.error-card__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.375rem, 3vw, 1.875rem);
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.error-card__rule {
+  width: 3.5rem;
+  height: 4px;
+  border-radius: 999px;
+  background-color: var(--primary);
+}
+
+.error-card__message {
+  margin: 0.25rem 0 0;
+  max-width: 48ch;
+  color: var(--ink-muted);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+}
+
+.error-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.875rem;
+  width: 100%;
+  padding-top: 0.25rem;
+}
+
+.error-card__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  padding: 0.75rem 1.5rem;
+  text-decoration: none;
+}
+
+@media (max-width: 479px) {
+  .error-card__btn {
+    width: 100%;
+  }
+}
+
+.error-card__discover {
+  width: 100%;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+}
+
+.error-card__discover-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  text-decoration: none;
+}
+
+.error-card__discover-link:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+.error-card__discover-link--primary {
+  color: var(--color-link);
+}
+
+.error-card__discover-link--primary:hover {
+  color: var(--color-link-hover);
+}

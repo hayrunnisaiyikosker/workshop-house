@@ -1,98 +1,101 @@
 {% extends "layout.njk" %}
 
 {% block content %}
-<div class="error-page" style="
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  background: var(--color-bg);
-  padding: 1rem;
-">
-  <div style="
-    background: var(--color-surface);
-    border: 4px solid var(--color-primary);
-    border-radius: 12px;
-    padding: 3rem 2rem;
-    max-width: 480px;
-    width: 100%;
-    text-align: center;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.08);
-  ">
-  
-  <!-- Large 404 display -->
-  <div style="
-    font-size: 8rem;
-    font-weight: 900;
-    color: var(--color-primary);
-    line-height: 1;
-    margin-bottom: 0.5rem;
-    letter-spacing: 0.3em;
-  ">{{ statusCode or 404 }}</div>
-  
-  <!-- Friendly heading -->
-  <h1 style="
-    margin: 0.5rem 0;
-    font-size: 2rem;
-    color: var(--color-text);
-    font-weight: 700;
-  ">{{ title or 'Page Not Found' }}</h1>
-  
-  <!-- Explanation -->
-  <p style="
-    margin: 1rem 0 2rem;
-    color: var(--color-text-muted);
-    font-size: 1rem;
-    line-height: 1.6;
-  ">  
-    {{ message or 'The page you requested could not be found. It may have been moved, removed, or entered incorrectly.' }}
-  </p>
-  
-  <!-- Action buttons -->
-  <div style="margin-top: 2rem; display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
-    
-    <!-- Return to Home button -->
-    <a href="/home" class="btn btn-primary" style="
-      padding: 0.75rem 1.5rem;
-      font-size: 1rem;
-      font-weight: 600;
-      border-radius: 8px;
-      color: var(--color-primary-contrast);
-      border: 2px solid var(--color-primary);
-      text-decoration: none;
-      transition: all 0.2s ease;
-    ">Return to Home</a>
-    
-    <!-- Go Back button -->
-    <a href="javascript:history.back()" class="btn btn-secondary" style="
-      padding: 0.75rem 1.5rem;
-      font-size: 1rem;
-      border-radius: 8px;
-      color: var(--color-text);
-      border: 2px solid var(--color-text-muted);
-      text-decoration: none;
-      transition: all 0.2s ease;
-    ">Go Back</a>
-    
-  </div>
-  
-  <!-- Optional discover links -->
-  <div style="
-    margin-top: 2rem;
-    padding-top: 1.5rem;
-    border-top: 1px solid var(--color-border);
-    color: var(--color-text-muted);
-    font-size: 0.9rem;
-  ">
-    <p style="margin: 0 0 1rem 0;">Discover:</p>
-    <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
-      <a href="/sessions" style="color: var(--color-primary); text-decoration: none;">Discover Workshops</a>
-      <a href="/community" style="color: var(--color-primary); text-decoration: none;">Community</a>
+{% set code = statusCode or 404 %}
+<div class="error-stage">
+  <div class="error-stage__blob error-stage__blob--top" aria-hidden="true"></div>
+  <div class="error-stage__blob error-stage__blob--bottom" aria-hidden="true"></div>
+
+  <section
+    aria-labelledby="error-page-heading"
+    class="error-card{% if code == 403 %} error-card--forbidden{% endif %}"
+  >
+    <span class="error-card__icon" aria-hidden="true">
+      {% if code == 403 %}
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <rect x="4" y="11" width="16" height="10" rx="2" />
+          <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+          <circle cx="12" cy="16" r="1" />
+        </svg>
+      {% elseif code == 404 %}
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <circle cx="12" cy="12" r="9" />
+          <polygon points="10 10 16 8 14 14 8 16 10 10" />
+          <line x1="3" y1="3" x2="21" y2="21" />
+        </svg>
+      {% else %}
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <circle cx="12" cy="12" r="9" />
+          <line x1="12" y1="8" x2="12" y2="12" />
+          <line x1="12" y1="16" x2="12.01" y2="16" />
+        </svg>
+      {% endif %}
+    </span>
+
+    <div class="error-card__header">
+      <span class="error-card__eyebrow">
+        {% if code == 403 %}
+          Access Forbidden
+        {% elseif code == 404 %}
+          Page Not Found
+        {% else %}
+          Error {{ code }}
+        {% endif %}
+      </span>
+
+      <p class="error-card__code" aria-hidden="true">{{ code }}</p>
+
+      <h1 id="error-page-heading" class="error-card__title">
+        {{ title or ('Access Forbidden' if code == 403 else 'Page Not Found') }}
+      </h1>
+
+      <div class="error-card__rule" aria-hidden="true"></div>
+
+      <p class="error-card__message">
+        {{ message or ('This page exists, but your current account does not have permission to view it.' if code == 403 else 'The page you are looking for may have moved, or that workshop session has already wrapped up. Step back into the studio to find what you need.') }}
+      </p>
     </div>
-  </div>
-  
-  </div>
-</div>
+
+    <div class="error-card__actions">
+      <a href="/home" class="btn btn-primary error-card__btn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M3 10.5L12 3l9 7.5" />
+          <path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5" />
+        </svg>
+        <span>Return to Home</span>
+      </a>
+
+      <button type="button" onclick="history.back()" class="btn btn-secondary error-card__btn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <line x1="19" y1="12" x2="5" y2="12" />
+          <polyline points="12 19 5 12 12 5" />
+        </svg>
+        <span>Go Back</span>
+      </button>
+    </div>
+
+    {% if code != 403 %}
+    <nav class="error-card__discover" aria-label="Discover more">
+      <a href="/sessions" class="error-card__discover-link error-card__discover-link--primary">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <rect x="3" y="4" width="18" height="18" rx="2" />
+          <line x1="16" y1="2" x2="16" y2="6" />
+          <line x1="8" y1="2" x2="8" y2="6" />
+          <line x1="3" y1="10" x2="21" y2="10" />
+        </svg>
+        <span>Discover Workshops</span>
+      </a>
+      <a href="/community" class="error-card__discover-link">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+          <circle cx="9" cy="7" r="4" />
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+          <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+        </svg>
+        <span>Community</span>
+      </a>
+    </nav>
+    {% endif %}
+  </section>
 </div>
 {% endblock %}

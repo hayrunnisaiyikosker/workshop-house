@@ -1,5 +1,5 @@
 {% macro badge(status, label=null) %}
-{% set text = label if label else status %}
+{% set text = label if label else ('Enrolled' if status == 'active' else status) %}
 {% if status == 'active' %}
   <span class="status-badge status-active">
     <span aria-hidden="true">&#10003;</span> {{ text | capitalize }}

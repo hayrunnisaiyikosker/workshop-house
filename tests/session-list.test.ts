@@ -13,10 +13,11 @@ describe('Session list: filters, pagination, views', () => {
     await pool.end();
   });
 
-  it('GET /sessions is public and shows the result count', async () => {
+  it('GET /sessions is public, shows the result count, and excludes past sessions', async () => {
     const res = await request(app).get('/sessions');
     expect(res.status).toBe(200);
     expect(res.text).toMatch(/\d+ workshops? found/);
+    expect(res.text).not.toContain('Studio A');
   });
 
   it('invalid filter values fall back to defaults instead of failing', async () => {
@@ -64,8 +65,8 @@ describe('Session list: filters, pagination, views', () => {
        FROM generate_series(1, 8) g`,
       [course_id, trainer_id]
     );
-    const total = parseInt((await pool.query('SELECT COUNT(*) FROM sessions')).rows[0].count, 10);
-    expect(total).toBeGreaterThanOrEqual(12);
+    const total = parseInt((await pool.query('SELECT COUNT(*) FROM sessions WHERE ends_at >= NOW()')).rows[0].count, 10);
+    expect(total).toBeGreaterThanOrEqual(11);
     const pageCount = Math.ceil(total / 6);
 
     const page2 = await request(app).get('/sessions?page=2&view=list');

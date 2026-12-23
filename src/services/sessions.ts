@@ -21,11 +21,14 @@ export function isSafeHttpUrl(url: string | null | undefined): boolean {
   }
 }
 
+export const DEFAULT_COURSE_IMAGE = '/images/workshops/other.jpg';
+
 export interface SessionDetail {
   id: string;
   course_id: string;
   course_title: string;
   course_description: string;
+  course_image_url: string;
   trainer_id: string;
   trainer_name: string;
   trainer_email: string;
@@ -131,6 +134,7 @@ export async function listSessions(currentUserId?: string): Promise<SessionDetai
       s.course_id,
       c.title AS course_title,
       c.description AS course_description,
+      c.image_url AS course_image_url,
       s.trainer_id,
       u.name AS trainer_name,
       u.email AS trainer_email,
@@ -167,6 +171,7 @@ export async function listSessions(currentUserId?: string): Promise<SessionDetai
   const result = await query<SessionDetail>(sql, [currentUserId || null]);
   return result.rows.map((r) => ({
     ...r,
+    course_image_url: r.course_image_url || DEFAULT_COURSE_IMAGE,
     resource_url_is_safe: isSafeHttpUrl(r.resource_url),
     meeting_url_is_safe: isSafeHttpUrl(r.meeting_url),
   }));
@@ -183,6 +188,7 @@ export async function getSessionById(
       s.course_id,
       c.title AS course_title,
       c.description AS course_description,
+      c.image_url AS course_image_url,
       s.trainer_id,
       u.name AS trainer_name,
       u.email AS trainer_email,
@@ -236,6 +242,7 @@ export async function getSessionById(
   session.can_view_resource = Boolean(
     session.resource_url && (isCoordinator || isSessionTrainer || isActivelyEnrolled)
   );
+  session.course_image_url = session.course_image_url || DEFAULT_COURSE_IMAGE;
   session.resource_url_is_safe = isSafeHttpUrl(session.resource_url);
   session.meeting_url_is_safe = isSafeHttpUrl(session.meeting_url);
   session.can_view_meeting_link = Boolean(
@@ -365,6 +372,7 @@ export async function listTrainerSessions(trainerId: string): Promise<SessionDet
       s.course_id,
       c.title AS course_title,
       c.description AS course_description,
+      c.image_url AS course_image_url,
       s.trainer_id,
       u.name AS trainer_name,
       u.email AS trainer_email,
@@ -425,7 +433,7 @@ export async function listSessionsPage(
   currentUserId?: string
 ): Promise<SessionPage> {
   const params: unknown[] = [currentUserId || null];
-  const where: string[] = [];
+  const where: string[] = ['s.ends_at >= NOW()'];
   const add = (value: unknown): string => {
     params.push(value);
     return `$${params.length}`;
@@ -473,6 +481,7 @@ export async function listSessionsPage(
   const rowsRes = await query<SessionDetail>(
     `SELECT
        s.id, s.course_id, c.title AS course_title, c.description AS course_description,
+       c.image_url AS course_image_url,
        s.trainer_id, u.name AS trainer_name, u.email AS trainer_email,
        s.starts_at, s.ends_at, s.room, s.capacity,
        COALESCE(e_count.active_count, 0)::int AS active_enrollments,
@@ -489,6 +498,7 @@ export async function listSessionsPage(
 
   const items = rowsRes.rows.map((r) => ({
     ...r,
+    course_image_url: r.course_image_url || DEFAULT_COURSE_IMAGE,
     resource_url_is_safe: isSafeHttpUrl(r.resource_url),
     meeting_url_is_safe: isSafeHttpUrl(r.meeting_url),
   }));

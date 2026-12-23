@@ -1,0 +1,846 @@
+<!DOCTYPE html><html lang="en" class="light"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Available Workshop Sessions — Workshop House</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warm-cream': '#FDF8F1',
+        'soft-peach': '#F5DED2',
+        'dusty-rose': '#D9A7A0',
+        'sage-green': '#A8B5A0',
+        'muted-lavender': '#C5B9D6',
+        'terracotta': '#B8441F',
+        'deep-brown': '#3F2E1E',
+        'light-surface': '#FDF8F1',
+        'light-surface-container-low': '#F5F0E9',
+        'light-surface-container': '#F5DED2',
+        'light-surface-container-high': '#FFEDE5',
+        'light-on-surface': '#3F2E1E',
+        'light-on-surface-variant': '#564332',
+        'light-primary': '#B8441F',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#FFDBD1',
+        'light-on-primary-container': '#5F1600',
+        'light-secondary': '#A8B5A0',
+        'light-on-secondary': '#141E10',
+        'light-secondary-container': '#E8F5DE',
+        'light-on-secondary-container': '#283324',
+        'light-tertiary': '#D9A7A0',
+        'light-on-tertiary': '#301310',
+        'light-tertiary-container': '#FFEDEA',
+        'light-on-tertiary-container': '#482723',
+        'light-lavender-surface': '#C5B9D6',
+        'light-on-lavender-surface': '#1F182D',
+        'light-outline': '#6F5A48',
+        'light-outline-variant': '#DDC2AB',
+        'dark-surface': '#27180A',
+        'dark-surface-container-low': '#332315',
+        'dark-surface-container': '#3E2D1D',
+        'dark-surface-container-high': '#4A3726',
+        'dark-on-surface': '#FDF8F1',
+        'dark-on-surface-variant': '#DDC2AB',
+        'dark-primary': '#EB6941',
+        'dark-on-primary': '#27180A',
+        'dark-primary-container': '#5F1600',
+        'dark-on-primary-container': '#FFDBD1',
+        'dark-secondary': '#A8B5A0',
+        'dark-on-secondary': '#141E10',
+        'dark-secondary-container': '#283324',
+        'dark-on-secondary-container': '#D9E7D0',
+        'dark-tertiary': '#D9A7A0',
+        'dark-on-tertiary': '#301310',
+        'dark-tertiary-container': '#482723',
+        'dark-on-tertiary-container': '#FFDAD5',
+        'dark-lavender-surface': '#C5B9D6',
+        'dark-on-lavender-surface': '#1F182D',
+        'dark-outline': '#A58C77',
+        'dark-outline-variant': '#564332',
+        'editorial-white': '#FFFCF7',
+        'editorial-surface': '#FFFFFF',
+        'editorial-surface-soft': '#F8F2E9',
+        'editorial-border': '#E6DDD2',
+        'espresso-ink': '#3B241B',
+        'espresso-muted': '#6A5349',
+        'soft-sage': '#6F8F72',
+        'soft-sage-tint': '#EDF3ED',
+        'soft-sage-ink': '#2A432C',
+        'terracotta-tint': '#FBECE7',
+        'terracotta-ink': '#8A2B0D',
+        'neutral-pill': '#F2ECE4',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Crimson Pro"', 'sans-serif'],
+        'headline': ['"Crimson Pro"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'editorial-headline': ['"Playfair Display"', 'Georgia', 'serif'],
+        'editorial-body': ['"Inter"', 'system-ui', 'sans-serif'],
+      },
+      fontSize: {
+        'display-xl': ['60px', { lineHeight: '64px', letterSpacing: '-1.0px', fontWeight: '500' }],
+        'display-xl-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-0.75px', fontWeight: '500' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '500' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.4px', fontWeight: '500' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'title-lg': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-15': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-15': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '180ms',
+        'surface-enter': '300ms',
+        'surface-exit': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'surface-exit': 'ease-in',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="min-h-[1024px] flex flex-col bg-editorial-white text-espresso-ink dark:bg-dark-surface dark:text-dark-on-surface font-editorial-body antialiased transition-colors duration-state-change ease-state-change" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-editorial-white dark:bg-dark-surface border-b border-editorial-border dark:border-dark-outline-variant">
+    <div class="max-w-[1320px] mx-auto px-8 h-20 flex items-center justify-between gap-6">
+      <!-- Left: House icon + Workshop House logo -->
+      <a href="#home" class="inline-flex items-center gap-2.5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta rounded-sm">
+        <span class="inline-flex items-center justify-center w-9 h-9 rounded-DEFAULT bg-terracotta text-light-on-primary">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">cottage</span>
+        </span>
+        <span class="font-editorial-headline text-title-lg text-espresso-ink dark:text-dark-on-surface tracking-tight" data-design-text-token="title-lg">Workshop House</span>
+      </a>
+
+      <!-- Center: Nav -->
+      <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-8">
+        <a href="#home" class="font-editorial-body text-label-15 text-espresso-muted dark:text-dark-on-surface-variant hover:text-espresso-ink dark:hover:text-dark-on-surface transition-colors duration-state-change" data-design-text-token="label-15">Home</a>
+        <a href="#workshops" aria-current="page" class="font-editorial-body text-label-15 font-semibold text-terracotta dark:text-dark-primary border-b-2 border-terracotta dark:border-dark-primary py-1" data-design-text-token="label-15">Workshops</a>
+        <a href="#community" class="font-editorial-body text-label-15 text-espresso-muted dark:text-dark-on-surface-variant hover:text-espresso-ink dark:hover:text-dark-on-surface transition-colors duration-state-change" data-design-text-token="label-15">Community</a>
+        <a href="#about" class="font-editorial-body text-label-15 text-espresso-muted dark:text-dark-on-surface-variant hover:text-espresso-ink dark:hover:text-dark-on-surface transition-colors duration-state-change" data-design-text-token="label-15">About</a>
+      </nav>
+
+      <!-- Right: Dark mode toggle + Account dropdown -->
+      <div class="flex items-center gap-3 shrink-0 relative">
+        <button id="theme-toggle" type="button" aria-label="Toggle dark mode" class="inline-flex items-center justify-center w-10 h-10 rounded-full border border-editorial-border dark:border-dark-outline-variant bg-editorial-surface dark:bg-dark-surface-container-low text-espresso-ink dark:text-dark-on-surface hover:bg-editorial-surface-soft dark:hover:bg-dark-surface-container transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta">
+          <span id="theme-icon" class="material-symbols-outlined text-[20px]" aria-hidden="true">dark_mode</span>
+        </button>
+
+        <div class="relative">
+          <button id="account-menu-btn" type="button" aria-expanded="false" aria-haspopup="menu" class="inline-flex items-center gap-2.5 pl-2 pr-3.5 py-1.5 rounded-full border border-editorial-border dark:border-dark-outline-variant bg-editorial-surface dark:bg-dark-surface-container-low text-espresso-ink dark:text-dark-on-surface hover:bg-editorial-surface-soft dark:hover:bg-dark-surface-container transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta">
+            <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-soft-sage-tint text-soft-sage-ink font-editorial-body text-label-15 font-semibold">D</span>
+            <span class="font-editorial-body text-label-15" data-design-text-token="label-15">Diana</span>
+            <span class="material-symbols-outlined text-[18px] text-espresso-muted dark:text-dark-on-surface-variant" aria-hidden="true">expand_more</span>
+          </button>
+
+          <div id="account-dropdown" role="menu" hidden class="absolute right-0 mt-2 w-56 rounded-md border border-editorial-border dark:border-dark-outline-variant bg-editorial-surface dark:bg-dark-surface-container shadow-sm py-2 z-40">
+            <div class="px-4 py-2 border-b border-editorial-border dark:border-dark-outline-variant">
+              <p class="font-editorial-body text-label-15 font-semibold text-espresso-ink dark:text-dark-on-surface" data-design-text-token="label-15">Diana Vance</p>
+              <p class="font-editorial-body text-body-15 text-espresso-muted dark:text-dark-on-surface-variant" data-design-text-token="body-15">Studio Learner</p>
+            </div>
+            <a href="#my-sessions" role="menuitem" class="flex items-center gap-2.5 px-4 py-2.5 font-editorial-body text-body-15 text-espresso-ink dark:text-dark-on-surface hover:bg-editorial-surface-soft dark:hover:bg-dark-surface-container-high">
+              <span class="material-symbols-outlined text-[18px] text-espresso-muted dark:text-dark-on-surface-variant" aria-hidden="true">event_note</span>
+              <span data-design-text-token="body-15">My enrollments</span>
+            </a>
+            <a href="#preferences" role="menuitem" class="flex items-center gap-2.5 px-4 py-2.5 font-editorial-body text-body-15 text-espresso-ink dark:text-dark-on-surface hover:bg-editorial-surface-soft dark:hover:bg-dark-surface-container-high">
+              <span class="material-symbols-outlined text-[18px] text-espresso-muted dark:text-dark-on-surface-variant" aria-hidden="true">tune</span>
+              <span data-design-text-token="body-15">Preferences</span>
+            </a>
+            <a href="#sign-out" role="menuitem" class="flex items-center gap-2.5 px-4 py-2.5 font-editorial-body text-body-15 text-terracotta dark:text-dark-primary hover:bg-editorial-surface-soft dark:hover:bg-dark-surface-container-high">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
+              <span data-design-text-token="body-15">Sign out</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 w-full max-w-[1320px] mx-auto px-8 py-12 flex flex-col gap-8">
+
+    <!-- Page Title -->
+    <section aria-labelledby="page-heading" class="flex flex-col gap-2.5">
+      <h1 id="page-heading" class="font-editorial-headline text-display-lg text-espresso-ink dark:text-dark-on-surface text-balance" data-design-text-token="display-lg">Available Workshop Sessions</h1>
+      <p class="font-editorial-body text-body-lg text-espresso-muted dark:text-dark-on-surface-variant max-w-2xl text-pretty" data-design-text-token="body-lg">
+        Welcome back, Diana. Explore upcoming hands-on studio and live online sessions, and check your current bookings at a glance.
+      </p>
+    </section>
+
+    <!-- Slim Horizontal Filter Bar (all controls aligned in one row on desktop) -->
+    <section aria-label="Filter workshop sessions" class="bg-editorial-surface dark:bg-dark-surface-container-low border border-editorial-border dark:border-dark-outline-variant rounded-md px-4 py-3.5 shadow-sm">
+      <form id="filter-form" class="flex flex-wrap lg:flex-nowrap items-center gap-2.5">
+        <!-- Keyword -->
+        <div class="relative flex-1 min-w-[165px]">
+          <label for="filter-keyword" class="sr-only">Keyword</label>
+          <span class="material-symbols-outlined text-[18px] text-espresso-muted dark:text-dark-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+          <input id="filter-keyword" type="text" placeholder="Keyword..." class="w-full h-10 pl-9 pr-3 rounded-sm border border-editorial-border dark:border-dark-outline-variant bg-editorial-white dark:bg-dark-surface text-espresso-ink dark:text-dark-on-surface placeholder:text-espresso-muted dark:placeholder:text-dark-on-surface-variant font-editorial-body text-body-15 focus:border-terracotta focus:ring-1 focus:ring-terracotta">
+        </div>
+
+        <!-- Delivery -->
+        <div class="w-full sm:w-auto lg:w-[136px] shrink-0">
+          <label for="filter-delivery" class="sr-only">Delivery</label>
+          <select id="filter-delivery" class="w-full h-10 px-3 rounded-sm border border-editorial-border dark:border-dark-outline-variant bg-editorial-white dark:bg-dark-surface text-espresso-ink dark:text-dark-on-surface font-editorial-body text-body-15 focus:border-terracotta focus:ring-1 focus:ring-terracotta">
+            <option value="all">Delivery</option>
+            <option value="In-person">In-person</option>
+            <option value="Online">Online</option>
+          </select>
+        </div>
+
+        <!-- Course -->
+        <div class="w-full sm:w-auto lg:w-[152px] shrink-0">
+          <label for="filter-course" class="sr-only">Course</label>
+          <select id="filter-course" class="w-full h-10 px-3 rounded-sm border border-editorial-border dark:border-dark-outline-variant bg-editorial-white dark:bg-dark-surface text-espresso-ink dark:text-dark-on-surface font-editorial-body text-body-15 focus:border-terracotta focus:ring-1 focus:ring-terracotta">
+            <option value="all">All courses</option>
+            <option value="Ceramics">Ceramics</option>
+            <option value="Textiles">Textiles</option>
+            <option value="Stained Glass">Stained Glass</option>
+            <option value="Printmaking">Printmaking</option>
+            <option value="Painting">Painting</option>
+          </select>
+        </div>
+
+        <!-- From Date -->
+        <div class="w-full sm:w-auto lg:w-[144px] shrink-0">
+          <label for="filter-from" class="sr-only">From date</label>
+          <input id="filter-from" type="date" aria-label="From date" value="2026-05-01" class="w-full h-10 px-2.5 rounded-sm border border-editorial-border dark:border-dark-outline-variant bg-editorial-white dark:bg-dark-surface text-espresso-ink dark:text-dark-on-surface font-editorial-body text-body-15 tabular-nums focus:border-terracotta focus:ring-1 focus:ring-terracotta">
+        </div>
+
+        <!-- To Date -->
+        <div class="w-full sm:w-auto lg:w-[144px] shrink-0">
+          <label for="filter-to" class="sr-only">To date</label>
+          <input id="filter-to" type="date" aria-label="To date" value="2026-06-30" class="w-full h-10 px-2.5 rounded-sm border border-editorial-border dark:border-dark-outline-variant bg-editorial-white dark:bg-dark-surface text-espresso-ink dark:text-dark-on-surface font-editorial-body text-body-15 tabular-nums focus:border-terracotta focus:ring-1 focus:ring-terracotta">
+        </div>
+
+        <!-- Only free seats checkbox -->
+        <label for="filter-free-seats" class="inline-flex items-center gap-2 px-2 h-10 shrink-0 cursor-pointer select-none">
+          <input id="filter-free-seats" type="checkbox" class="w-4 h-4 rounded-sm border-editorial-border dark:border-dark-outline text-terracotta focus:ring-terracotta">
+          <span class="font-editorial-body text-label-15 text-espresso-ink dark:text-dark-on-surface whitespace-nowrap" data-design-text-token="label-15">Only free seats</span>
+        </label>
+
+        <!-- Apply & Clear buttons -->
+        <div class="flex items-center gap-2 shrink-0 ml-auto lg:ml-0">
+          <button type="submit" class="inline-flex items-center justify-center h-10 px-4 rounded-sm bg-terracotta text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary font-editorial-body text-label-15 font-semibold hover:opacity-90 transition-opacity duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta focus-visible:ring-offset-2">
+            <span data-design-text-token="label-15">Apply</span>
+          </button>
+          <button id="clear-filters" type="button" class="inline-flex items-center justify-center h-10 px-3.5 rounded-sm border border-editorial-border dark:border-dark-outline-variant bg-editorial-white dark:bg-dark-surface text-espresso-ink dark:text-dark-on-surface font-editorial-body text-label-15 hover:bg-editorial-surface-soft dark:hover:bg-dark-surface-container transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta">
+            <span data-design-text-token="label-15">Clear</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Result Count & Cards/List Toggle -->
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <p id="result-count" class="font-editorial-body text-body-15 text-espresso-muted dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="body-15">
+        Showing <span class="font-semibold text-espresso-ink dark:text-dark-on-surface">6</span> of <span class="font-semibold text-espresso-ink dark:text-dark-on-surface">12</span> sessions
+      </p>
+
+      <div role="group" aria-label="View layout" class="inline-flex items-center p-1 rounded-sm border border-editorial-border dark:border-dark-outline-variant bg-editorial-surface dark:bg-dark-surface-container-low">
+        <button id="view-cards-btn" type="button" aria-pressed="true" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-sm bg-terracotta text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary font-editorial-body text-label-15 font-medium transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">grid_view</span>
+          <span data-design-text-token="label-15">Cards</span>
+        </button>
+        <button id="view-list-btn" type="button" aria-pressed="false" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-sm text-espresso-muted dark:text-dark-on-surface-variant hover:text-espresso-ink dark:hover:text-dark-on-surface font-editorial-body text-label-15 font-medium transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">view_list</span>
+          <span data-design-text-token="label-15">List</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 3-Column Session Cards Grid -->
+    <section aria-label="Workshop sessions">
+      <div id="sessions-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7 items-stretch">
+
+        <!-- Card 1: Enrolled, In-person -->
+        <article data-session-card data-course="Textiles" data-delivery="In-person" data-seats="3" data-title="Chunky Knit Throw" class="flex flex-col bg-editorial-surface dark:bg-dark-surface-container-low border border-editorial-border dark:border-dark-outline-variant rounded-md overflow-hidden shadow-sm hover:-translate-y-0.5 transition-transform duration-state-change ease-state-change">
+          <div class="w-full aspect-[16/10] bg-editorial-surface-soft dark:bg-dark-surface-container overflow-hidden shrink-0">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCU60Nk_jIngEFIziRDfBfUT18odBgfoWjhvd5ppGlZdf1ywt4rhRjWSpCVx9xdid8mCStXRooTAwyDrGUMLL4e4-amdc9N77VzPqC7Bi9l8-fdOCwoKglv0h8CJpnOMbMa2LCZ87gN6A9bJWy9BgvbWqVOw7WPoO_6kECbrJq3W5nFLroxu2rQgbHKCWPLJCULXIZTfwQzaM4PiicixeNtXZqLFMdt_Q6MziWuC7ymOlqeYSy25z0mZzkNYDlMNnvyaj0" alt="Hands knitting thick terracotta merino wool on a wooden studio table" class="w-full h-full object-cover">
+          </div>
+          <div class="flex-1 p-6 flex flex-col justify-between gap-5">
+            <div class="flex flex-col gap-3.5">
+              <!-- Learner status + Delivery indicator -->
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-soft-sage-tint text-soft-sage-ink border border-soft-sage font-editorial-body text-label-15 font-medium">
+                  <span class="material-symbols-outlined text-[17px]" aria-hidden="true">check_circle</span>
+                  <span data-design-text-token="label-15">Enrolled</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-editorial-surface-soft dark:bg-dark-surface-container text-espresso-ink dark:text-dark-on-surface font-editorial-body text-label-15">
+                  <span class="material-symbols-outlined text-[17px] text-espresso-muted dark:text-dark-on-surface-variant" aria-hidden="true">location_on</span>
+                  <span data-design-text-token="label-15">In-person</span>
+                </span>
+              </div>
+
+              <!-- Title -->
+              <h2 class="font-editorial-headline text-title-lg text-espresso-ink dark:text-dark-on-surface text-balance" data-design-text-token="title-lg">
+                Chunky Merino Hand-Knitting
+              </h2>
+
+              <!-- Metadata -->
+              <dl class="flex flex-col gap-2 font-editorial-body text-body-15 text-espresso-muted dark:text-dark-on-surface-variant">
+                <div class="flex items-center gap-2.5">
+                  <dt class="sr-only">Date and time</dt>
+                  <span class="material-symbols-outlined text-[18px] shrink-0 text-terracotta dark:text-dark-primary" aria-hidden="true">calendar_today</span>
+                  <dd class="tabular-nums text-espresso-ink dark:text-dark-on-surface" data-design-text-token="body-15">Sat, May 16 · 10:00 AM – 1:00 PM</dd>
+                </div>
+                <div class="flex items-center gap-2.5">
+                  <dt class="sr-only">Room</dt>
+                  <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">meeting_room</span>
+                  <dd data-design-text-token="body-15">Sunlit Loom Room</dd>
+                </div>
+                <div class="flex items-center gap-2.5">
+                  <dt class="sr-only">Trainer</dt>
+                  <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">person</span>
+                  <dd data-design-text-token="body-15">Trainer: Mara Lindqvist</dd>
+                </div>
+              </dl>
+            </div>
+
+            <!-- Footer row: Seats left + Details button -->
+            <div class="pt-4 border-t border-editorial-border dark:border-dark-outline-variant flex items-center justify-between gap-3">
+              <span class="inline-flex items-center gap-1.5 font-editorial-body text-body-15 font-medium text-soft-sage-ink dark:text-dark-on-secondary-container tabular-nums">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">event_seat</span>
+                <span data-design-text-token="body-15">3 seats left</span>
+              </span>
+              <a href="#session-1" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-sm bg-terracotta text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary font-editorial-body text-label-15 font-semibold hover:opacity-90 transition-opacity duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta">
+                <span data-design-text-token="label-15">Details</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 2: Not enrolled, In-person -->
+        <article data-session-card data-course="Stained Glass" data-delivery="In-person" data-seats="2" data-title="Stained Glass Suncatchers" class="flex flex-col bg-editorial-surface dark:bg-dark-surface-container-low border border-editorial-border dark:border-dark-outline-variant rounded-md overflow-hidden shadow-sm hover:-translate-y-0.5 transition-transform duration-state-change ease-state-change">
+          <div class="w-full aspect-[16/10] bg-editorial-surface-soft dark:bg-dark-surface-container overflow-hidden shrink-0">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAW78ZsechP9QyH3hV8HTt2H33emMnnFPdQsEMM_AZy7ptdb2oikM3AsNnCBUxLKOdg-xkK265BOZx2C14_EHVVvZOsG6ljg7gNF6ukZ8ryWtadpHAxTokiekuI7FxTAKr_lckJ_HRnsW-K5cL_HdAEZZCabpO2VpGeLaL2l4O1x_W0ewQgJlUPVpwdswA3IxiRQTPhtUzUBUisDWLrkkaq1UAcM4DBWOg30a5GCgWj9i47jqrNBo4Mtyyzy-kdvmHl" alt="Colorful stained glass suncatcher pieces laid out on a workbench in warm daylight" class="w-full h-full object-cover">
+          </div>
+          <div class="flex-1 p-6 flex flex-col justify-between gap-5">
+            <div class="flex flex-col gap-3.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-neutral-pill dark:bg-dark-surface-container text-espresso-ink dark:text-dark-on-surface border border-editorial-border dark:border-dark-outline-variant font-editorial-body text-label-15 font-medium">
+                  <span class="material-symbols-outlined text-[17px]" aria-hidden="true">radio_button_unchecked</span>
+                  <span data-design-text-token="label-15">Not enrolled</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-editorial-surface-soft dark:bg-dark-surface-container text-espresso-ink dark:text-dark-on-surface font-editorial-body text-label-15">
+                  <span class="material-symbols-outlined text-[17px] text-espresso-muted dark:text-dark-on-surface-variant" aria-hidden="true">location_on</span>
+                  <span data-design-text-token="label-15">In-person</span>
+                </span>
+              </div>
+
+              <h2 class="font-editorial-headline text-title-lg text-espresso-ink dark:text-dark-on-surface text-balance" data-design-text-token="title-lg">
+                Botanical Stained Glass Suncatcher
+              </h2>
+
+              <dl class="flex flex-col gap-2 font-editorial-body text-body-15 text-espresso-muted dark:text-dark-on-surface-variant">
+                <div class="flex items-center gap-2.5">
+                  <dt class="sr-only">Date and time</dt>
+                  <span class="material-symbols-outlined text-[18px] shrink-0 text-terracotta dark:text-dark-primary" aria-hidden="true">calendar_today</span>
+                  <dd class="tabular-nums text-espresso-ink dark:text-dark-on-surface" data-design-text-token="body-15">Sun, May 17 · 1:30 PM – 4:30 PM</dd>
+                </div>
+                <div class="flex items-center gap-2.5">
+                  <dt class="sr-only">Room</dt>
+                  <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">meeting_room</span>
+                  <dd data-design-text-token="body-15">North Light Bench</dd>
+                </div>
+                <div class="flex items-center gap-2.5">
+                  <dt class="sr-only">Trainer</dt>
+                  <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">person</span>
+                  <dd data-design-text-token="body-15">Trainer: Jonas Vermeer</dd>
+                </div>
+              </dl>
+            </div>
+
+            <div class="pt-4 border-t border-editorial-border dark:border-dark-outline-variant flex items-center justify-between gap-3">
+              <span class="inline-flex items-center gap-1.5 font-editorial-body text-body-15 font-medium text-soft-sage-ink dark:text-dark-on-secondary-container tabular-nums">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">event_seat</span>
+                <span data-design-text-token="body-15">2 seats left</span>
+              </span>
+              <a href="#session-2" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-sm bg-terracotta text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary font-editorial-body text-label-15 font-semibold hover:opacity-90 transition-opacity duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta">
+                <span data-design-text-token="label-15">Details</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 3: You cancelled, Online -->
+        <article data-session-card data-course="Painting" data-delivery="Online" data-seats="6" data-title="Botanical Gouache &amp; Watercolor" class="flex flex-col bg-editorial-surface dark:bg-dark-surface-container-low border border-editorial-border dark:border-dark-outline-variant rounded-md overflow-hidden shadow-sm hover:-translate-y-0.5 transition-transform duration-state-change ease-state-change">
+          <div class="w-full aspect-[16/10] bg-editorial-surface-soft dark:bg-dark-surface-container overflow-hidden shrink-0">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBGaPru32x3hDtD6QSCG5-qc36xpY0xcSYR4mgGHR-hVGu7f461xVTLh3QXMmV0kgkPkjbhhZTfuQDZ3FP7J9-qt4NYNQtTl5N9Ygyy9B28EzXYF9AoKvZmOXdWBPPgCF2SL-GphiNMkYHJLmJmzluMo_BOHvCe5hlscgnxsE5c7IGs41mDxIYszbq3Mq-0ebzcQ-eCLTBHgKkdMoff3gTkO0zyshuTsHYguBvSYjzaUfsvRKTycRJ_ifGS9-0" alt="Watercolor palette, brushes, and botanical painting on textured cotton paper" class="w-full h-full object-cover">
+          </div>
+          <div class="flex-1 p-6 flex flex-col justify-between gap-5">
+            <div class="flex flex-col gap-3.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-terracotta-tint text-terracotta-ink border border-terracotta-ink/20 font-editorial-body text-label-15 font-medium">
+                  <span class="material-symbols-outlined text-[17px]" aria-hidden="true">cancel</span>
+                  <span data-design-text-token="label-15">You cancelled</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-editorial-surface-soft dark:bg-dark-surface-container text-espresso-ink dark:text-dark-on-surface font-editorial-body text-label-15">
+                  <span class="material-symbols-outlined text-[17px] text-espresso-muted dark:text-dark-on-surface-variant" aria-hidden="true">videocam</span>
+                  <span data-design-text-token="label-15">Online</span>
+                </span>
+              </div>
+
+              <h2 class="font-editorial-headline text-title-lg text-espresso-ink dark:text-dark-on-surface text-balance" data-design-text-token="title-lg">
+                Botanical Watercolor Fieldbook
+              </h2>
+
+              <dl class="flex flex-col gap-2 font-editorial-body text-body-15 text-espresso-muted dark:text-dark-on-surface-variant">
+                <div class="flex items-center gap-2.5">
+                  <dt class="sr-only">Date and time</dt>
+                  <span class="material-symbols-outlined text-[18px] shrink-0 text-terracotta dark:text-dark-primary" aria-hidden="true">calendar_today</span>
+                  <dd class="tabular-nums text-espresso-ink dark:text-dark-on-surface" data-design-text-token="body-15">Wed, May 20 · 6:30 PM – 8:30 PM</dd>
+                </div>
+                <div class="flex items-center gap-2.5">
+                  <dt class="sr-only">Room</dt>
+                  <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">videocam</span>
+                  <dd data-design-text-token="body-15">Live Studio Stream</dd>
+                </div>
+                <div class="flex items-center gap-2.5">
+                  <dt class="sr-only">Trainer</dt>
+                  <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">person</span>
+                  <dd data-design-text-token="body-15">Trainer: Elena Navarro</dd>
+                </div>
+              </dl>
+            </div>
+
+            <div class="pt-4 border-t border-editorial-border dark:border-dark-outline-variant flex items-center justify-between gap-3">
+              <span class="inline-flex items-center gap-1.5 font-editorial-body text-body-15 font-medium text-soft-sage-ink dark:text-dark-on-secondary-container tabular-nums">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">event_seat</span>
+                <span data-design-text-token="body-15">6 seats left</span>
+              </span>
+              <a href="#session-3" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-sm bg-terracotta text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary font-editorial-body text-label-15 font-semibold hover:opacity-90 transition-opacity duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta">
+                <span data-design-text-token="label-15">Details</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 4: Not enrolled, Full, In-person -->
+        <article data-session-card data-course="Ceramics" data-delivery="In-person" data-seats="0" data-title="Wheel-Thrown Stoneware Mugs" class="flex flex-col bg-editorial-surface dark:bg-dark-surface-container-low border border-editorial-border dark:border-dark-outline-variant rounded-md overflow-hidden shadow-sm hover:-translate-y-0.5 transition-transform duration-state-change ease-state-change">
+          <div class="w-full aspect-[16/10] bg-editorial-surface-soft dark:bg-dark-surface-container overflow-hidden shrink-0">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDg77JsMVBD0y8wG807xze_jbPHk1vsuQw8JiUKc4Hgby3ylDOoRVl3Aj0FAVRgAkje8kqeVl8xrQsIlS8j2PDzxiwkk0u95dkGfYmBzubMTkfORhL9Dx6zyuslHqM31ZofG-_mWVFsDCY0SVnzAkcR1C7rTjjbOx36ExdtSXHmkG8DV9XOaYTt_UnMlAtIV-uBRF_Be1qOhG6WvGxYIYV5voh3Ceyo7xUalo-MnqYkEEH2sCC2zWZlvfo6V05lEdAd5w" alt="Potter shaping a stoneware mug on a spinning ceramics wheel" class="w-full h-full object-cover">
+          </div>
+          <div class="flex-1 p-6 flex flex-col justify-between gap-5">
+            <div class="flex flex-col gap-3.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-neutral-pill dark:bg-dark-surface-container text-espresso-ink dark:text-dark-on-surface border border-editorial-border dark:border-dark-outline-variant font-editorial-body text-label-15 font-medium">
+                  <span class="material-symbols-outlined text-[17px]" aria-hidden="true">radio_button_unchecked</span>
+                  <span data-design-text-token="label-15">Not enrolled</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-editorial-surface-soft dark:bg-dark-surface-container text-espresso-ink dark:text-dark-on-surface font-editorial-body text-label-15">
+                  <span class="material-symbols-outlined text-[17px] text-espresso-muted dark:text-dark-on-surface-variant" aria-hidden="true">location_on</span>
+                  <span data-design-text-token="label-15">In-person</span>
+                </span>
+              </div>
+
+              <h2 class="font-editorial-headline text-title-lg text-espresso-ink dark:text-dark-on-surface text-balance" data-design-text-token="title-lg">
+                Wheel-Thrown Stoneware Mugs
+              </h2>
+
+              <dl class="flex flex-col gap-2 font-editorial-body text-body-15 text-espresso-muted dark:text-dark-on-surface-variant">
+                <div class="flex items-center gap-2.5">
+                  <dt class="sr-only">Date and time</dt>
+                  <span class="material-symbols-outlined text-[18px] shrink-0 text-terracotta dark:text-dark-primary" aria-hidden="true">calendar_today</span>
+                  <dd class="tabular-nums text-espresso-ink dark:text-dark-on-surface" data-design-text-token="body-15">Sat, May 23 · 2:00 PM – 5:00 PM</dd>
+                </div>
+                <div class="flex items-center gap-2.5">
+                  <dt class="sr-only">Room</dt>
+                  <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">meeting_room</span>
+                  <dd data-design-text-token="body-15">Kiln &amp; Wheel Room</dd>
+                </div>
+                <div class="flex items-center gap-2.5">
+                  <dt class="sr-only">Trainer</dt>
+                  <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">person</span>
+                  <dd data-design-text-token="body-15">Trainer: Clara Sato</dd>
+                </div>
+              </dl>
+            </div>
+
+            <div class="pt-4 border-t border-editorial-border dark:border-dark-outline-variant flex items-center justify-between gap-3">
+              <span class="inline-flex items-center gap-1.5 font-editorial-body text-body-15 font-semibold text-terracotta-ink dark:text-dark-on-primary-container">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">block</span>
+                <span data-design-text-token="body-15">Full</span>
+              </span>
+              <a href="#session-4" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-sm border border-editorial-border dark:border-dark-outline-variant bg-editorial-white dark:bg-dark-surface text-espresso-ink dark:text-dark-on-surface font-editorial-body text-label-15 font-semibold hover:bg-editorial-surface-soft dark:hover:bg-dark-surface-container transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta">
+                <span data-design-text-token="label-15">Details</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 5: Enrolled, Online -->
+        <article data-session-card data-course="Printmaking" data-delivery="Online" data-seats="4" data-title="Botanical Linocut Prints" class="flex flex-col bg-editorial-surface dark:bg-dark-surface-container-low border border-editorial-border dark:border-dark-outline-variant rounded-md overflow-hidden shadow-sm hover:-translate-y-0.5 transition-transform duration-state-change ease-state-change">
+          <div class="w-full aspect-[16/10] bg-editorial-surface-soft dark:bg-dark-surface-container overflow-hidden shrink-0">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDkhhz89Ebl9cwQ_KJDJBsqLt2vVYYRNmhWluJOZxIrvEFsyrYsWZ_UI_DPxyDJDDcpGeQhhrXjswlm6h4zA7sssXd6EOWhRuGKfaJtaZHiiwFDssAdU6ryov9uye9Kj5Xu1uZYqJ6MnZv6rEnyerGUHbfz7MrQ7Am1gm5X-ZIP8BiOtpNkwgKVrtZiyzOGFacPS91Pu0Ou6TeAKT-plmt7ZZ10UDH2cdRYNVVP2DstCoyfqe3tRU3p180cALiDhdJP" alt="Carved linoleum block and botanical ink prints drying on a wooden table" class="w-full h-full object-cover">
+          </div>
+          <div class="flex-1 p-6 flex flex-col justify-between gap-5">
+            <div class="flex flex-col gap-3.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-soft-sage-tint text-soft-sage-ink border border-soft-sage font-editorial-body text-label-15 font-medium">
+                  <span class="material-symbols-outlined text-[17px]" aria-hidden="true">check_circle</span>
+                  <span data-design-text-token="label-15">Enrolled</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-editorial-surface-soft dark:bg-dark-surface-container text-espresso-ink dark:text-dark-on-surface font-editorial-body text-label-15">
+                  <span class="material-symbols-outlined text-[17px] text-espresso-muted dark:text-dark-on-surface-variant" aria-hidden="true">videocam</span>
+                  <span data-design-text-token="label-15">Online</span>
+                </span>
+              </div>
+
+              <h2 class="font-editorial-headline text-title-lg text-espresso-ink dark:text-dark-on-surface text-balance" data-design-text-token="title-lg">
+                Botanical Linocut Printmaking
+              </h2>
+
+              <dl class="flex flex-col gap-2 font-editorial-body text-body-15 text-espresso-muted dark:text-dark-on-surface-variant">
+                <div class="flex items-center gap-2.5">
+                  <dt class="sr-only">Date and time</dt>
+                  <span class="material-symbols-outlined text-[18px] shrink-0 text-terracotta dark:text-dark-primary" aria-hidden="true">calendar_today</span>
+                  <dd class="tabular-nums text-espresso-ink dark:text-dark-on-surface" data-design-text-token="body-15">Thu, May 28 · 7:00 PM – 9:00 PM</dd>
+                </div>
+                <div class="flex items-center gap-2.5">
+                  <dt class="sr-only">Room</dt>
+                  <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">videocam</span>
+                  <dd data-design-text-token="body-15">Live Print Desk</dd>
+                </div>
+                <div class="flex items-center gap-2.5">
+                  <dt class="sr-only">Trainer</dt>
+                  <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">person</span>
+                  <dd data-design-text-token="body-15">Trainer: Theo Bergman</dd>
+                </div>
+              </dl>
+            </div>
+
+            <div class="pt-4 border-t border-editorial-border dark:border-dark-outline-variant flex items-center justify-between gap-3">
+              <span class="inline-flex items-center gap-1.5 font-editorial-body text-body-15 font-medium text-soft-sage-ink dark:text-dark-on-secondary-container tabular-nums">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">event_seat</span>
+                <span data-design-text-token="body-15">4 seats left</span>
+              </span>
+              <a href="#session-5" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-sm bg-terracotta text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary font-editorial-body text-label-15 font-semibold hover:opacity-90 transition-opacity duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta">
+                <span data-design-text-token="label-15">Details</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 6: Not enrolled, In-person -->
+        <article data-session-card data-course="Textiles" data-delivery="In-person" data-seats="5" data-title="Natural Indigo Shibori Dyeing" class="flex flex-col bg-editorial-surface dark:bg-dark-surface-container-low border border-editorial-border dark:border-dark-outline-variant rounded-md overflow-hidden shadow-sm hover:-translate-y-0.5 transition-transform duration-state-change ease-state-change">
+          <div class="w-full aspect-[16/10] bg-editorial-surface-soft dark:bg-dark-surface-container overflow-hidden shrink-0">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBsyaGssVK8rn4CPq-91gek8UA-G9A2xEHIPjtrcYYTIDbw3t6gBsjqBnWdMY2n5pkBK51SgjWsEwhpcmKnj0SrLI_s-dQsel-3hhq-OX564C-VU1j6TcKb1lONMn-VFY5bWNPVU4o7fXmyCcuXohsmwqqFbrsWLX5f9jvl0C3lf1rMRCfjq5EsR8zRvfVPV9hQ_1zwhdioTL712sWjlq183TXZH6KT3D__0sC6z1aRsFaljqUIthy46xsRAf1BIv73aXU" alt="Hand-dyed natural indigo linen textiles hanging in a sunlit courtyard" class="w-full h-full object-cover">
+          </div>
+          <div class="flex-1 p-6 flex flex-col justify-between gap-5">
+            <div class="flex flex-col gap-3.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-neutral-pill dark:bg-dark-surface-container text-espresso-ink dark:text-dark-on-surface border border-editorial-border dark:border-dark-outline-variant font-editorial-body text-label-15 font-medium">
+                  <span class="material-symbols-outlined text-[17px]" aria-hidden="true">radio_button_unchecked</span>
+                  <span data-design-text-token="label-15">Not enrolled</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-editorial-surface-soft dark:bg-dark-surface-container text-espresso-ink dark:text-dark-on-surface font-editorial-body text-label-15">
+                  <span class="material-symbols-outlined text-[17px] text-espresso-muted dark:text-dark-on-surface-variant" aria-hidden="true">location_on</span>
+                  <span data-design-text-token="label-15">In-person</span>
+                </span>
+              </div>
+
+              <h2 class="font-editorial-headline text-title-lg text-espresso-ink dark:text-dark-on-surface text-balance" data-design-text-token="title-lg">
+                Natural Indigo Shibori Dyeing
+              </h2>
+
+              <dl class="flex flex-col gap-2 font-editorial-body text-body-15 text-espresso-muted dark:text-dark-on-surface-variant">
+                <div class="flex items-center gap-2.5">
+                  <dt class="sr-only">Date and time</dt>
+                  <span class="material-symbols-outlined text-[18px] shrink-0 text-terracotta dark:text-dark-primary" aria-hidden="true">calendar_today</span>
+                  <dd class="tabular-nums text-espresso-ink dark:text-dark-on-surface" data-design-text-token="body-15">Sun, May 31 · 11:00 AM – 2:30 PM</dd>
+                </div>
+                <div class="flex items-center gap-2.5">
+                  <dt class="sr-only">Room</dt>
+                  <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">meeting_room</span>
+                  <dd data-design-text-token="body-15">Garden Courtyard</dd>
+                </div>
+                <div class="flex items-center gap-2.5">
+                  <dt class="sr-only">Trainer</dt>
+                  <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">person</span>
+                  <dd data-design-text-token="body-15">Trainer: Hana Takahashi</dd>
+                </div>
+              </dl>
+            </div>
+
+            <div class="pt-4 border-t border-editorial-border dark:border-dark-outline-variant flex items-center justify-between gap-3">
+              <span class="inline-flex items-center gap-1.5 font-editorial-body text-body-15 font-medium text-soft-sage-ink dark:text-dark-on-secondary-container tabular-nums">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">event_seat</span>
+                <span data-design-text-token="body-15">5 seats left</span>
+              </span>
+              <a href="#session-6" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-sm bg-terracotta text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary font-editorial-body text-label-15 font-semibold hover:opacity-90 transition-opacity duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta">
+                <span data-design-text-token="label-15">Details</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+              </a>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- Pagination -->
+    <nav aria-label="Pagination" class="pt-4 border-t border-editorial-border dark:border-dark-outline-variant flex flex-wrap items-center justify-between gap-4">
+      <p class="font-editorial-body text-body-15 text-espresso-muted dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="body-15">
+        Page 1 of 2
+      </p>
+
+      <div class="flex items-center gap-2">
+        <button type="button" disabled class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-sm border border-editorial-border dark:border-dark-outline-variant bg-editorial-surface dark:bg-dark-surface-container-low text-espresso-muted dark:text-dark-on-surface-variant font-editorial-body text-label-15 opacity-55 cursor-not-allowed">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_left</span>
+          <span data-design-text-token="label-15">Previous</span>
+        </button>
+
+        <button type="button" aria-current="page" class="inline-flex items-center justify-center w-10 h-10 rounded-sm bg-terracotta text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary font-editorial-body text-label-15 font-semibold tabular-nums">
+          <span data-design-text-token="label-15">1</span>
+        </button>
+
+        <button type="button" class="inline-flex items-center justify-center w-10 h-10 rounded-sm border border-editorial-border dark:border-dark-outline-variant bg-editorial-surface dark:bg-dark-surface-container-low text-espresso-ink dark:text-dark-on-surface hover:bg-editorial-surface-soft dark:hover:bg-dark-surface-container font-editorial-body text-label-15 tabular-nums transition-colors duration-state-change">
+          <span data-design-text-token="label-15">2</span>
+        </button>
+
+        <button type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-sm border border-editorial-border dark:border-dark-outline-variant bg-editorial-surface dark:bg-dark-surface-container-low text-espresso-ink dark:text-dark-on-surface hover:bg-editorial-surface-soft dark:hover:bg-dark-surface-container font-editorial-body text-label-15 transition-colors duration-state-change">
+          <span data-design-text-token="label-15">Next</span>
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_right</span>
+        </button>
+      </div>
+    </nav>
+
+  </main>
+
+  <!-- Simple Footer -->
+  <footer class="mt-auto border-t border-editorial-border dark:border-dark-outline-variant bg-editorial-white dark:bg-dark-surface">
+    <div class="max-w-[1320px] mx-auto px-8 py-8 flex flex-wrap items-center justify-between gap-6">
+      <div class="flex items-center gap-3">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded-DEFAULT bg-editorial-surface-soft dark:bg-dark-surface-container text-terracotta dark:text-dark-primary">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">cottage</span>
+        </span>
+        <div>
+          <p class="font-editorial-headline text-title-md text-espresso-ink dark:text-dark-on-surface" data-design-text-token="title-md">Workshop House</p>
+          <p class="font-editorial-body text-body-15 text-espresso-muted dark:text-dark-on-surface-variant" data-design-text-token="body-15">412 Alder Street · Neighborhood Craft Studio</p>
+        </div>
+      </div>
+
+      <nav aria-label="Footer navigation" class="flex flex-wrap items-center gap-6">
+        <a href="#home" class="font-editorial-body text-body-15 text-espresso-muted dark:text-dark-on-surface-variant hover:text-espresso-ink dark:hover:text-dark-on-surface" data-design-text-token="body-15">Home</a>
+        <a href="#workshops" class="font-editorial-body text-body-15 text-espresso-muted dark:text-dark-on-surface-variant hover:text-espresso-ink dark:hover:text-dark-on-surface" data-design-text-token="body-15">Workshops</a>
+        <a href="#community" class="font-editorial-body text-body-15 text-espresso-muted dark:text-dark-on-surface-variant hover:text-espresso-ink dark:hover:text-dark-on-surface" data-design-text-token="body-15">Community</a>
+        <a href="#about" class="font-editorial-body text-body-15 text-espresso-muted dark:text-dark-on-surface-variant hover:text-espresso-ink dark:hover:text-dark-on-surface" data-design-text-token="body-15">About</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var html = document.documentElement;
+      var themeBtn = document.getElementById('theme-toggle');
+      var themeIcon = document.getElementById('theme-icon');
+
+      try {
+        var saved = localStorage.getItem('wh-theme');
+        if (saved === 'dark') {
+          html.classList.add('dark');
+          themeIcon.textContent = 'light_mode';
+        }
+      } catch (e) {}
+
+      if (themeBtn) {
+        themeBtn.addEventListener('click', function () {
+          var isDark = html.classList.toggle('dark');
+          themeIcon.textContent = isDark ? 'light_mode' : 'dark_mode';
+          try {
+            localStorage.setItem('wh-theme', isDark ? 'dark' : 'light');
+          } catch (e) {}
+        });
+      }
+
+      // Account dropdown
+      var accountBtn = document.getElementById('account-menu-btn');
+      var accountMenu = document.getElementById('account-dropdown');
+      if (accountBtn && accountMenu) {
+        accountBtn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          var open = accountMenu.hasAttribute('hidden');
+          if (open) {
+            accountMenu.removeAttribute('hidden');
+            accountBtn.setAttribute('aria-expanded', 'true');
+          } else {
+            accountMenu.setAttribute('hidden', '');
+            accountBtn.setAttribute('aria-expanded', 'false');
+          }
+        });
+        document.addEventListener('click', function () {
+          accountMenu.setAttribute('hidden', '');
+          accountBtn.setAttribute('aria-expanded', 'false');
+        });
+      }
+
+      // Cards / List view toggle
+      var cardsBtn = document.getElementById('view-cards-btn');
+      var listBtn = document.getElementById('view-list-btn');
+      var container = document.getElementById('sessions-container');
+      var cards = Array.prototype.slice.call(document.querySelectorAll('[data-session-card]'));
+
+      function setView(mode) {
+        if (!container) return;
+        if (mode === 'list') {
+          container.className = 'flex flex-col gap-5';
+          cards.forEach(function (card) {
+            card.classList.remove('flex-col');
+            card.classList.add('md:flex-row');
+            var imgWrap = card.firstElementChild;
+            if (imgWrap) {
+              imgWrap.classList.remove('w-full', 'aspect-[16/10]');
+              imgWrap.classList.add('w-full', 'md:w-72', 'h-52', 'md:h-auto');
+            }
+          });
+          listBtn.className = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-sm bg-terracotta text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary font-editorial-body text-label-15 font-medium transition-colors duration-state-change';
+          listBtn.setAttribute('aria-pressed', 'true');
+          cardsBtn.className = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-sm text-espresso-muted dark:text-dark-on-surface-variant hover:text-espresso-ink dark:hover:text-dark-on-surface font-editorial-body text-label-15 font-medium transition-colors duration-state-change';
+          cardsBtn.setAttribute('aria-pressed', 'false');
+        } else {
+          container.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7 items-stretch';
+          cards.forEach(function (card) {
+            card.classList.remove('md:flex-row');
+            card.classList.add('flex-col');
+            var imgWrap = card.firstElementChild;
+            if (imgWrap) {
+              imgWrap.classList.remove('md:w-72', 'h-52', 'md:h-auto');
+              imgWrap.classList.add('w-full', 'aspect-[16/10]');
+            }
+          });
+          cardsBtn.className = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-sm bg-terracotta text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary font-editorial-body text-label-15 font-medium transition-colors duration-state-change';
+          cardsBtn.setAttribute('aria-pressed', 'true');
+          listBtn.className = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-sm text-espresso-muted dark:text-dark-on-surface-variant hover:text-espresso-ink dark:hover:text-dark-on-surface font-editorial-body text-label-15 font-medium transition-colors duration-state-change';
+          listBtn.setAttribute('aria-pressed', 'false');
+        }
+      }
+
+      if (cardsBtn && listBtn) {
+        cardsBtn.addEventListener('click', function () { setView('cards'); });
+        listBtn.addEventListener('click', function () { setView('list'); });
+      }
+
+      // Filter form
+      var filterForm = document.getElementById('filter-form');
+      var clearBtn = document.getElementById('clear-filters');
+      var resultCount = document.getElementById('result-count');
+
+      function applyFilters() {
+        var kw = (document.getElementById('filter-keyword').value || '').toLowerCase().trim();
+        var del = document.getElementById('filter-delivery').value;
+        var crs = document.getElementById('filter-course').value;
+        var freeOnly = document.getElementById('filter-free-seats').checked;
+        var visible = 0;
+
+        cards.forEach(function (card) {
+          var title = (card.getAttribute('data-title') || '').toLowerCase();
+          var text = card.textContent.toLowerCase();
+          var cardDel = card.getAttribute('data-delivery');
+          var cardCrs = card.getAttribute('data-course');
+          var seats = parseInt(card.getAttribute('data-seats') || '0', 10);
+
+          var matchKw = !kw || title.indexOf(kw) !== -1 || text.indexOf(kw) !== -1;
+          var matchDel = del === 'all' || cardDel === del;
+          var matchCrs = crs === 'all' || cardCrs === crs;
+          var matchSeats = !freeOnly || seats > 0;
+
+          if (matchKw && matchDel && matchCrs && matchSeats) {
+            card.removeAttribute('hidden');
+            visible += 1;
+          } else {
+            card.setAttribute('hidden', '');
+          }
+        });
+
+        if (resultCount) {
+          resultCount.innerHTML = 'Showing <span class="font-semibold text-espresso-ink dark:text-dark-on-surface">' + visible + '</span> of <span class="font-semibold text-espresso-ink dark:text-dark-on-surface">12</span> sessions';
+        }
+      }
+
+      if (filterForm) {
+        filterForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          applyFilters();
+        });
+      }
+
+      if (clearBtn) {
+        clearBtn.addEventListener('click', function () {
+          document.getElementById('filter-keyword').value = '';
+          document.getElementById('filter-delivery').value = 'all';
+          document.getElementById('filter-course').value = 'all';
+          document.getElementById('filter-from').value = '2026-05-01';
+          document.getElementById('filter-to').value = '2026-06-30';
+          document.getElementById('filter-free-seats').checked = false;
+          applyFilters();
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

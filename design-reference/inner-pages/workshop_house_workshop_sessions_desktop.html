@@ -1,0 +1,695 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Workshop Sessions — Workshop House</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warm-cream': '#FDF8F1',
+        'soft-peach': '#F5DED2',
+        'dusty-rose': '#D9A7A0',
+        'sage-green': '#A8B5A0',
+        'muted-lavender': '#C5B9D6',
+        'terracotta': '#B8441F',
+        'deep-brown': '#3F2E1E',
+        'light-surface': '#FDF8F1',
+        'light-surface-container-low': '#F5F0E9',
+        'light-surface-container': '#F5DED2',
+        'light-surface-container-high': '#FFEDE5',
+        'light-on-surface': '#3F2E1E',
+        'light-on-surface-variant': '#564332',
+        'light-primary': '#B8441F',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#FFDBD1',
+        'light-on-primary-container': '#5F1600',
+        'light-secondary': '#A8B5A0',
+        'light-on-secondary': '#141E10',
+        'light-secondary-container': '#E8F5DE',
+        'light-on-secondary-container': '#283324',
+        'light-tertiary': '#D9A7A0',
+        'light-on-tertiary': '#301310',
+        'light-tertiary-container': '#FFEDEA',
+        'light-on-tertiary-container': '#482723',
+        'light-lavender-surface': '#C5B9D6',
+        'light-on-lavender-surface': '#1F182D',
+        'light-outline': '#6F5A48',
+        'light-outline-variant': '#DDC2AB',
+        'dark-surface': '#27180A',
+        'dark-surface-container-low': '#332315',
+        'dark-surface-container': '#3E2D1D',
+        'dark-surface-container-high': '#4A3726',
+        'dark-on-surface': '#FDF8F1',
+        'dark-on-surface-variant': '#DDC2AB',
+        'dark-primary': '#EB6941',
+        'dark-on-primary': '#27180A',
+        'dark-primary-container': '#5F1600',
+        'dark-on-primary-container': '#FFDBD1',
+        'dark-secondary': '#A8B5A0',
+        'dark-on-secondary': '#141E10',
+        'dark-secondary-container': '#283324',
+        'dark-on-secondary-container': '#D9E7D0',
+        'dark-tertiary': '#D9A7A0',
+        'dark-on-tertiary': '#301310',
+        'dark-tertiary-container': '#482723',
+        'dark-on-tertiary-container': '#FFDAD5',
+        'dark-lavender-surface': '#C5B9D6',
+        'dark-on-lavender-surface': '#1F182D',
+        'dark-outline': '#A58C77',
+        'dark-outline-variant': '#564332',
+        'editorial-white': '#FFFCF7',
+        'editorial-surface': '#FFFFFF',
+        'editorial-surface-soft': '#F8F2E9',
+        'editorial-border': '#E6DDD2',
+        'espresso-ink': '#3B241B',
+        'espresso-muted': '#6A5349',
+        'soft-sage': '#6F8F72',
+        'soft-sage-tint': '#EDF3ED',
+        'soft-sage-ink': '#2A432C',
+        'terracotta-tint': '#FBECE7',
+        'terracotta-ink': '#8A2B0D',
+        'neutral-pill': '#F2ECE4',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Crimson Pro"', 'sans-serif'],
+        'headline': ['"Crimson Pro"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'editorial-headline': ['"Playfair Display"', 'Georgia', 'serif'],
+        'editorial-body': ['"Inter"', 'system-ui', 'sans-serif'],
+      },
+      fontSize: {
+        'display-xl': ['60px', { lineHeight: '64px', letterSpacing: '-1.0px', fontWeight: '500' }],
+        'display-xl-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-0.75px', fontWeight: '500' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '500' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.4px', fontWeight: '500' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'title-lg': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-15': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-15': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '180ms',
+        'surface-enter': '300ms',
+        'surface-exit': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'surface-exit': 'ease-in',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,500;0,600;1,400&amp;family=Commissioner:wght@400;500;600&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+  </style>
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('wh-theme') === 'dark') document.documentElement.classList.add('dark');
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body class="bg-light-surface text-light-on-surface dark:bg-dark-surface dark:text-dark-on-surface font-body antialiased transition-colors duration-surface-enter ease-surface-enter">
+
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Global Full-Width Header (Shell Parity) -->
+    <header class="w-full sticky top-0 z-40 bg-light-surface dark:bg-dark-surface border-b border-light-outline-variant dark:border-dark-outline-variant">
+      <div class="w-full max-w-[1440px] mx-auto px-6 md:px-page-margin h-16 flex items-center justify-between gap-4">
+        <a href="../workshop-house-home/WorkshopHouseHome.html" class="inline-flex items-center gap-3 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+          <span class="w-9 h-9 rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center text-light-primary dark:text-dark-primary" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 10.5L12 4l9 6.5"></path>
+              <path d="M6.5 11.5v7.5a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-7.5"></path>
+              <path d="M9.5 20v-4.5a2.5 2.5 0 0 1 5 0V20"></path>
+            </svg>
+          </span>
+          <span class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">Workshop House</span>
+        </a>
+
+        <nav aria-label="Primary" class="hidden md:flex items-center gap-8">
+          <a href="../workshop-house-home/WorkshopHouseHome.html" class="font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface py-1" data-design-text-token="label-lg">Home</a>
+          <a href="#top" aria-current="page" class="font-label text-label-lg text-light-primary dark:text-dark-primary border-b-2 border-light-primary dark:border-dark-primary py-1" data-design-text-token="label-lg">Workshops</a>
+          <a href="../workshop-house-community/WorkshopHouseCommunityDesktop.html" class="font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface py-1" data-design-text-token="label-lg">Community</a>
+          <a href="../workshop-house-about/WorkshopHouseAboutDesktop.html" class="font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface py-1" data-design-text-token="label-lg">About</a>
+        </nav>
+
+        <div class="flex items-center gap-3">
+          <button id="theme-toggle" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Switch to dark theme" aria-pressed="false" class="inline-flex items-center justify-center w-10 h-10 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span id="theme-icon" class="material-symbols-outlined text-[20px]" aria-hidden="true">dark_mode</span>
+          </button>
+
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="hidden sm:inline-flex items-center justify-center gap-2 px-5 py-2 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Sign In</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-full focus:bg-light-primary focus:text-light-on-primary font-label text-label-md">Skip to main content</a>
+
+    <main id="main-content" class="flex-1 w-full">
+
+      <!-- Section 1: Hero / Page Introduction -->
+      <section class="w-full max-w-[1440px] mx-auto px-6 md:px-page-margin pt-12 pb-8 flex flex-col gap-4">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <span class="font-label text-label-sm text-light-outline dark:text-dark-outline" data-design-text-token="label-sm">DISCOVER &amp; CREATE</span>
+          <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-light-secondary-container text-light-on-secondary-container dark:bg-dark-secondary-container dark:text-dark-on-secondary-container font-label text-label-sm tabular-nums" data-design-text-token="label-sm">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">event_available</span>
+            <span>4 workshop sessions available</span>
+          </span>
+        </div>
+
+        <h1 class="font-display text-display-xl text-light-on-surface dark:text-dark-on-surface text-balance max-w-3xl" data-design-text-token="display-xl">Find your next creative workshop.</h1>
+        <p class="font-body text-body-lg text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-2xl text-pretty" data-design-text-token="body-lg">Explore hands-on sessions, learn new skills and make something wonderful.</p>
+      </section>
+
+      <!-- Section 2: Lightweight Search and Filter Panel -->
+      <section aria-label="Search and filter workshops" class="w-full max-w-[1440px] mx-auto px-6 md:px-page-margin pb-8">
+        <form id="workshop-filter-form" class="p-6 rounded-xl bg-white dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant shadow-[0_8px_24px_-12px_rgba(63,46,30,0.08)] flex flex-col gap-5">
+          <!-- Row 1: Full-width keyword search -->
+          <div class="flex flex-col gap-1.5">
+            <label for="search-keyword" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Search workshops</label>
+            <div class="relative">
+              <span class="material-symbols-outlined text-[20px] text-light-outline dark:text-dark-outline absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+              <input id="search-keyword" type="search" placeholder="Search by craft, workshop title, or trainer..." class="w-full pl-11 pr-4 py-2.5 rounded-lg bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-body text-body-md focus:outline-none focus:ring-2 focus:ring-light-primary focus:border-light-primary">
+            </div>
+          </div>
+
+          <!-- Row 2: Delivery method & Category -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="flex flex-col gap-1.5">
+              <label for="filter-delivery" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Delivery method</label>
+              <select id="filter-delivery" class="w-full px-3.5 py-2.5 rounded-lg bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-body text-body-md focus:outline-none focus:ring-2 focus:ring-light-primary focus:border-light-primary">
+                <option value="all">All delivery methods</option>
+                <option value="in-person">In person</option>
+                <option value="online">Online</option>
+              </select>
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label for="filter-category" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Workshop category</label>
+              <select id="filter-category" class="w-full px-3.5 py-2.5 rounded-lg bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-body text-body-md focus:outline-none focus:ring-2 focus:ring-light-primary focus:border-light-primary">
+                <option value="all">All categories</option>
+                <option value="knitting">Fiber &amp; Knitting</option>
+                <option value="glass">Stained Glass</option>
+                <option value="painting">Painting &amp; Print</option>
+                <option value="ceramics">Ceramics</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Row 3: From & To Date Pickers -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="flex flex-col gap-1.5">
+              <label for="filter-date-from" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">From date</label>
+              <input id="filter-date-from" type="date" value="2026-12-20" class="w-full px-3.5 py-2.5 rounded-lg bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-body text-body-md tabular-nums focus:outline-none focus:ring-2 focus:ring-light-primary focus:border-light-primary">
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label for="filter-date-to" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">To date</label>
+              <input id="filter-date-to" type="date" value="2027-01-15" class="w-full px-3.5 py-2.5 rounded-lg bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-body text-body-md tabular-nums focus:outline-none focus:ring-2 focus:ring-light-primary focus:border-light-primary">
+            </div>
+          </div>
+
+          <!-- Bottom Row: Availability toggle + Actions -->
+          <div class="pt-4 border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-wrap items-center justify-between gap-4">
+            <label for="available-only-toggle" class="inline-flex items-center gap-3 cursor-pointer select-none">
+              <input id="available-only-toggle" type="checkbox" class="w-5 h-5 rounded-sm border-light-outline text-light-primary focus:ring-2 focus:ring-light-primary">
+              <span class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="body-md">Only show sessions with available seats</span>
+            </label>
+
+            <div class="flex items-center gap-3">
+              <button id="clear-filters-btn" type="reset" class="px-4 py-2.5 rounded-full font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary" data-design-text-token="label-md">
+                Clear Filters
+              </button>
+
+              <button id="apply-filters-btn" type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary hover:opacity-90 transition-opacity duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">tune</span>
+                <span class="font-label text-label-lg" data-design-text-token="label-lg">Apply Filters</span>
+              </button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <!-- Section 3: Results Toolbar -->
+      <section aria-label="Workshop results controls" class="w-full max-w-[1440px] mx-auto px-6 md:px-page-margin pb-6">
+        <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-light-outline-variant dark:border-dark-outline-variant">
+          <p id="matching-count" class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="body-md">Showing 6 matching sessions</p>
+
+          <div class="flex flex-wrap items-center gap-4">
+            <div class="inline-flex items-center gap-2">
+              <label for="sort-sessions" class="font-label text-label-sm text-light-outline dark:text-dark-outline" data-design-text-token="label-sm">SORT BY</label>
+              <select id="sort-sessions" class="px-3 py-1.5 rounded-lg bg-white dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-label text-label-md focus:outline-none focus:ring-2 focus:ring-light-primary">
+                <option value="soonest">Soonest first</option>
+                <option value="seats">Most seats available</option>
+                <option value="title">Title A–Z</option>
+              </select>
+            </div>
+
+            <div role="group" aria-label="Results view mode" class="inline-flex items-center p-1 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+              <button id="cards-view-btn" type="button" aria-pressed="true" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary font-label text-label-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary" data-design-text-token="label-sm">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">grid_view</span>
+                <span>Cards</span>
+              </button>
+              <button id="list-view-btn" type="button" aria-pressed="false" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface font-label text-label-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary" data-design-text-token="label-sm">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">view_list</span>
+                <span>List</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 4: Workshop Cards Grid (3-col Desktop, 2-col Tablet, 1-col Mobile) -->
+      <section aria-label="Workshop sessions" class="w-full max-w-[1440px] mx-auto px-6 md:px-page-margin pb-12">
+        <div id="sessions-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
+
+          <!-- Card 1: Chunky Knitting for Beginners (Available - Sage Green) -->
+          <article class="session-card h-full rounded-xl overflow-hidden bg-white dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant shadow-[0_8px_24px_-12px_rgba(63,46,30,0.08)] hover:shadow-[0_12px_28px_-10px_rgba(63,46,30,0.14)] transition-shadow duration-state-change flex flex-col" data-delivery="in-person" data-category="knitting" data-available="true">
+            <div class="relative aspect-video overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCU60Nk_jIngEFIziRDfBfUT18odBgfoWjhvd5ppGlZdf1ywt4rhRjWSpCVx9xdid8mCStXRooTAwyDrGUMLL4e4-amdc9N77VzPqC7Bi9l8-fdOCwoKglv0h8CJpnOMbMa2LCZ87gN6A9bJWy9BgvbWqVOw7WPoO_6kECbrJq3W5nFLroxu2rQgbHKCWPLJCULXIZTfwQzaM4PiicixeNtXZqLFMdt_Q6MziWuC7ymOlqeYSy25z0mZzkNYDlMNnvyaj0" alt="Cozy knitting workspace with chunky wool yarn, wooden needles, and handmade textile projects" class="w-full h-full object-cover">
+              <span class="absolute top-3 right-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container border border-light-outline-variant font-label text-label-sm" data-design-text-token="label-sm">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">check_circle</span>
+                <span>Available</span>
+              </span>
+            </div>
+            <div class="p-6 flex-1 flex flex-col justify-between gap-5">
+              <div class="flex flex-col gap-2.5">
+                <h2 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">Chunky Knitting for Beginners</h2>
+                <p class="font-body text-body-sm text-light-on-primary-container dark:text-dark-primary tabular-nums inline-flex items-center gap-1.5" data-design-text-token="body-sm">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">calendar_today</span>
+                  <span>December 20, 2026 · 13:33–17:33</span>
+                </p>
+                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant inline-flex items-center gap-1.5" data-design-text-token="body-sm">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">location_on</span>
+                  <span>In person · Studio A</span>
+                </p>
+                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant inline-flex items-center gap-1.5" data-design-text-token="body-sm">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">person</span>
+                  <span>Trainer: Alice Trainer</span>
+                </p>
+              </div>
+
+              <div class="flex flex-col gap-3 pt-4 border-t border-light-outline-variant dark:border-dark-outline-variant">
+                <div class="flex flex-col gap-1.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-label text-label-sm text-light-on-secondary-container dark:text-dark-on-secondary-container tabular-nums" data-design-text-token="label-sm">8 of 10 seats available</span>
+                    <span class="font-label text-label-sm text-light-on-secondary-container dark:text-dark-on-secondary-container" data-design-text-token="label-sm">Open</span>
+                  </div>
+                  <div class="w-full h-1.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container overflow-hidden" aria-hidden="true">
+                    <div class="h-full w-4/5 rounded-full bg-light-secondary"></div>
+                  </div>
+                </div>
+
+                <a href="#workshop-details" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary hover:opacity-90 transition-opacity duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+                  <span class="font-label text-label-md" data-design-text-token="label-md">View Details</span>
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 2: Stained Glass Suncatchers (Almost Full - Warm Amber) -->
+          <article class="session-card h-full rounded-xl overflow-hidden bg-white dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant shadow-[0_8px_24px_-12px_rgba(63,46,30,0.08)] hover:shadow-[0_12px_28px_-10px_rgba(63,46,30,0.14)] transition-shadow duration-state-change flex flex-col" data-delivery="in-person" data-category="glass" data-available="true">
+            <div class="relative aspect-video overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBjzN_mrHTB-mHrDTBJ-09A_zJl92Y37ocvjinYqgf766WX2jwC_PnvNAG2n5-gise13Rw7W0Pm8FXWXuoKoGaCLkaZ4GssbWDKw_eUo79HEyH7Ty5ELiGCpb1lFMLZQCGAW6ZgovmVd-qtDAE31sKXvDg01GFx7B70443eT1TCTnzmMWYGVWwN6qwIT0WF40I061-J-rQdfw-eZas46VpaAWHBkeMgpYaZ9L2mgRE3BC6e8_uiiv1EUbgusR8cuyvAoILAsw" alt="Colorful stained glass pieces and handmade glass suncatcher with sunlight passing through glass" class="w-full h-full object-cover">
+              <span class="absolute top-3 right-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-primary-container text-light-on-primary-container border border-light-outline-variant font-label text-label-sm" data-design-text-token="label-sm">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">schedule</span>
+                <span>Almost Full</span>
+              </span>
+            </div>
+            <div class="p-6 flex-1 flex flex-col justify-between gap-5">
+              <div class="flex flex-col gap-2.5">
+                <h2 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">Stained Glass Suncatchers</h2>
+                <p class="font-body text-body-sm text-light-on-primary-container dark:text-dark-primary tabular-nums inline-flex items-center gap-1.5" data-design-text-token="body-sm">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">calendar_today</span>
+                  <span>December 22, 2026 · 14:00–17:00</span>
+                </p>
+                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant inline-flex items-center gap-1.5" data-design-text-token="body-sm">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">location_on</span>
+                  <span>In person · Glass Bench</span>
+                </p>
+                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant inline-flex items-center gap-1.5" data-design-text-token="body-sm">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">person</span>
+                  <span>Trainer: Bob Trainer</span>
+                </p>
+              </div>
+
+              <div class="flex flex-col gap-3 pt-4 border-t border-light-outline-variant dark:border-dark-outline-variant">
+                <div class="flex flex-col gap-1.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-label text-label-sm text-light-on-primary-container dark:text-dark-on-primary-container tabular-nums" data-design-text-token="label-sm">2 of 8 seats available</span>
+                    <span class="font-label text-label-sm text-light-on-primary-container dark:text-dark-on-primary-container" data-design-text-token="label-sm">Filling fast</span>
+                  </div>
+                  <div class="w-full h-1.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container overflow-hidden" aria-hidden="true">
+                    <div class="h-full w-1/4 rounded-full bg-light-primary"></div>
+                  </div>
+                </div>
+
+                <a href="#workshop-details" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary hover:opacity-90 transition-opacity duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+                  <span class="font-label text-label-md" data-design-text-token="label-md">View Details</span>
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 3: Canvas Painting Workshop (Available - Sage Green) -->
+          <article class="session-card h-full rounded-xl overflow-hidden bg-white dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant shadow-[0_8px_24px_-12px_rgba(63,46,30,0.08)] hover:shadow-[0_12px_28px_-10px_rgba(63,46,30,0.14)] transition-shadow duration-state-change flex flex-col" data-delivery="in-person" data-category="painting" data-available="true">
+            <div class="relative aspect-video overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBGaPru32x3hDtD6QSCG5-qc36xpY0xcSYR4mgGHR-hVGu7f461xVTLh3QXMmV0kgkPkjbhhZTfuQDZ3FP7J9-qt4NYNQtTl5N9Ygyy9B28EzXYF9AoKvZmOXdWBPPgCF2SL-GphiNMkYHJLmJmzluMo_BOHvCe5hlscgnxsE5c7IGs41mDxIYszbq3Mq-0ebzcQ-eCLTBHgKkdMoff3gTkO0zyshuTsHYguBvSYjzaUfsvRKTycRJ_ifGS9-0" alt="Inviting painting studio table with paper canvases, brushes, and warm natural lighting" class="w-full h-full object-cover">
+              <span class="absolute top-3 right-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container border border-light-outline-variant font-label text-label-sm" data-design-text-token="label-sm">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">check_circle</span>
+                <span>Available</span>
+              </span>
+            </div>
+            <div class="p-6 flex-1 flex flex-col justify-between gap-5">
+              <div class="flex flex-col gap-2.5">
+                <h2 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">Canvas Painting Workshop</h2>
+                <p class="font-body text-body-sm text-light-on-primary-container dark:text-dark-primary tabular-nums inline-flex items-center gap-1.5" data-design-text-token="body-sm">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">calendar_today</span>
+                  <span>December 24, 2026 · 10:30–13:00</span>
+                </p>
+                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant inline-flex items-center gap-1.5" data-design-text-token="body-sm">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">location_on</span>
+                  <span>In person · North Studio</span>
+                </p>
+                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant inline-flex items-center gap-1.5" data-design-text-token="body-sm">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">person</span>
+                  <span>Trainer: Clara Lin</span>
+                </p>
+              </div>
+
+              <div class="flex flex-col gap-3 pt-4 border-t border-light-outline-variant dark:border-dark-outline-variant">
+                <div class="flex flex-col gap-1.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-label text-label-sm text-light-on-secondary-container dark:text-dark-on-secondary-container tabular-nums" data-design-text-token="label-sm">6 of 12 seats available</span>
+                    <span class="font-label text-label-sm text-light-on-secondary-container dark:text-dark-on-secondary-container" data-design-text-token="label-sm">Open</span>
+                  </div>
+                  <div class="w-full h-1.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container overflow-hidden" aria-hidden="true">
+                    <div class="h-full w-1/2 rounded-full bg-light-secondary"></div>
+                  </div>
+                </div>
+
+                <a href="#workshop-details" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary hover:opacity-90 transition-opacity duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+                  <span class="font-label text-label-md" data-design-text-token="label-md">View Details</span>
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 4: Wheel-Thrown Stoneware (Full - Muted Terracotta) -->
+          <article class="session-card h-full rounded-xl overflow-hidden bg-white dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant shadow-[0_8px_24px_-12px_rgba(63,46,30,0.08)] hover:shadow-[0_12px_28px_-10px_rgba(63,46,30,0.14)] transition-shadow duration-state-change flex flex-col" data-delivery="in-person" data-category="ceramics" data-available="false">
+            <div class="relative aspect-video overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDg77JsMVBD0y8wG807xze_jbPHk1vsuQw8JiUKc4Hgby3ylDOoRVl3Aj0FAVRgAkje8kqeVl8xrQsIlS8j2PDzxiwkk0u95dkGfYmBzubMTkfORhL9Dx6zyuslHqM31ZofG-_mWVFsDCY0SVnzAkcR1C7rTjjbOx36ExdtSXHmkG8DV9XOaYTt_UnMlAtIV-uBRF_Be1qOhG6WvGxYIYV5voh3Ceyo7xUalo-MnqYkEEH2sCC2zWZlvfo6V05lEdAd5w" alt="Hands shaping wet stoneware clay on a pottery wheel in warm studio light" class="w-full h-full object-cover">
+              <span class="absolute top-3 right-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-tertiary-container text-light-on-tertiary-container border border-light-outline-variant font-label text-label-sm" data-design-text-token="label-sm">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">event_busy</span>
+                <span>Full</span>
+              </span>
+            </div>
+            <div class="p-6 flex-1 flex flex-col justify-between gap-5">
+              <div class="flex flex-col gap-2.5">
+                <h2 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">Wheel-Thrown Stoneware</h2>
+                <p class="font-body text-body-sm text-light-on-primary-container dark:text-dark-primary tabular-nums inline-flex items-center gap-1.5" data-design-text-token="body-sm">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">calendar_today</span>
+                  <span>December 27, 2026 · 18:00–20:30</span>
+                </p>
+                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant inline-flex items-center gap-1.5" data-design-text-token="body-sm">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">location_on</span>
+                  <span>In person · Kiln Room</span>
+                </p>
+                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant inline-flex items-center gap-1.5" data-design-text-token="body-sm">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">person</span>
+                  <span>Trainer: Mateo Vance</span>
+                </p>
+              </div>
+
+              <div class="flex flex-col gap-3 pt-4 border-t border-light-outline-variant dark:border-dark-outline-variant">
+                <div class="flex flex-col gap-1.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-label text-label-sm text-light-on-tertiary-container dark:text-dark-on-tertiary-container tabular-nums" data-design-text-token="label-sm">0 of 8 seats available</span>
+                    <span class="font-label text-label-sm text-light-on-tertiary-container dark:text-dark-on-tertiary-container" data-design-text-token="label-sm">Full</span>
+                  </div>
+                  <div class="w-full h-1.5 rounded-full bg-light-tertiary-container dark:bg-dark-tertiary-container overflow-hidden" aria-hidden="true"></div>
+                </div>
+
+                <a href="#workshop-details" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+                  <span class="font-label text-label-md" data-design-text-token="label-md">View Details</span>
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 5: Botanical Linocut Prints (Available - Online) -->
+          <article class="session-card h-full rounded-xl overflow-hidden bg-white dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant shadow-[0_8px_24px_-12px_rgba(63,46,30,0.08)] hover:shadow-[0_12px_28px_-10px_rgba(63,46,30,0.14)] transition-shadow duration-state-change flex flex-col" data-delivery="online" data-category="painting" data-available="true">
+            <div class="relative aspect-video overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDkhhz89Ebl9cwQ_KJDJBsqLt2vVYYRNmhWluJOZxIrvEFsyrYsWZ_UI_DPxyDJDDcpGeQhhrXjswlm6h4zA7sssXd6EOWhRuGKfaJtaZHiiwFDssAdU6ryov9uye9Kj5Xu1uZYqJ6MnZv6rEnyerGUHbfz7MrQ7Am1gm5X-ZIP8BiOtpNkwgKVrtZiyzOGFacPS91Pu0Ou6TeAKT-plmt7ZZ10UDH2cdRYNVVP2DstCoyfqe3tRU3p180cALiDhdJP" alt="Carved linoleum blocks, ink brayer, and botanical prints on a studio table" class="w-full h-full object-cover">
+              <span class="absolute top-3 right-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container border border-light-outline-variant font-label text-label-sm" data-design-text-token="label-sm">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">check_circle</span>
+                <span>Available</span>
+              </span>
+            </div>
+            <div class="p-6 flex-1 flex flex-col justify-between gap-5">
+              <div class="flex flex-col gap-2.5">
+                <h2 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">Botanical Linocut Prints</h2>
+                <p class="font-body text-body-sm text-light-on-primary-container dark:text-dark-primary tabular-nums inline-flex items-center gap-1.5" data-design-text-token="body-sm">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">calendar_today</span>
+                  <span>December 29, 2026 · 11:00–14:00</span>
+                </p>
+                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant inline-flex items-center gap-1.5" data-design-text-token="body-sm">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">videocam</span>
+                  <span>Online · Live Video Room</span>
+                </p>
+                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant inline-flex items-center gap-1.5" data-design-text-token="body-sm">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">person</span>
+                  <span>Trainer: Priya Nair</span>
+                </p>
+              </div>
+
+              <div class="flex flex-col gap-3 pt-4 border-t border-light-outline-variant dark:border-dark-outline-variant">
+                <div class="flex flex-col gap-1.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-label text-label-sm text-light-on-secondary-container dark:text-dark-on-secondary-container tabular-nums" data-design-text-token="label-sm">7 of 12 seats available</span>
+                    <span class="font-label text-label-sm text-light-on-secondary-container dark:text-dark-on-secondary-container" data-design-text-token="label-sm">Open</span>
+                  </div>
+                  <div class="w-full h-1.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container overflow-hidden" aria-hidden="true">
+                    <div class="h-full w-3/5 rounded-full bg-light-secondary"></div>
+                  </div>
+                </div>
+
+                <a href="#workshop-details" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary hover:opacity-90 transition-opacity duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+                  <span class="font-label text-label-md" data-design-text-token="label-md">View Details</span>
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 6: Natural Indigo Shibori (Full - Online) -->
+          <article class="session-card h-full rounded-xl overflow-hidden bg-white dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant shadow-[0_8px_24px_-12px_rgba(63,46,30,0.08)] hover:shadow-[0_12px_28px_-10px_rgba(63,46,30,0.14)] transition-shadow duration-state-change flex flex-col" data-delivery="online" data-category="knitting" data-available="false">
+            <div class="relative aspect-video overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBsyaGssVK8rn4CPq-91gek8UA-G9A2xEHIPjtrcYYTIDbw3t6gBsjqBnWdMY2n5pkBK51SgjWsEwhpcmKnj0SrLI_s-dQsel-3hhq-OX564C-VU1j6TcKb1lONMn-VFY5bWNPVU4o7fXmyCcuXohsmwqqFbrsWLX5f9jvl0C3lf1rMRCfjq5EsR8zRvfVPV9hQ_1zwhdioTL712sWjlq183TXZH6KT3D__0sC6z1aRsFaljqUIthy46xsRAf1BIv73aXU" alt="Indigo dyed linen textiles hanging in natural daylight" class="w-full h-full object-cover">
+              <span class="absolute top-3 right-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-tertiary-container text-light-on-tertiary-container border border-light-outline-variant font-label text-label-sm" data-design-text-token="label-sm">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">event_busy</span>
+                <span>Full</span>
+              </span>
+            </div>
+            <div class="p-6 flex-1 flex flex-col justify-between gap-5">
+              <div class="flex flex-col gap-2.5">
+                <h2 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">Natural Indigo Shibori</h2>
+                <p class="font-body text-body-sm text-light-on-primary-container dark:text-dark-primary tabular-nums inline-flex items-center gap-1.5" data-design-text-token="body-sm">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">calendar_today</span>
+                  <span>January 3, 2027 · 15:00–18:00</span>
+                </p>
+                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant inline-flex items-center gap-1.5" data-design-text-token="body-sm">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">videocam</span>
+                  <span>Online · Live Video Room</span>
+                </p>
+                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant inline-flex items-center gap-1.5" data-design-text-token="body-sm">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">person</span>
+                  <span>Trainer: Hana Sato</span>
+                </p>
+              </div>
+
+              <div class="flex flex-col gap-3 pt-4 border-t border-light-outline-variant dark:border-dark-outline-variant">
+                <div class="flex flex-col gap-1.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-label text-label-sm text-light-on-tertiary-container dark:text-dark-on-tertiary-container tabular-nums" data-design-text-token="label-sm">0 of 10 seats available</span>
+                    <span class="font-label text-label-sm text-light-on-tertiary-container dark:text-dark-on-tertiary-container" data-design-text-token="label-sm">Full</span>
+                  </div>
+                  <div class="w-full h-1.5 rounded-full bg-light-tertiary-container dark:bg-dark-tertiary-container overflow-hidden" aria-hidden="true"></div>
+                </div>
+
+                <a href="#workshop-details" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+                  <span class="font-label text-label-md" data-design-text-token="label-md">View Details</span>
+                </a>
+              </div>
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- Section 5: Pagination -->
+      <section aria-label="Pagination" class="w-full max-w-[1440px] mx-auto px-6 md:px-page-margin pb-16">
+        <nav class="pt-6 border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-wrap items-center justify-between gap-4">
+          <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="body-sm">Showing 1–6 of 12 sessions</p>
+
+          <div class="flex items-center gap-2">
+            <button type="button" disabled class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface-variant dark:text-dark-on-surface-variant cursor-not-allowed font-label text-label-md" data-design-text-token="label-md">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+              <span>Previous</span>
+            </button>
+
+            <span aria-current="page" class="w-9 h-9 rounded-full bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary inline-flex items-center justify-center font-label text-label-md tabular-nums" data-design-text-token="label-md">1</span>
+            <button type="button" class="w-9 h-9 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-white dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low font-label text-label-md tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary" data-design-text-token="label-md">2</button>
+
+            <button type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-white dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low font-label text-label-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary" data-design-text-token="label-md">
+              <span>Next</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+            </button>
+          </div>
+        </nav>
+      </section>
+
+    </main>
+
+    <!-- Global Footer -->
+    <footer class="w-full border-t border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low">
+      <div class="w-full max-w-[1440px] mx-auto px-6 md:px-page-margin py-10 flex flex-wrap items-center justify-between gap-8">
+        <div class="flex flex-col gap-1">
+          <span class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">Workshop House</span>
+          <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">418 Alder Street · Open Tue–Sun · hello@workshophouse.studio</p>
+        </div>
+        <nav aria-label="Footer navigation" class="flex items-center gap-6">
+          <a href="../workshop-house-home/WorkshopHouseHome.html" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-md">Home</a>
+          <a href="#top" class="font-label text-label-md text-light-primary dark:text-dark-primary" data-design-text-token="label-md">Workshops</a>
+          <a href="../workshop-house-community/WorkshopHouseCommunityDesktop.html" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-md">Community</a>
+          <a href="../workshop-house-about/WorkshopHouseAboutDesktop.html" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-md">About</a>
+        </nav>
+        <span class="font-body text-body-sm text-light-outline dark:text-dark-outline" data-design-text-token="body-sm">© 2026 Workshop House</span>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      var themeBtn = document.getElementById('theme-toggle');
+      var themeIcon = document.getElementById('theme-icon');
+      if (themeBtn) {
+        themeBtn.addEventListener('click', function () {
+          document.documentElement.classList.toggle('dark');
+          var isDark = document.documentElement.classList.contains('dark');
+          if (themeIcon) themeIcon.textContent = isDark ? 'light_mode' : 'dark_mode';
+          themeBtn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+          try { localStorage.setItem('wh-theme', isDark ? 'dark' : 'light'); } catch (e) {}
+        });
+      }
+
+      var form = document.getElementById('workshop-filter-form');
+      var cards = document.querySelectorAll('.session-card');
+      var countEl = document.getElementById('matching-count');
+
+      function applyFilters() {
+        var keyword = (document.getElementById('search-keyword').value || '').toLowerCase();
+        var delivery = document.getElementById('filter-delivery').value;
+        var category = document.getElementById('filter-category').value;
+        var availableOnly = document.getElementById('available-only-toggle').checked;
+        var visible = 0;
+
+        cards.forEach(function (card) {
+          var text = card.textContent.toLowerCase();
+          var cardDelivery = card.getAttribute('data-delivery');
+          var cardCat = card.getAttribute('data-category');
+          var cardAvail = card.getAttribute('data-available') === 'true';
+
+          var match = (!keyword || text.indexOf(keyword) !== -1)
+            && (delivery === 'all' || cardDelivery === delivery)
+            && (category === 'all' || cardCat === category)
+            && (!availableOnly || cardAvail);
+
+          card.classList.toggle('hidden', !match);
+          if (match) visible++;
+        });
+
+        if (countEl) {
+          countEl.textContent = 'Showing ' + visible + ' matching session' + (visible === 1 ? '' : 's');
+        }
+      }
+
+      if (form) {
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          applyFilters();
+        });
+        form.addEventListener('reset', function () {
+          setTimeout(applyFilters, 0);
+        });
+      }
+
+      var cardsBtn = document.getElementById('cards-view-btn');
+      var listBtn = document.getElementById('list-view-btn');
+      var container = document.getElementById('sessions-container');
+      if (cardsBtn && listBtn && container) {
+        cardsBtn.addEventListener('click', function () {
+          container.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch';
+          cardsBtn.setAttribute('aria-pressed', 'true');
+          listBtn.setAttribute('aria-pressed', 'false');
+        });
+        listBtn.addEventListener('click', function () {
+          container.className = 'grid grid-cols-1 gap-4';
+          listBtn.setAttribute('aria-pressed', 'true');
+          cardsBtn.setAttribute('aria-pressed', 'false');
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

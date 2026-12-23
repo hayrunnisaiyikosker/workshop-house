@@ -1,0 +1,263 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Access Forbidden — Workshop House</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warm-cream': '#FDF8F1',
+        'soft-peach': '#F5DED2',
+        'dusty-rose': '#D9A7A0',
+        'sage-green': '#A8B5A0',
+        'muted-lavender': '#C5B9D6',
+        'terracotta': '#B8441F',
+        'deep-brown': '#3F2E1E',
+        'light-surface': '#FDF8F1',
+        'light-surface-container-low': '#F5F0E9',
+        'light-surface-container': '#F5DED2',
+        'light-surface-container-high': '#FFEDE5',
+        'light-on-surface': '#3F2E1E',
+        'light-on-surface-variant': '#564332',
+        'light-primary': '#B8441F',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#FFDBD1',
+        'light-on-primary-container': '#5F1600',
+        'light-secondary': '#A8B5A0',
+        'light-on-secondary': '#141E10',
+        'light-secondary-container': '#E8F5DE',
+        'light-on-secondary-container': '#283324',
+        'light-tertiary': '#D9A7A0',
+        'light-on-tertiary': '#301310',
+        'light-tertiary-container': '#FFEDEA',
+        'light-on-tertiary-container': '#482723',
+        'light-lavender-surface': '#C5B9D6',
+        'light-on-lavender-surface': '#1F182D',
+        'light-outline': '#6F5A48',
+        'light-outline-variant': '#DDC2AB',
+        'dark-surface': '#27180A',
+        'dark-surface-container-low': '#332315',
+        'dark-surface-container': '#3E2D1D',
+        'dark-surface-container-high': '#4A3726',
+        'dark-on-surface': '#FDF8F1',
+        'dark-on-surface-variant': '#DDC2AB',
+        'dark-primary': '#EB6941',
+        'dark-on-primary': '#27180A',
+        'dark-primary-container': '#5F1600',
+        'dark-on-primary-container': '#FFDBD1',
+        'dark-secondary': '#A8B5A0',
+        'dark-on-secondary': '#141E10',
+        'dark-secondary-container': '#283324',
+        'dark-on-secondary-container': '#D9E7D0',
+        'dark-tertiary': '#D9A7A0',
+        'dark-on-tertiary': '#301310',
+        'dark-tertiary-container': '#482723',
+        'dark-on-tertiary-container': '#FFDAD5',
+        'dark-lavender-surface': '#C5B9D6',
+        'dark-on-lavender-surface': '#1F182D',
+        'dark-outline': '#A58C77',
+        'dark-outline-variant': '#564332',
+        'editorial-white': '#FFFCF7',
+        'editorial-surface': '#FFFFFF',
+        'editorial-surface-soft': '#F8F2E9',
+        'editorial-border': '#E6DDD2',
+        'espresso-ink': '#3B241B',
+        'espresso-muted': '#6A5349',
+        'soft-sage': '#6F8F72',
+        'soft-sage-tint': '#EDF3ED',
+        'soft-sage-ink': '#2A432C',
+        'terracotta-tint': '#FBECE7',
+        'terracotta-ink': '#8A2B0D',
+        'neutral-pill': '#F2ECE4',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Crimson Pro"', 'sans-serif'],
+        'headline': ['"Crimson Pro"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'editorial-headline': ['"Playfair Display"', 'Georgia', 'serif'],
+        'editorial-body': ['"Inter"', 'system-ui', 'sans-serif'],
+      },
+      fontSize: {
+        'display-xl': ['60px', { lineHeight: '64px', letterSpacing: '-1.0px', fontWeight: '500' }],
+        'display-xl-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-0.75px', fontWeight: '500' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '500' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.4px', fontWeight: '500' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'title-lg': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-15': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-15': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '180ms',
+        'surface-enter': '300ms',
+        'surface-exit': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'surface-exit': 'ease-in',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,500;0,600;1,400&amp;family=Commissioner:wght@400;500;600&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+  </style>
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('wh-theme') === 'dark') document.documentElement.classList.add('dark');
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body class="bg-light-surface text-light-on-surface dark:bg-dark-surface dark:text-dark-on-surface font-body antialiased transition-colors duration-surface-enter ease-surface-enter">
+
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Global Full-Width Header (Shell Parity) -->
+    <header class="w-full sticky top-0 z-40 bg-light-surface dark:bg-dark-surface border-b border-light-outline-variant dark:border-dark-outline-variant">
+      <div class="w-full max-w-[1440px] mx-auto px-6 md:px-page-margin h-16 flex items-center justify-between gap-4">
+        <a href="../workshop-house-home/WorkshopHouseHome.html" class="inline-flex items-center gap-3 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+          <span class="w-9 h-9 rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center text-light-primary dark:text-dark-primary" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 10.5L12 4l9 6.5"></path>
+              <path d="M6.5 11.5v7.5a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-7.5"></path>
+              <path d="M9.5 20v-4.5a2.5 2.5 0 0 1 5 0V20"></path>
+            </svg>
+          </span>
+          <span class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">Workshop House</span>
+        </a>
+
+        <nav aria-label="Primary" class="hidden md:flex items-center gap-8">
+          <a href="../workshop-house-home/WorkshopHouseHome.html" class="font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface py-1" data-design-text-token="label-lg">Home</a>
+          <a href="../workshop-house-workshops/WorkshopHouseWorkshopsDesktop.html" class="font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface py-1" data-design-text-token="label-lg">Workshops</a>
+          <a href="../workshop-house-community/WorkshopHouseCommunityDesktop.html" class="font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface py-1" data-design-text-token="label-lg">Community</a>
+          <a href="../workshop-house-about/WorkshopHouseAboutDesktop.html" class="font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface py-1" data-design-text-token="label-lg">About</a>
+        </nav>
+
+        <div class="flex items-center gap-3">
+          <button id="theme-toggle" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Switch to dark theme" aria-pressed="false" class="inline-flex items-center justify-center w-10 h-10 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span id="theme-icon" class="material-symbols-outlined text-[20px]" aria-hidden="true">dark_mode</span>
+          </button>
+
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="hidden sm:inline-flex items-center justify-center gap-2 px-5 py-2 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Sign In</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-full focus:bg-light-primary focus:text-light-on-primary font-label text-label-md">Skip to main content</a>
+
+    <main id="main-content" class="flex-1 w-full relative overflow-hidden flex items-center justify-center py-16 px-8">
+      <div class="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full bg-light-tertiary-container dark:bg-dark-tertiary-container opacity-60" aria-hidden="true"></div>
+      <div class="pointer-events-none absolute -bottom-24 -left-20 w-80 h-80 rounded-full bg-light-surface-container dark:bg-dark-surface-container opacity-60" aria-hidden="true"></div>
+
+      <section aria-labelledby="error-403-heading" class="relative z-10 w-full max-w-2xl rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant shadow-[0_16px_40px_-16px_rgba(63,46,30,0.12)] p-12 flex flex-col items-center text-center gap-6">
+        <span class="w-14 h-14 rounded-full bg-light-tertiary-container dark:bg-dark-tertiary-container border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center text-light-on-tertiary-container dark:text-dark-on-tertiary-container" aria-hidden="true">
+          <span class="material-symbols-outlined text-[28px]">lock</span>
+        </span>
+
+        <div class="flex flex-col items-center gap-3">
+          <span class="px-3.5 py-1 rounded-full bg-light-tertiary-container text-light-on-tertiary-container dark:bg-dark-tertiary-container dark:text-dark-on-tertiary-container font-label text-label-sm" data-design-text-token="label-sm">ACCESS FORBIDDEN</span>
+          <h1 id="error-403-heading" class="font-display text-display-xl text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="display-xl">403</h1>
+          <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface text-balance" data-design-text-token="headline-md">This studio room is restricted.</h2>
+          <div class="w-14 h-1 rounded-full bg-light-primary dark:bg-dark-primary" aria-hidden="true"></div>
+          <p class="font-body text-body-lg text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-prose text-pretty" data-design-text-token="body-lg">This page exists, but your current account does not have permission to view it. Some areas are reserved for workshop trainers or studio coordinators.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-4 pt-2">
+          <a href="../workshop-house-home/WorkshopHouseHome.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary hover:opacity-90 transition-opacity duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">home</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Return to Home</span>
+          </a>
+
+          <button type="button" onclick="history.back()" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Go Back</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="w-full border-t border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low">
+      <div class="w-full max-w-[1440px] mx-auto px-8 py-10 flex items-center justify-between gap-8">
+        <div class="flex flex-col gap-1">
+          <span class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">Workshop House</span>
+          <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">418 Alder Street · Open Tue–Sun · hello@workshophouse.studio</p>
+        </div>
+        <nav aria-label="Footer navigation" class="flex items-center gap-6">
+          <a href="../workshop-house-home/WorkshopHouseHome.html" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-md">Home</a>
+          <a href="../workshop-house-workshops/WorkshopHouseWorkshopsDesktop.html" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-md">Workshops</a>
+          <a href="../workshop-house-community/WorkshopHouseCommunityDesktop.html" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-md">Community</a>
+          <a href="../workshop-house-about/WorkshopHouseAboutDesktop.html" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-md">About</a>
+        </nav>
+        <span class="font-body text-body-sm text-light-outline dark:text-dark-outline" data-design-text-token="body-sm">© 2026 Workshop House</span>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      var themeBtn = document.getElementById('theme-toggle');
+      var themeIcon = document.getElementById('theme-icon');
+      if (themeBtn) {
+        themeBtn.addEventListener('click', function () {
+          document.documentElement.classList.toggle('dark');
+          var isDark = document.documentElement.classList.contains('dark');
+          if (themeIcon) themeIcon.textContent = isDark ? 'light_mode' : 'dark_mode';
+          themeBtn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+          try { localStorage.setItem('wh-theme', isDark ? 'dark' : 'light'); } catch (e) {}
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

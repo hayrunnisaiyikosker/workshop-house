@@ -1,0 +1,500 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Discover Workshops — Workshop House</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warm-cream': '#FDF8F1',
+        'soft-peach': '#F5DED2',
+        'dusty-rose': '#D9A7A0',
+        'sage-green': '#A8B5A0',
+        'muted-lavender': '#C5B9D6',
+        'terracotta': '#B8441F',
+        'deep-brown': '#3F2E1E',
+        'light-surface': '#FDF8F1',
+        'light-surface-container-low': '#F5F0E9',
+        'light-surface-container': '#F5DED2',
+        'light-surface-container-high': '#FFEDE5',
+        'light-on-surface': '#3F2E1E',
+        'light-on-surface-variant': '#564332',
+        'light-primary': '#B8441F',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#FFDBD1',
+        'light-on-primary-container': '#5F1600',
+        'light-secondary': '#A8B5A0',
+        'light-on-secondary': '#141E10',
+        'light-secondary-container': '#E8F5DE',
+        'light-on-secondary-container': '#283324',
+        'light-tertiary': '#D9A7A0',
+        'light-on-tertiary': '#301310',
+        'light-tertiary-container': '#FFEDEA',
+        'light-on-tertiary-container': '#482723',
+        'light-lavender-surface': '#C5B9D6',
+        'light-on-lavender-surface': '#1F182D',
+        'light-outline': '#6F5A48',
+        'light-outline-variant': '#DDC2AB',
+        'dark-surface': '#27180A',
+        'dark-surface-container-low': '#332315',
+        'dark-surface-container': '#3E2D1D',
+        'dark-surface-container-high': '#4A3726',
+        'dark-on-surface': '#FDF8F1',
+        'dark-on-surface-variant': '#DDC2AB',
+        'dark-primary': '#EB6941',
+        'dark-on-primary': '#27180A',
+        'dark-primary-container': '#5F1600',
+        'dark-on-primary-container': '#FFDBD1',
+        'dark-secondary': '#A8B5A0',
+        'dark-on-secondary': '#141E10',
+        'dark-secondary-container': '#283324',
+        'dark-on-secondary-container': '#D9E7D0',
+        'dark-tertiary': '#D9A7A0',
+        'dark-on-tertiary': '#301310',
+        'dark-tertiary-container': '#482723',
+        'dark-on-tertiary-container': '#FFDAD5',
+        'dark-lavender-surface': '#C5B9D6',
+        'dark-on-lavender-surface': '#1F182D',
+        'dark-outline': '#A58C77',
+        'dark-outline-variant': '#564332',
+        'editorial-white': '#FFFCF7',
+        'editorial-surface': '#FFFFFF',
+        'editorial-surface-soft': '#F8F2E9',
+        'editorial-border': '#E6DDD2',
+        'espresso-ink': '#3B241B',
+        'espresso-muted': '#6A5349',
+        'soft-sage': '#6F8F72',
+        'soft-sage-tint': '#EDF3ED',
+        'soft-sage-ink': '#2A432C',
+        'terracotta-tint': '#FBECE7',
+        'terracotta-ink': '#8A2B0D',
+        'neutral-pill': '#F2ECE4',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Crimson Pro"', 'sans-serif'],
+        'headline': ['"Crimson Pro"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'editorial-headline': ['"Playfair Display"', 'Georgia', 'serif'],
+        'editorial-body': ['"Inter"', 'system-ui', 'sans-serif'],
+      },
+      fontSize: {
+        'display-xl': ['60px', { lineHeight: '64px', letterSpacing: '-1.0px', fontWeight: '500' }],
+        'display-xl-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-0.75px', fontWeight: '500' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '500' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.4px', fontWeight: '500' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'title-lg': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-15': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-15': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '180ms',
+        'surface-enter': '300ms',
+        'surface-exit': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'surface-exit': 'ease-in',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,500;0,600;1,400&amp;family=Commissioner:wght@400;500;600&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+  </style>
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('wh-theme') === 'dark') document.documentElement.classList.add('dark');
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body class="bg-light-surface text-light-on-surface dark:bg-dark-surface dark:text-dark-on-surface font-body antialiased transition-colors duration-surface-enter ease-surface-enter">
+
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Global Full-Width Header (Shell Parity) -->
+    <header class="w-full sticky top-0 z-40 bg-light-surface dark:bg-dark-surface border-b border-light-outline-variant dark:border-dark-outline-variant">
+      <div class="w-full max-w-[1440px] mx-auto px-6 md:px-page-margin h-16 flex items-center justify-between gap-4">
+        <a href="../workshop-house-home/WorkshopHouseHome.html" class="inline-flex items-center gap-3 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+          <span class="w-9 h-9 rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center text-light-primary dark:text-dark-primary" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 10.5L12 4l9 6.5"></path>
+              <path d="M6.5 11.5v7.5a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-7.5"></path>
+              <path d="M9.5 20v-4.5a2.5 2.5 0 0 1 5 0V20"></path>
+            </svg>
+          </span>
+          <span class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">Workshop House</span>
+        </a>
+
+        <nav aria-label="Primary" class="hidden md:flex items-center gap-8">
+          <a href="../workshop-house-home/WorkshopHouseHome.html" class="font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface py-1" data-design-text-token="label-lg">Home</a>
+          <a href="#top" aria-current="page" class="font-label text-label-lg text-light-primary dark:text-dark-primary border-b-2 border-light-primary dark:border-dark-primary py-1" data-design-text-token="label-lg">Workshops</a>
+          <a href="../workshop-house-community/WorkshopHouseCommunityDesktop.html" class="font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface py-1" data-design-text-token="label-lg">Community</a>
+          <a href="../workshop-house-about/WorkshopHouseAboutDesktop.html" class="font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface py-1" data-design-text-token="label-lg">About</a>
+        </nav>
+
+        <div class="flex items-center gap-3">
+          <button id="theme-toggle" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Switch to dark theme" aria-pressed="false" class="inline-flex items-center justify-center w-10 h-10 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span id="theme-icon" class="material-symbols-outlined text-[20px]" aria-hidden="true">dark_mode</span>
+          </button>
+
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="hidden sm:inline-flex items-center justify-center gap-2 px-5 py-2 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Sign In</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-full focus:bg-light-primary focus:text-light-on-primary font-label text-label-md">Skip to main content</a>
+
+    <main id="main-content" class="flex-1 w-full">
+
+      <!-- Page Header + View Switcher -->
+      <section class="w-full max-w-[1440px] mx-auto px-8 pt-10 pb-8 flex flex-col gap-6">
+        <div class="flex items-end justify-between gap-8">
+          <div class="flex flex-col gap-3 max-w-2xl">
+            <span class="font-label text-label-sm text-light-outline dark:text-dark-outline" data-design-text-token="label-sm">DISCOVER WORKSHOPS</span>
+            <h1 class="font-display text-display-lg text-light-on-surface dark:text-dark-on-surface text-balance" data-design-text-token="display-lg">Hands-on sessions at the bench</h1>
+            <p class="font-body text-body-lg text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-lg">Browse upcoming small-group studio and online workshops. Filter by delivery format or craft focus.</p>
+          </div>
+
+          <!-- List vs Session View Switcher -->
+          <div role="group" aria-label="View mode" class="inline-flex items-center p-1 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant shrink-0">
+            <button id="view-list-btn" type="button" aria-pressed="true" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary font-label text-label-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary" data-design-text-token="label-md">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">grid_view</span>
+              <span>List View</span>
+            </button>
+            <button id="view-session-btn" type="button" aria-pressed="false" class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface font-label text-label-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary" data-design-text-token="label-md">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">calendar_today</span>
+              <span>Session View</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Filters Bar -->
+        <div class="p-4 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-wrap items-center justify-between gap-4">
+          <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter by delivery mode">
+            <button type="button" data-filter="all" aria-pressed="true" class="filter-chip px-4 py-2 rounded-full bg-light-on-surface text-light-surface dark:bg-dark-on-surface dark:text-dark-surface font-label text-label-md" data-design-text-token="label-md">All Workshops</button>
+            <button type="button" data-filter="in-person" aria-pressed="false" class="filter-chip px-4 py-2 rounded-full bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-label text-label-md" data-design-text-token="label-md">Face-to-Face</button>
+            <button type="button" data-filter="online" aria-pressed="false" class="filter-chip px-4 py-2 rounded-full bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-label text-label-md" data-design-text-token="label-md">Online</button>
+            <button type="button" data-filter="open" aria-pressed="false" class="filter-chip px-4 py-2 rounded-full bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-label text-label-md" data-design-text-token="label-md">Seats Available</button>
+          </div>
+
+          <span id="results-count" class="font-label text-label-sm text-light-outline dark:text-dark-outline tabular-nums" data-design-text-token="label-sm">SHOWING 6 OF 12 WORKSHOPS</span>
+        </div>
+      </section>
+
+      <!-- Workshop Grid (List View) -->
+      <section id="list-view-panel" class="w-full max-w-[1440px] mx-auto px-8 pb-12">
+        <div class="grid grid-cols-3 gap-6 items-stretch">
+
+          <!-- Card 1: Chunky Knitting (Face-to-Face) -->
+          <article class="workshop-card h-full rounded-xl overflow-hidden bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-col" data-mode="in-person" data-open="true">
+            <div class="relative h-52 overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCU60Nk_jIngEFIziRDfBfUT18odBgfoWjhvd5ppGlZdf1ywt4rhRjWSpCVx9xdid8mCStXRooTAwyDrGUMLL4e4-amdc9N77VzPqC7Bi9l8-fdOCwoKglv0h8CJpnOMbMa2LCZ87gN6A9bJWy9BgvbWqVOw7WPoO_6kECbrJq3W5nFLroxu2rQgbHKCWPLJCULXIZTfwQzaM4PiicixeNtXZqLFMdt_Q6MziWuC7ymOlqeYSy25z0mZzkNYDlMNnvyaj0" alt="Hands knitting with chunky wool yarn and wooden needles" class="w-full h-full object-cover">
+              <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-light-surface/95 text-light-on-surface border border-light-outline-variant font-label text-label-sm" data-design-text-token="label-sm">Face-to-Face</span>
+            </div>
+            <div class="p-6 flex-1 flex flex-col justify-between gap-4">
+              <div class="flex flex-col gap-2">
+                <span class="font-label text-label-sm text-light-on-primary-container dark:text-dark-primary tabular-nums" data-design-text-token="label-sm">SAT, MAY 16 · 10:00 AM</span>
+                <h2 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">Chunky Knitting for Beginners</h2>
+                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">With Alice Trainer · Studio Room B</p>
+              </div>
+              <div class="pt-4 border-t border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between gap-3">
+                <span class="px-3 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm tabular-nums" data-design-text-token="label-sm">4 places left</span>
+                <a href="#details" class="inline-flex items-center gap-1 font-label text-label-md text-light-primary dark:text-dark-primary hover:underline" data-design-text-token="label-md">
+                  <span>View Details</span>
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 2: Stained Glass (Face-to-Face) -->
+          <article class="workshop-card h-full rounded-xl overflow-hidden bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-col" data-mode="in-person" data-open="true">
+            <div class="relative h-52 overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAW78ZsechP9QyH3hV8HTt2H33emMnnFPdQsEMM_AZy7ptdb2oikM3AsNnCBUxLKOdg-xkK265BOZx2C14_EHVVvZOsG6ljg7gNF6ukZ8ryWtadpHAxTokiekuI7FxTAKr_lckJ_HRnsW-K5cL_HdAEZZCabpO2VpGeLaL2l4O1x_W0ewQgJlUPVpwdswA3IxiRQTPhtUzUBUisDWLrkkaq1UAcM4DBWOg30a5GCgWj9i47jqrNBo4Mtyyzy-kdvmHl" alt="Colorful glass pieces and a handmade stained glass suncatcher" class="w-full h-full object-cover">
+              <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-light-surface/95 text-light-on-surface border border-light-outline-variant font-label text-label-sm" data-design-text-token="label-sm">Face-to-Face</span>
+            </div>
+            <div class="p-6 flex-1 flex flex-col justify-between gap-4">
+              <div class="flex flex-col gap-2">
+                <span class="font-label text-label-sm text-light-on-primary-container dark:text-dark-primary tabular-nums" data-design-text-token="label-sm">SUN, MAY 17 · 1:30 PM</span>
+                <h2 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">Stained Glass Suncatchers</h2>
+                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">With Bob Trainer · Glass Bench</p>
+              </div>
+              <div class="pt-4 border-t border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between gap-3">
+                <span class="px-3 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm tabular-nums" data-design-text-token="label-sm">2 places left</span>
+                <a href="#details" class="inline-flex items-center gap-1 font-label text-label-md text-light-primary dark:text-dark-primary hover:underline" data-design-text-token="label-md">
+                  <span>View Details</span>
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 3: Botanical Watercolor (Online) -->
+          <article class="workshop-card h-full rounded-xl overflow-hidden bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-col" data-mode="online" data-open="true">
+            <div class="relative h-52 overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBGaPru32x3hDtD6QSCG5-qc36xpY0xcSYR4mgGHR-hVGu7f461xVTLh3QXMmV0kgkPkjbhhZTfuQDZ3FP7J9-qt4NYNQtTl5N9Ygyy9B28EzXYF9AoKvZmOXdWBPPgCF2SL-GphiNMkYHJLmJmzluMo_BOHvCe5hlscgnxsE5c7IGs41mDxIYszbq3Mq-0ebzcQ-eCLTBHgKkdMoff3gTkO0zyshuTsHYguBvSYjzaUfsvRKTycRJ_ifGS9-0" alt="Watercolor paint brushes, palette, and botanical paper" class="w-full h-full object-cover">
+              <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-light-lavender-surface text-light-on-lavender-surface font-label text-label-sm" data-design-text-token="label-sm">Online Session</span>
+            </div>
+            <div class="p-6 flex-1 flex flex-col justify-between gap-4">
+              <div class="flex flex-col gap-2">
+                <span class="font-label text-label-sm text-light-on-primary-container dark:text-dark-primary tabular-nums" data-design-text-token="label-sm">TUE, MAY 19 · 6:30 PM</span>
+                <h2 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">Botanical Watercolor Studies</h2>
+                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">With Clara Lin · Live Video Room</p>
+              </div>
+              <div class="pt-4 border-t border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between gap-3">
+                <span class="px-3 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm tabular-nums" data-design-text-token="label-sm">6 places left</span>
+                <a href="#details" class="inline-flex items-center gap-1 font-label text-label-md text-light-primary dark:text-dark-primary hover:underline" data-design-text-token="label-md">
+                  <span>View Details</span>
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 4: Wheel-Thrown Ceramics (Face-to-Face, Full) -->
+          <article class="workshop-card h-full rounded-xl overflow-hidden bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-col" data-mode="in-person" data-open="false">
+            <div class="relative h-52 overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDg77JsMVBD0y8wG807xze_jbPHk1vsuQw8JiUKc4Hgby3ylDOoRVl3Aj0FAVRgAkje8kqeVl8xrQsIlS8j2PDzxiwkk0u95dkGfYmBzubMTkfORhL9Dx6zyuslHqM31ZofG-_mWVFsDCY0SVnzAkcR1C7rTjjbOx36ExdtSXHmkG8DV9XOaYTt_UnMlAtIV-uBRF_Be1qOhG6WvGxYIYV5voh3Ceyo7xUalo-MnqYkEEH2sCC2zWZlvfo6V05lEdAd5w" alt="Hands shaping wet clay on a pottery wheel" class="w-full h-full object-cover">
+              <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-light-surface/95 text-light-on-surface border border-light-outline-variant font-label text-label-sm" data-design-text-token="label-sm">Face-to-Face</span>
+            </div>
+            <div class="p-6 flex-1 flex flex-col justify-between gap-4">
+              <div class="flex flex-col gap-2">
+                <span class="font-label text-label-sm text-light-on-primary-container dark:text-dark-primary tabular-nums" data-design-text-token="label-sm">THU, MAY 21 · 6:00 PM</span>
+                <h2 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">Wheel-Thrown Stoneware</h2>
+                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">With Mateo Vance · Kiln Studio</p>
+              </div>
+              <div class="pt-4 border-t border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between gap-3">
+                <span class="px-3 py-1 rounded-full bg-light-tertiary-container text-light-on-tertiary-container font-label text-label-sm" data-design-text-token="label-sm">Full</span>
+                <a href="#details" class="inline-flex items-center gap-1 font-label text-label-md text-light-primary dark:text-dark-primary hover:underline" data-design-text-token="label-md">
+                  <span>View Details</span>
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 5: Linocut Printmaking (Face-to-Face) -->
+          <article class="workshop-card h-full rounded-xl overflow-hidden bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-col" data-mode="in-person" data-open="true">
+            <div class="relative h-52 overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDkhhz89Ebl9cwQ_KJDJBsqLt2vVYYRNmhWluJOZxIrvEFsyrYsWZ_UI_DPxyDJDDcpGeQhhrXjswlm6h4zA7sssXd6EOWhRuGKfaJtaZHiiwFDssAdU6ryov9uye9Kj5Xu1uZYqJ6MnZv6rEnyerGUHbfz7MrQ7Am1gm5X-ZIP8BiOtpNkwgKVrtZiyzOGFacPS91Pu0Ou6TeAKT-plmt7ZZ10UDH2cdRYNVVP2DstCoyfqe3tRU3p180cALiDhdJP" alt="Carved linoleum blocks, ink brayer, and botanical prints" class="w-full h-full object-cover">
+              <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-light-surface/95 text-light-on-surface border border-light-outline-variant font-label text-label-sm" data-design-text-token="label-sm">Face-to-Face</span>
+            </div>
+            <div class="p-6 flex-1 flex flex-col justify-between gap-4">
+              <div class="flex flex-col gap-2">
+                <span class="font-label text-label-sm text-light-on-primary-container dark:text-dark-primary tabular-nums" data-design-text-token="label-sm">SAT, MAY 23 · 11:00 AM</span>
+                <h2 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">Botanical Linocut Prints</h2>
+                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">With Priya Nair · Print Table</p>
+              </div>
+              <div class="pt-4 border-t border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between gap-3">
+                <span class="px-3 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm tabular-nums" data-design-text-token="label-sm">5 places left</span>
+                <a href="#details" class="inline-flex items-center gap-1 font-label text-label-md text-light-primary dark:text-dark-primary hover:underline" data-design-text-token="label-md">
+                  <span>View Details</span>
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 6: Natural Indigo Dyeing (Online) -->
+          <article class="workshop-card h-full rounded-xl overflow-hidden bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-col" data-mode="online" data-open="true">
+            <div class="relative h-52 overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBsyaGssVK8rn4CPq-91gek8UA-G9A2xEHIPjtrcYYTIDbw3t6gBsjqBnWdMY2n5pkBK51SgjWsEwhpcmKnj0SrLI_s-dQsel-3hhq-OX564C-VU1j6TcKb1lONMn-VFY5bWNPVU4o7fXmyCcuXohsmwqqFbrsWLX5f9jvl0C3lf1rMRCfjq5EsR8zRvfVPV9hQ_1zwhdioTL712sWjlq183TXZH6KT3D__0sC6z1aRsFaljqUIthy46xsRAf1BIv73aXU" alt="Indigo dyed linen textiles hanging in natural light" class="w-full h-full object-cover">
+              <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-light-lavender-surface text-light-on-lavender-surface font-label text-label-sm" data-design-text-token="label-sm">Online Session</span>
+            </div>
+            <div class="p-6 flex-1 flex flex-col justify-between gap-4">
+              <div class="flex flex-col gap-2">
+                <span class="font-label text-label-sm text-light-on-primary-container dark:text-dark-primary tabular-nums" data-design-text-token="label-sm">WED, MAY 27 · 7:00 PM</span>
+                <h2 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">Natural Indigo Shibori</h2>
+                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">With Hana Sato · Live Video Room</p>
+              </div>
+              <div class="pt-4 border-t border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between gap-3">
+                <span class="px-3 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm tabular-nums" data-design-text-token="label-sm">8 places left</span>
+                <a href="#details" class="inline-flex items-center gap-1 font-label text-label-md text-light-primary dark:text-dark-primary hover:underline" data-design-text-token="label-md">
+                  <span>View Details</span>
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+                </a>
+              </div>
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- Session-Oriented View (Hidden by default, toggled by View Switcher) -->
+      <section id="session-view-panel" class="hidden w-full max-w-[1440px] mx-auto px-8 pb-12 flex flex-col gap-4">
+        <div class="p-6 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between gap-6">
+          <div class="flex items-center gap-6">
+            <div class="px-4 py-2 rounded-lg bg-light-surface-container dark:bg-dark-surface-container text-center shrink-0">
+              <span class="block font-label text-label-sm text-light-on-primary-container dark:text-dark-primary tabular-nums" data-design-text-token="label-sm">MAY 16</span>
+              <span class="block font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="title-lg">10:00</span>
+            </div>
+            <div class="flex flex-col gap-1">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant font-label text-label-sm" data-design-text-token="label-sm">Face-to-Face</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm tabular-nums" data-design-text-token="label-sm">4 places left</span>
+              </div>
+              <h2 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">Chunky Knitting for Beginners</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Alice Trainer · Studio Room B</p>
+            </div>
+          </div>
+          <a href="#details" class="px-5 py-2.5 rounded-full bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary font-label text-label-md shrink-0" data-design-text-token="label-md">View Details</a>
+        </div>
+
+        <div class="p-6 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between gap-6">
+          <div class="flex items-center gap-6">
+            <div class="px-4 py-2 rounded-lg bg-light-surface-container dark:bg-dark-surface-container text-center shrink-0">
+              <span class="block font-label text-label-sm text-light-on-primary-container dark:text-dark-primary tabular-nums" data-design-text-token="label-sm">MAY 19</span>
+              <span class="block font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="title-lg">18:30</span>
+            </div>
+            <div class="flex flex-col gap-1">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-light-lavender-surface text-light-on-lavender-surface font-label text-label-sm" data-design-text-token="label-sm">Online Session</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm tabular-nums" data-design-text-token="label-sm">6 places left</span>
+              </div>
+              <h2 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">Botanical Watercolor Studies</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Clara Lin · Live Video Room</p>
+            </div>
+          </div>
+          <a href="#details" class="px-5 py-2.5 rounded-full bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary font-label text-label-md shrink-0" data-design-text-token="label-md">View Details</a>
+        </div>
+      </section>
+
+      <!-- Pagination (Previous / Next) -->
+      <section class="w-full max-w-[1440px] mx-auto px-8 pb-16">
+        <nav aria-label="Workshop pagination" class="pt-6 border-t border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between gap-4">
+          <button type="button" disabled class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface-variant dark:text-dark-on-surface-variant cursor-not-allowed font-label text-label-md" data-design-text-token="label-md">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+            <span>Previous</span>
+          </button>
+
+          <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="label-sm">PAGE 1 OF 2</span>
+
+          <button type="button" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container font-label text-label-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary" data-design-text-token="label-md">
+            <span>Next</span>
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+          </button>
+        </nav>
+      </section>
+
+    </main>
+
+    <footer class="w-full border-t border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low">
+      <div class="w-full max-w-[1440px] mx-auto px-8 py-10 flex items-center justify-between gap-8">
+        <div class="flex flex-col gap-1">
+          <span class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">Workshop House</span>
+          <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">418 Alder Street · Open Tue–Sun · hello@workshophouse.studio</p>
+        </div>
+        <nav aria-label="Footer navigation" class="flex items-center gap-6">
+          <a href="../workshop-house-home/WorkshopHouseHome.html" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-md">Home</a>
+          <a href="#top" class="font-label text-label-md text-light-primary dark:text-dark-primary" data-design-text-token="label-md">Workshops</a>
+          <a href="../workshop-house-community/WorkshopHouseCommunityDesktop.html" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-md">Community</a>
+          <a href="../workshop-house-about/WorkshopHouseAboutDesktop.html" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-md">About</a>
+        </nav>
+        <span class="font-body text-body-sm text-light-outline dark:text-dark-outline" data-design-text-token="body-sm">© 2026 Workshop House</span>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      var themeBtn = document.getElementById('theme-toggle');
+      var themeIcon = document.getElementById('theme-icon');
+      if (themeBtn) {
+        themeBtn.addEventListener('click', function () {
+          document.documentElement.classList.toggle('dark');
+          var isDark = document.documentElement.classList.contains('dark');
+          if (themeIcon) themeIcon.textContent = isDark ? 'light_mode' : 'dark_mode';
+          themeBtn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+          try { localStorage.setItem('wh-theme', isDark ? 'dark' : 'light'); } catch (e) {}
+        });
+      }
+
+      var listBtn = document.getElementById('view-list-btn');
+      var sessionBtn = document.getElementById('view-session-btn');
+      var listPanel = document.getElementById('list-view-panel');
+      var sessionPanel = document.getElementById('session-view-panel');
+      if (listBtn && sessionBtn && listPanel && sessionPanel) {
+        listBtn.addEventListener('click', function () {
+          listPanel.classList.remove('hidden');
+          sessionPanel.classList.add('hidden');
+          listBtn.setAttribute('aria-pressed', 'true');
+          sessionBtn.setAttribute('aria-pressed', 'false');
+        });
+        sessionBtn.addEventListener('click', function () {
+          sessionPanel.classList.remove('hidden');
+          listPanel.classList.add('hidden');
+          sessionBtn.setAttribute('aria-pressed', 'true');
+          listBtn.setAttribute('aria-pressed', 'false');
+        });
+      }
+
+      var chips = document.querySelectorAll('.filter-chip');
+      var cards = document.querySelectorAll('.workshop-card');
+      chips.forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          var filter = chip.getAttribute('data-filter');
+          chips.forEach(function (c) { c.setAttribute('aria-pressed', c === chip ? 'true' : 'false'); });
+          cards.forEach(function (card) {
+            var mode = card.getAttribute('data-mode');
+            var open = card.getAttribute('data-open') === 'true';
+            var show = filter === 'all' || (filter === 'open' && open) || mode === filter;
+            card.classList.toggle('hidden', !show);
+          });
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

@@ -3850,3 +3850,196 @@ html:not([data-text-scale="100"]) .site-header .header-container { display: flex
   font-size: 0.9375rem;
   border-radius: 999px;
 }
+
+
+/* ── Stitch Inner Page: My Workshop Sessions (Learner) ─────────────────── */
+.mysess-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+
+.mysess-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.mysess-header__text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.mysess-header__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3.5vw, 2.35rem);
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+.mysess-header__lead {
+  margin: 0;
+  max-width: 58ch;
+  color: var(--ink-muted);
+  font-size: 1.0625rem;
+}
+
+.mysess-browse-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-shrink: 0;
+}
+
+.mysess-empty {
+  padding: 2.5rem 1.5rem;
+  border-radius: 16px;
+  background-color: var(--surface);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.mysess-empty__text {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 1.0625rem;
+}
+
+.mysess-table-wrap {
+  border-radius: 16px;
+  border: 1px solid var(--color-border);
+  background-color: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.mysess-course-link {
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.mysess-course-link:hover {
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+.mysess-provenance {
+  display: block;
+  margin-top: 0.3rem;
+  color: var(--ink-muted);
+}
+
+.mysess-date {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.mysess-delivery {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.25rem;
+  color: var(--ink-muted);
+}
+
+.mysess-join-btn {
+  margin-top: 0.35rem;
+  min-height: 40px;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+}
+
+.mysess-muted-note {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+}
+
+.mysess-qr-stub {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.6rem;
+  border-radius: 10px;
+  background-color: var(--surface-hover);
+  border: 1px dashed var(--color-border);
+}
+
+.mysess-qr-frame {
+  padding: 0.25rem;
+  border-radius: 6px;
+  background-color: #FFFFFF;
+  border: 1px solid var(--color-border);
+  flex-shrink: 0;
+}
+
+.mysess-qr-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.mysess-code {
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.mysess-qr-hint {
+  display: block;
+  color: var(--ink-muted);
+  max-width: 24ch;
+  line-height: 1.4;
+}
+
+.mysess-qr-sub {
+  display: block;
+  color: var(--ink-muted);
+}
+
+.mysess-dash {
+  color: var(--ink-muted);
+}
+
+.mysess-materials-btn {
+  min-height: 44px;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+}
+
+.mysess-cancel-btn {
+  min-height: 44px;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  color: var(--color-error-text);
+  border-color: var(--color-error-border);
+}
+
+.mysess-reenroll-btn {
+  min-height: 38px;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+}
+
+.mysess-full-label {
+  color: var(--color-error-text);
+  font-size: 0.875rem;
+  font-weight: 700;
+}

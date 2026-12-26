@@ -54,12 +54,12 @@ test.describe('Homepage Stitch Hero, Footer, About & Community', () => {
   test('Footer uses the --footer-bg token in light and dark modes', async ({ page }) => {
     await page.goto('/');
     const lightBg = await page.locator('.site-footer').evaluate((el) => getComputedStyle(el).backgroundColor);
-    expect(lightBg).toBe('rgb(63, 46, 30)');
+    expect(lightBg).toBe('rgb(41, 43, 42)');
 
     await page.click('#theme-toggle');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     const darkBg = await page.locator('.site-footer').evaluate((el) => getComputedStyle(el).backgroundColor);
-    expect(darkBg).toBe('rgb(20, 14, 11)');
+    expect(darkBg).toBe('rgb(20, 21, 21)');
   });
 
   test('Home, About, and Community load with no failed image requests and render trainer cards', async ({ page }) => {

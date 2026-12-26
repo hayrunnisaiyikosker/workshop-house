@@ -184,3 +184,21 @@ h1, h2, .hero__title, .sessions-section__heading, .content-page__title, .content
   .cm-hero { grid-template-columns: 5fr 7fr; gap: 3.5rem; }
   .cm-trainers { grid-template-columns: 1fr 1fr; }
 }
+
+/* About */
+.ab-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 2rem 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); }
+.ab .ab-steps img { aspect-ratio: 4 / 3; margin-bottom: .75rem; }
+.ab-num { display: block; font: 400 2.25rem/1.2 var(--font-display); color: var(--primary); }
+.ab-roles { display: grid; gap: 2rem; }
+.ab-roles > div { border-top: 1px solid var(--ink); padding-top: 1rem; }
+.ab-icon { color: var(--primary); display: block; margin-bottom: .5rem; }
+.ab ul { padding-left: 1.25rem; }
+.ab-access { display: grid; gap: 2rem; align-items: start; }
+.ab-need { background: var(--surface); border: 1px solid var(--color-border); border-radius: 6px; padding: 1.5rem; }
+.ab-cta { text-align: center; border-top: 1px solid var(--color-border); padding: 2.5rem 0 1rem; }
+.ab-cta h2 { margin-bottom: .5rem; }
+@media (min-width: 1024px) { .ab-steps { grid-template-columns: repeat(4, 1fr); } }
+@media (min-width: 800px) {
+  .ab-roles { grid-template-columns: repeat(3, 1fr); }
+  .ab-access { grid-template-columns: 1fr 1fr; gap: 3.5rem; }
+}

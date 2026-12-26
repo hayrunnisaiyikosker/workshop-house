@@ -2,176 +2,94 @@
 {% from "components/figure.njk" import mediaFigure %}
 
 {% block content %}
-<div class="editorial-page">
-  {# ── Section 1: About Hero ────────────────────────────────────────── #}
-  <section class="editorial-hero" aria-labelledby="about-hero-title">
-    <div class="editorial-hero__grid">
-      <div class="editorial-hero__copy">
-        <span class="editorial-eyebrow">About Workshop House</span>
-        <h1 id="about-hero-title" class="content-page__title">A place to learn, create and connect.</h1>
-        <div class="editorial-accent" aria-hidden="true"></div>
-        <p class="editorial-hero__lead">
-          Workshop House is a neighborhood craft studio where learners, trainers, and coordinators gather in small, focused groups for hands-on creative sessions.
-        </p>
-        <div class="editorial-hero__actions">
-          <a href="/sessions" class="btn btn-primary">Browse Workshops</a>
-        </div>
-      </div>
-
-      <div class="editorial-hero__media">
-        {{ mediaFigure(
-          "/images/home/show_what_you_made_pastel.jpeg",
-          "Hands holding hand-painted pastel pots",
-          1200,
-          900,
-          "",
-          "editorial-hero__figure"
-        ) }}
-      </div>
-    </div>
-  </section>
-
-  {# ── Section 2: How It Works (4 alternating steps) ─────────────────── #}
-  <section class="editorial-band" aria-labelledby="how-it-works-title">
-    <div class="editorial-band__inner">
-      <div class="editorial-section-head">
-        <span class="editorial-eyebrow">HOW IT WORKS</span>
-        <h2 id="how-it-works-title" class="content-section__title">From browsing the calendar to checking in at the bench</h2>
-      </div>
-
-      <ol class="about-steps">
-        <li class="about-step about-step--blush">
-          <div class="about-step__media">
-            {{ mediaFigure(
-              "/images/about/step_1_browse_workshops_updated.jpeg",
-              "Woman browsing upcoming workshops on a laptop in a sunny café",
-              1200,
-              900
-            ) }}
-          </div>
-          <div class="about-step__body">
-            <span class="about-step__badge">Step 1</span>
-            <h3 class="about-step__title">Browse workshops</h3>
-            <p class="about-step__desc">Explore upcoming hands-on sessions by craft, schedule, and available seats.</p>
-          </div>
-        </li>
-
-        <li class="about-step about-step--reverse about-step--sage">
-          <div class="about-step__media">
-            {{ mediaFigure(
-              "/images/about/step_2_reserve_a_seat_3d.jpeg",
-              "Phone showing a 'Seat confirmed' message with a green check mark, with craft supplies flowing out of the screen",
-              1200,
-              900
-            ) }}
-          </div>
-          <div class="about-step__body">
-            <span class="about-step__badge">Step 2</span>
-            <h3 class="about-step__title">Reserve a seat</h3>
-            <p class="about-step__desc">Book your spot in a small-group session and receive your personal check-in code.</p>
-          </div>
-        </li>
-
-        <li class="about-step about-step--lavender">
-          <div class="about-step__media">
-            {{ mediaFigure(
-              "/images/about/step_3_check_in_at_the_studio_updated.jpeg",
-              "Host scanning a visitor's QR code at the studio information desk",
-              1200,
-              900
-            ) }}
-          </div>
-          <div class="about-step__body">
-            <span class="about-step__badge">Step 3</span>
-            <h3 class="about-step__title">Check in at the studio</h3>
-            <p class="about-step__desc">Arrive on time and check in at the studio using your personal QR code or check-in code.</p>
-          </div>
-        </li>
-
-        <li class="about-step about-step--reverse about-step--blush">
-          <div class="about-step__media">
-            {{ mediaFigure(
-              "/images/about/step_4_announcements_and_resources_updated.jpeg",
-              "Workshop table prepared with aprons, paints and a trainer sharing updates",
-              1200,
-              900
-            ) }}
-          </div>
-          <div class="about-step__body">
-            <span class="about-step__badge">Step 4</span>
-            <h3 class="about-step__title">Announcements and resources</h3>
-            <p class="about-step__desc">Read trainer announcements, material notes, and session updates shared for your workshop.</p>
-          </div>
-        </li>
-      </ol>
-    </div>
-  </section>
-
-  {# ── Section 3: Who Uses Workshop House? ───────────────────────────── #}
-  <section class="editorial-section" aria-labelledby="who-uses-it-title">
-    <div class="editorial-section-head">
-      <span class="editorial-eyebrow">WHO USES WORKSHOP HOUSE?</span>
-      <h2 id="who-uses-it-title" class="content-section__title">Three roles around the studio</h2>
-    </div>
-
-    <div class="roles-grid">
-      <article class="role-card role-card--blush" aria-labelledby="role-desc-learner">
-        <span class="role-card__icon" aria-hidden="true">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-        </span>
-        <h3 id="role-desc-learner" class="role-card__title">Learners</h3>
-        <p class="role-card__desc">Browse upcoming workshops, reserve seats, check in at the studio, and follow session announcements.</p>
-      </article>
-
-      <article class="role-card role-card--sage" aria-labelledby="role-desc-trainer">
-        <span class="role-card__icon" aria-hidden="true">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
-        </span>
-        <h3 id="role-desc-trainer" class="role-card__title">Trainers</h3>
-        <p class="role-card__desc">Lead hands-on craft sessions, share material notes and announcements, and welcome learners at the bench.</p>
-      </article>
-
-      <article class="role-card role-card--lavender" aria-labelledby="role-desc-coordinator">
-        <span class="role-card__icon" aria-hidden="true">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-        </span>
-        <h3 id="role-desc-coordinator" class="role-card__title">Coordinators</h3>
-        <p class="role-card__desc">Organize the workshop calendar, manage room capacity, and keep studio sessions running smoothly.</p>
-      </article>
-    </div>
-  </section>
-
-  {# ── Section 4: Accessibility ─────────────────────────────────────── #}
-  <section class="editorial-band" aria-labelledby="accessibility-title">
-    <div class="editorial-band__inner a11y-grid">
-      <div class="a11y-grid__intro">
-        <span class="editorial-pill">ACCESSIBILITY</span>
-        <h2 id="accessibility-title" class="content-section__title">Designed for comfortable reading and navigation</h2>
-        <p class="a11y-grid__lead">
-          Workshop House includes built-in accessibility controls and keyboard support across pages, customizable anytime from <a href="/preferences">Preferences</a>.
-        </p>
-      </div>
-
-      <ul class="a11y-list">
-        <li class="a11y-item">Skip-to-main-content link and semantic HTML landmarks</li>
-        <li class="a11y-item">Keyboard navigation and visible focus indicators</li>
-        <li class="a11y-item">Configurable keyboard shortcuts (Alt + Shift)</li>
-        <li class="a11y-item">100%, 125%, and 150% text-size scaling</li>
-        <li class="a11y-item">High-contrast and dark color themes</li>
-        <li class="a11y-item">Reduced-motion preferences respected</li>
-      </ul>
-    </div>
-  </section>
-
-  {# ── Section 5: Final CTA ─────────────────────────────────────────── #}
-  <section class="editorial-cta" aria-labelledby="about-cta-title">
-    <div class="editorial-cta__card">
-      <div class="editorial-cta__copy">
-        <h2 id="about-cta-title" class="content-section__title">Ready to make something together?</h2>
-        <p class="editorial-cta__desc">Explore upcoming small-group workshops and reserve your seat at the studio bench.</p>
-      </div>
+<div class="cm ab">
+  <section class="cm-hero" aria-labelledby="about-hero-title">
+    <div>
+      <p class="cm-label">About Workshop House</p>
+      <h1 id="about-hero-title">A place to learn, create and connect.</h1>
+      <p>Workshop House is a neighborhood craft studio where learners, trainers, and coordinators gather in small, focused groups for hands-on creative sessions.</p>
       <a href="/sessions" class="btn btn-primary">Browse Workshops</a>
     </div>
+    {{ mediaFigure("/images/home/show_what_you_made_pastel.jpeg", "Hands holding hand-painted pastel pots", 1200, 900, "", "cm-hero__figure") }}
+  </section>
+
+  <section aria-labelledby="how-it-works-title">
+    <h2 id="how-it-works-title">How it works</h2>
+    <ol class="ab-steps">
+      <li>
+        <img src="/images/about/step_1_browse_workshops_updated.jpeg" alt="Woman browsing upcoming workshops on a laptop in a sunny café" width="1200" height="900" loading="lazy" decoding="async" />
+        <span class="ab-num" aria-hidden="true">01</span>
+        <h3>Browse workshops</h3>
+        <p>Explore upcoming sessions by craft, schedule and available seats.</p>
+      </li>
+      <li>
+        <img src="/images/about/step_2_reserve_a_seat_3d.jpeg" alt="Phone showing a seat confirmation with craft supplies" width="1200" height="900" loading="lazy" decoding="async" />
+        <span class="ab-num" aria-hidden="true">02</span>
+        <h3>Reserve a seat</h3>
+        <p>Book a place in a small group and receive your personal check-in code.</p>
+      </li>
+      <li>
+        <img src="/images/about/step_3_check_in_at_the_studio_updated.jpeg" alt="Host scanning a visitor’s QR code at the studio desk" width="1200" height="900" loading="lazy" decoding="async" />
+        <span class="ab-num" aria-hidden="true">03</span>
+        <h3>Check in at the studio</h3>
+        <p>Arrive on time and check in with your QR code or check-in code.</p>
+      </li>
+      <li>
+        <img src="/images/about/step_4_announcements_and_resources_updated.jpeg" alt="Workshop table with aprons and paints while a trainer shares updates" width="1200" height="900" loading="lazy" decoding="async" />
+        <span class="ab-num" aria-hidden="true">04</span>
+        <h3>Announcements and resources</h3>
+        <p>Read trainer announcements, material notes and session updates.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="who-uses-it-title">
+    <h2 id="who-uses-it-title">Three roles around the studio</h2>
+    <div class="ab-roles">
+      <div>
+        <span class="ab-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+        <h3>Learners</h3>
+        <ul><li>Discover workshops</li><li>Reserve seats</li><li>Check in</li><li>Follow announcements and session progress</li></ul>
+      </div>
+      <div>
+        <span class="ab-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>
+        <h3>Trainers</h3>
+        <ul><li>Manage assigned workshops</li><li>Share resources</li><li>Publish announcements</li><li>Manage attendance</li></ul>
+      </div>
+      <div>
+        <span class="ab-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
+        <h3>Coordinators</h3>
+        <ul><li>Organize courses and sessions</li><li>Assign trainers to sessions</li><li>Set and monitor capacity</li><li>Manage attendance and completion records</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="ab-access" aria-labelledby="accessibility-title">
+    <div>
+      <h2 id="accessibility-title">Accessibility and inclusion</h2>
+      <p>Adjust text size, contrast, motion and keyboard shortcuts in <a href="/preferences">Preferences</a>.</p>
+      <ul>
+        <li>Keyboard navigation and visible focus indicators</li>
+        <li>Skip link and semantic page structure</li>
+        <li>Forms with clear labels and error messages</li>
+        <li>100%, 125% and 150% text size</li>
+        <li>High-contrast and dark themes</li>
+        <li>Reduced-motion preferences respected</li>
+      </ul>
+    </div>
+    {% set safeContactEmail = contactEmail or "hello@workshophouse.studio" %}
+    <div class="ab-need">
+      <h3>Need an accommodation?</h3>
+      <p>If it helps you take part, tell our coordinator team what you need, such as step-free access, a particular seating arrangement, an accessible room, or communication or learning support.</p>
+      <p>This is optional. You do not need to share a diagnosis.</p>
+      <a href="mailto:{{ safeContactEmail }}?subject=Workshop%20accommodation%20request" class="btn btn-secondary">Email the team</a>
+    </div>
+  </section>
+
+  <section class="ab-cta" aria-labelledby="about-cta-title">
+    <h2 id="about-cta-title">Ready to make something together?</h2>
+    <p>Explore upcoming small-group workshops and reserve your seat.</p>
+    <a href="/sessions" class="btn btn-primary">Browse Workshops</a>
   </section>
 </div>
 {% endblock %}

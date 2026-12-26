@@ -84,3 +84,4 @@ h1, h2, .hero__title, .sessions-section__heading, .content-page__title, .content
   .hero-section { height: auto; min-height: calc(100svh - var(--header-h)); padding-bottom: 1.5rem; }
   .hero-section .hero__scroll { position: static; transform: none; align-self: center; margin-top: 1.5rem; }
 }
+.site-main .session-grid { grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); }

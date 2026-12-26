@@ -62,6 +62,7 @@ export interface TrainerOption {
 }
 
 export interface PublicTrainerSummary {
+  id: string;
   trainer_name: string;
   bio: string | null;
   skills: string[];
@@ -82,6 +83,7 @@ function getInitials(name: string): string {
 
 export async function listPublicTrainers(): Promise<PublicTrainerSummary[]> {
   const result = await query<{
+    id: string;
     trainer_name: string;
     bio: string | null;
     skills: string[] | null;
@@ -91,7 +93,8 @@ export async function listPublicTrainers(): Promise<PublicTrainerSummary[]> {
     upcoming_count: number;
     course_titles: string[] | null;
   }>(
-    `SELECT u.name AS trainer_name,
+    `SELECT u.id,
+            u.name AS trainer_name,
             u.bio,
             u.skills,
             u.avatar_url,
@@ -110,6 +113,7 @@ export async function listPublicTrainers(): Promise<PublicTrainerSummary[]> {
      ORDER BY u.name ASC`
   );
   return result.rows.map((row) => ({
+    id: row.id,
     trainer_name: row.trainer_name,
     bio: row.bio,
     skills: row.skills ?? [],

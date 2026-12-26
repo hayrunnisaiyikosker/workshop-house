@@ -1,0 +1,42 @@
+{% extends "layout.njk" %}
+
+{% macro sessionList(items) %}
+  <ul class="cm-events">
+    {% for e in items %}
+      <li><span>{{ e.starts_at | formatDate }}</span><a href="/sessions/{{ e.id }}">{{ e.course_title }}</a><span class="cm-muted">{% if e.delivery_mode == 'online' %}Online{% else %}{{ e.room }}{% endif %}</span></li>
+    {% endfor %}
+  </ul>
+{% endmacro %}
+
+{% block content %}
+<div class="cm">
+  <p><a href="/community">Back to Community</a></p>
+  <header class="cm-profile">
+    {% if trainer.avatar_url and imageExists(trainer.avatar_url) %}
+      <img class="cm-portrait cm-portrait--large" src="{{ trainer.avatar_url }}" alt="Portrait of {{ trainer.trainer_name }}" />
+    {% else %}
+      <span class="cm-portrait cm-portrait--large" aria-hidden="true">{{ trainer.initials }}</span>
+    {% endif %}
+    <div>
+      <h1>{{ trainer.trainer_name }}</h1>
+      {% if trainer.bio %}<p>{{ trainer.bio }}</p>{% endif %}
+      {% if trainer.skills.length > 0 %}<p><strong>Skills:</strong> {{ trainer.skills | join(", ") }}</p>{% endif %}
+      {% if trainer.categories.length > 0 %}<p><strong>Workshop categories:</strong> {{ trainer.categories | join(", ") }}</p>{% endif %}
+      <p><strong>Workshops conducted:</strong> {{ trainer.past.length }}</p>
+      {% if trainer.show_email and trainer.email %}<a href="mailto:{{ trainer.email }}" class="btn btn-primary">Email {{ trainer.trainer_name }}</a>{% endif %}
+    </div>
+  </header>
+
+  <section aria-labelledby="upcoming-title">
+    <h2 id="upcoming-title">Upcoming workshops</h2>
+    {% if trainer.upcoming.length > 0 %}{{ sessionList(trainer.upcoming) }}{% else %}<p>No upcoming workshops are scheduled.</p>{% endif %}
+  </section>
+
+  {% if trainer.past.length > 0 %}
+    <section aria-labelledby="past-title">
+      <h2 id="past-title">Previous workshops</h2>
+      {{ sessionList(trainer.past) }}
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

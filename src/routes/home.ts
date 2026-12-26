@@ -98,10 +98,51 @@ homeRouter.get('/about', (_req: Request, res: Response) => {
   });
 });
 
+// Public trainer data plus their sessions, split into upcoming and past
+async function trainersWithSessions() {
+  const [trainers, all] = await Promise.all([listPublicTrainers(), listSessions()]);
+  const now = Date.now();
+  const sorted = all
+    .map((s) => ({ ...s, category: deriveCategory(s.course_title) }))
+    .sort((a, b) => new Date(a.starts_at).getTime() - new Date(b.starts_at).getTime());
+  const upcoming = sorted.filter((s) => new Date(s.ends_at).getTime() >= now);
+  return {
+    upcoming,
+    trainers: trainers.map((t) => {
+      const own = sorted.filter((s) => s.trainer_id === t.id);
+      return {
+        ...t,
+        categories: [...new Set(own.map((s) => s.category))],
+        upcoming: own.filter((s) => new Date(s.ends_at).getTime() >= now),
+        past: own.filter((s) => new Date(s.ends_at).getTime() < now).reverse(),
+      };
+    }),
+  };
+}
+
 homeRouter.get('/community', async (_req: Request, res: Response) => {
-  const trainers = await listPublicTrainers();
+  const { trainers, upcoming } = await trainersWithSessions();
   res.render('pages/community.njk', {
     pageTitle: 'Community - Workshop House',
     trainers,
+    events: upcoming.slice(0, 3),
+  });
+});
+
+homeRouter.get('/community/trainers/:id', async (req: Request, res: Response) => {
+  const { trainers } = await trainersWithSessions();
+  const trainer = trainers.find((t) => t.id === req.params['id']);
+  if (!trainer) {
+    res.status(404);
+    return res.render('pages/error.njk', {
+      pageTitle: '404 Trainer Not Found',
+      statusCode: 404,
+      title: 'Trainer Not Found',
+      message: 'The requested trainer profile does not exist.',
+    });
+  }
+  res.render('pages/trainer-profile.njk', {
+    pageTitle: `${trainer.trainer_name} - Workshop House`,
+    trainer,
   });
 });

@@ -9,6 +9,7 @@ import { pool } from './db/pool.js';
 import { env } from './config/env.js';
 import { populateUser } from './middleware/auth.js';
 import { csrfProtection } from './middleware/csrf.js';
+import { parseCourseImageMultipart } from './middleware/uploadCourseImage.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { authRouter } from './routes/auth.js';
 import { homeRouter } from './routes/home.js';
@@ -167,8 +168,9 @@ export function createApp(): express.Application {
     })
   );
 
-  // User population, CSRF protection & flash messages
+  // User population, multipart course photo parsing (memory only), CSRF protection & flash messages
   app.use(populateUser);
+  app.use(parseCourseImageMultipart);
   app.use(csrfProtection);
   app.use((req, res, next) => {
     res.locals['currentPath'] = req.path;

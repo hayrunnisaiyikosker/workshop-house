@@ -4,6 +4,7 @@ import { requireRole } from '../middleware/requireRole.js';
 import { courseSchema } from '../validation/courses.js';
 import { sessionSchema } from '../validation/sessions.js';
 import { formatZodErrors } from '../a11y/errors.js';
+import { validateAndSaveCourseImage } from '../middleware/uploadCourseImage.js';
 import {
   listCourses,
   getCourseById,
@@ -45,18 +46,38 @@ coordinatorRouter.get('/courses/new', (_req: Request, res: Response) => {
 
 coordinatorRouter.post('/courses/new', async (req: Request, res: Response) => {
   const parseResult = courseSchema.safeParse(req.body);
+  const uploadError = typeof res.locals['uploadError'] === 'string' ? res.locals['uploadError'] : null;
 
-  if (!parseResult.success) {
+  let savedImageUrl: string | null = null;
+  let imageValidationError = uploadError;
+
+  if (!imageValidationError && req.file) {
+    const saved = await validateAndSaveCourseImage(req.file.buffer);
+    if (!saved.ok) {
+      imageValidationError = saved.error;
+    } else {
+      savedImageUrl = saved.imageUrl;
+    }
+  }
+
+  if (!parseResult.success || imageValidationError) {
+    const errors = parseResult.success
+      ? { items: [], byField: {} as Record<string, { field: string; message: string }> }
+      : formatZodErrors(parseResult.error);
+    if (imageValidationError) {
+      errors.byField['image'] = { field: 'image', message: imageValidationError };
+      errors.items.push({ field: 'image', message: imageValidationError });
+    }
     res.status(422);
     return res.render('pages/coordinator/course-form.njk', {
       pageTitle: 'Create New Course - Coordinator',
       values: req.body,
       isEdit: false,
-      errors: formatZodErrors(parseResult.error),
+      errors,
     });
   }
 
-  await createCourse(parseResult.data);
+  await createCourse({ ...parseResult.data, image_url: savedImageUrl });
   req.session.flashSuccess = 'Course successfully created!';
   res.redirect('/coordinator/courses');
 });
@@ -92,19 +113,43 @@ coordinatorRouter.get('/courses/:id/edit', async (req: Request, res: Response) =
 coordinatorRouter.post('/courses/:id/edit', async (req: Request, res: Response) => {
   const courseId = req.params['id'] as string;
   const parseResult = courseSchema.safeParse(req.body);
+  const uploadError = typeof res.locals['uploadError'] === 'string' ? res.locals['uploadError'] : null;
 
-  if (!parseResult.success) {
+  let savedImageUrl: string | undefined = undefined;
+  let imageValidationError = uploadError;
+
+  if (!imageValidationError && req.file) {
+    const saved = await validateAndSaveCourseImage(req.file.buffer);
+    if (!saved.ok) {
+      imageValidationError = saved.error;
+    } else {
+      savedImageUrl = saved.imageUrl;
+    }
+  }
+
+  if (!parseResult.success || imageValidationError) {
+    const existing = await getCourseById(courseId);
+    const errors = parseResult.success
+      ? { items: [], byField: {} as Record<string, { field: string; message: string }> }
+      : formatZodErrors(parseResult.error);
+    if (imageValidationError) {
+      errors.byField['image'] = { field: 'image', message: imageValidationError };
+      errors.items.push({ field: 'image', message: imageValidationError });
+    }
     res.status(422);
     return res.render('pages/coordinator/course-form.njk', {
       pageTitle: 'Edit Course - Coordinator',
-      values: { ...req.body, id: courseId },
+      values: { ...req.body, id: courseId, image_url: existing?.image_url ?? null },
       isEdit: true,
       courseId,
-      errors: formatZodErrors(parseResult.error),
+      errors,
     });
   }
 
-  const updated = await updateCourse(courseId, parseResult.data);
+  const updated = await updateCourse(courseId, {
+    ...parseResult.data,
+    ...(savedImageUrl !== undefined ? { image_url: savedImageUrl } : {}),
+  });
   if (!updated) {
     req.session.flashError = 'Course not found.';
     return res.redirect('/coordinator/courses');

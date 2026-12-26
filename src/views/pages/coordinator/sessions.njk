@@ -1,60 +1,77 @@
 {% extends "layout.njk" %}
 
 {% block content %}
-<div class="header-container" style="margin-bottom: 1.5rem; justify-content: space-between;">
-  <h1>Manage Workshop Sessions</h1>
-  <a href="/coordinator/sessions/new" class="btn btn-primary">+ Create New Session</a>
-</div>
+<div class="mgmt-shell">
+  <header class="mgmt-header">
+    <div class="mgmt-header__text">
+      <span class="mgmt-eyebrow">Coordinator</span>
+      <h1 class="mgmt-header__title">Manage Sessions</h1>
+      <p class="mgmt-header__lead">Schedule upcoming studio and online workshops, edit details, or manage capacity.</p>
+    </div>
 
-<p>
-  <a href="/coordinator/courses">&rarr; Switch to Manage Courses</a>
-</p>
+    <div class="mgmt-header__controls">
+      <nav aria-label="Coordinator sections" class="coord-switch">
+        <a href="/coordinator/sessions" class="coord-switch__item" aria-current="page">Sessions</a>
+        <a href="/coordinator/courses" class="coord-switch__item">Courses</a>
+      </nav>
+      <a href="/coordinator/sessions/new" class="btn btn-primary mgmt-create-btn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <line x1="12" y1="5" x2="12" y2="19" />
+          <line x1="5" y1="12" x2="19" y2="12" />
+        </svg>
+        <span>New Session</span>
+      </a>
+    </div>
+  </header>
 
-{% if sessions.length === 0 %}
-  <div class="card">
-    <p>No workshop sessions exist yet. Click "+ Create New Session" to schedule a session.</p>
-  </div>
-{% else %}
-  <div class="table-responsive">
-    <table aria-label="Session list for coordinator">
-      <thead>
-        <tr>
-          <th scope="col">Course Title</th>
-          <th scope="col">Trainer</th>
-          <th scope="col">Room</th>
-          <th scope="col">Schedule</th>
-          <th scope="col">Capacity</th>
-          <th scope="col">Enrolled / Free</th>
-          <th scope="col">Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for s in sessions %}
-          <tr>
-            <td><strong><a href="/sessions/{{ s.id }}">{{ s.course_title }}</a></strong></td>
-            <td>{{ s.trainer_name }}</td>
-            <td>{{ s.room }}</td>
-            <td class="nowrap">{{ s.starts_at | formatDate }} &ndash; {{ s.ends_at | formatDate }}</td>
-            <td>{{ s.capacity }}</td>
-            <td>
-              <strong>{{ s.active_enrollments }}</strong> enrolled / 
-              <span style="color: {% if s.remaining_seats <= 0 %}var(--color-error-text){% else %}var(--color-success-text){% endif %}; font-weight: 700;">
+  {% if sessions.length === 0 %}
+    <div class="mgmt-empty">
+      <p>No workshop sessions exist yet. Click "New Session" to schedule a session.</p>
+    </div>
+  {% else %}
+    <div class="mgmt-list" aria-label="Session list for coordinator">
+      {% for s in sessions %}
+        <article class="mgmt-row">
+          <div class="mgmt-row__main">
+            <h2 class="mgmt-row__title">
+              <a href="/sessions/{{ s.id }}">{{ s.course_title }}</a>
+            </h2>
+            <p class="mgmt-row__schedule">{{ s.starts_at | formatSessionRange(s.ends_at) }}</p>
+            <dl class="mgmt-row__meta">
+              <div class="mgmt-meta-item">
+                <dt>Trainer:</dt>
+                <dd>{{ s.trainer_name }}</dd>
+              </div>
+              <div class="mgmt-meta-item">
+                <dt>Room:</dt>
+                <dd>{{ s.room if s.room else 'Online' }}</dd>
+              </div>
+              <div class="mgmt-meta-item">
+                <dt>Capacity:</dt>
+                <dd>{{ s.capacity }}</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="mgmt-row__aside">
+            <div class="mgmt-pills">
+              <span class="dash-pill">{{ s.active_enrollments }} enrolled</span>
+              <span class="dash-pill {% if s.remaining_seats <= 0 %}mgmt-pill--full{% else %}dash-pill--sage{% endif %}">
                 {{ s.remaining_seats }} free
               </span>
-            </td>
-            <td>
-              <div style="display: flex; gap: 0.5rem;">
-                <a href="/coordinator/sessions/{{ s.id }}/edit" class="btn btn-secondary" style="min-height: 36px; padding: 0.25rem 0.6rem;">Edit</a>
-                <form action="/coordinator/sessions/{{ s.id }}/delete" method="POST" onsubmit="return confirm('Are you sure you want to delete this session? All enrollments will be permanently removed.');">
-                  <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
-                  <button type="submit" class="btn btn-secondary" style="min-height: 36px; padding: 0.25rem 0.6rem; color: var(--color-error-text);">Delete</button>
-                </form>
-              </div>
-            </td>
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-{% endif %}
+            </div>
+
+            <div class="mgmt-row__actions">
+              <a href="/coordinator/sessions/{{ s.id }}/edit" class="btn btn-secondary mgmt-action-btn">Edit</a>
+              <form action="/coordinator/sessions/{{ s.id }}/delete" method="POST" class="mgmt-inline-form" onsubmit="return confirm('Are you sure you want to delete this session? All enrollments will be permanently removed.');">
+                <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
+                <button type="submit" class="btn btn-secondary mgmt-action-btn mgmt-delete-btn">Delete</button>
+              </form>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>
 {% endblock %}

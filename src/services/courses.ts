@@ -6,6 +6,7 @@ export interface Course {
   id: string;
   title: string;
   description: string;
+  image_url: string | null;
   created_at: Date;
   session_count?: number;
 }
@@ -15,6 +16,7 @@ function toServiceCourse(course: RepositoryCourse, sessionCount?: number): Cours
     id: course.id,
     title: course.title,
     description: course.description,
+    image_url: course.imageUrl,
     created_at: course.createdAt,
   };
   if (sessionCount !== undefined) {
@@ -33,18 +35,23 @@ export async function getCourseById(id: string): Promise<Course | null> {
   return course ? toServiceCourse(course) : null;
 }
 
-export async function createCourse(data: CourseInput): Promise<Course> {
+export async function createCourse(data: CourseInput & { image_url?: string | null }): Promise<Course> {
   const course = await courseRepository.create({
     title: data.title,
     description: data.description,
+    imageUrl: data.image_url ?? null,
   });
   return toServiceCourse(course);
 }
 
-export async function updateCourse(id: string, data: CourseInput): Promise<Course | null> {
+export async function updateCourse(
+  id: string,
+  data: CourseInput & { image_url?: string | null }
+): Promise<Course | null> {
   const course = await courseRepository.update(id, {
     title: data.title,
     description: data.description,
+    ...(data.image_url !== undefined ? { imageUrl: data.image_url } : {}),
   });
   return course ? toServiceCourse(course) : null;
 }
@@ -58,5 +65,4 @@ export async function deleteCourse(id: string): Promise<DeleteCourseOutcome> {
   if (sessionCount > 0) return 'has_sessions';
   const deleted = await courseRepository.delete(id);
   return deleted ? 'deleted' : 'not_found';
-
 }

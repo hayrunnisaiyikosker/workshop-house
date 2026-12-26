@@ -1,18 +1,11 @@
 import { Router, type Request, type Response } from 'express';
 import { listPublicTrainers, listSessions, type SessionDetail } from '../services/sessions.js';
+import { deriveCategory } from '../lib/category.js';
 
 export const homeRouter = Router();
 
 const CARD_TINTS = ['sage', 'blush', 'lavender'] as const;
 type CardTint = (typeof CARD_TINTS)[number];
-
-function deriveCategory(title: string): string {
-  const lower = title.toLowerCase();
-  if (/knit|textile|sew|weave|fiber|embroider/.test(lower)) return 'Knitting & Textiles';
-  if (/glass|ceramic|pottery|clay|mosaic/.test(lower)) return 'Glass & Ceramics';
-  if (/paint|watercolor|acrylic|draw|sketch/.test(lower)) return 'Painting';
-  return 'Other';
-}
 
 interface HomeSessionView extends SessionDetail {
   category: string;

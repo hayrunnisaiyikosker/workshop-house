@@ -2,53 +2,33 @@
 {% import "components/status-badge.njk" as badges %}
 
 {% block content %}
-<div style="max-width: 720px; margin: 0 auto;">
-  <p><a href="/sessions">&larr; Back to all sessions</a></p>
-
+<div class="wd">
+  <p><a href="/sessions">Back to all sessions</a></p>
+  <img class="wd-photo" src="{{ session.photo }}" alt="" width="1200" height="600" />
+  <p class="ws-card__category">{{ session.category }}</p>
   <h1>{{ session.course_title }}</h1>
 
-  <div class="card">
-    <h2>Workshop Information</h2>
-    <p>{{ session.course_description }}</p>
+  <div class="wd-grid">
+  <div class="wd-main">
+    <p class="wd-lead">{{ session.course_description }}</p>
 
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 1.5rem;">
+    <section class="wd-location" aria-labelledby="location-heading">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
       <div>
-        <p style="margin: 0; font-weight: 700;">Trainer</p>
-        <p style="margin: 0.25rem 0 0 0;">{{ session.trainer_name }}</p>
+        <h2 id="location-heading">Location</h2>
+        {% if session.delivery_mode == 'online' %}
+          <p><strong>Online session</strong></p><p>The join link is shown to enrolled learners.</p>
+        {% else %}
+          <p><strong>{{ session.room }}</strong></p><p>In person at Workshop House</p>
+        {% endif %}
       </div>
-      <div>
-        <p style="margin: 0; font-weight: 700;">Location & Room</p>
-        <p style="margin: 0.25rem 0 0 0;">{{ session.room }}</p>
-      </div>
-      <div>
-        <p style="margin: 0; font-weight: 700;">Delivery</p>
-        <p style="margin: 0.25rem 0 0 0;">
-          {% if session.delivery_mode == 'online' %}
-            <span style="display: inline-flex; align-items: center; gap: 0.25rem;">💻 Online</span>
-          {% else %}
-            <span style="display: inline-flex; align-items: center; gap: 0.25rem;">🏢 In person</span>
-          {% endif %}
-        </p>
-      </div>
-      <div>
-        <p style="margin: 0; font-weight: 700;">Start Time</p>
-        <p style="margin: 0.25rem 0 0 0;">{{ session.starts_at | formatDate }}</p>
-      </div>
-      <div>
-        <p style="margin: 0; font-weight: 700;">End Time</p>
-        <p style="margin: 0.25rem 0 0 0;">{{ session.ends_at | formatDate }}</p>
-      </div>
-      <div>
-        <p style="margin: 0; font-weight: 700;">Total Capacity</p>
-        <p style="margin: 0.25rem 0 0 0;">{{ session.capacity }} seats</p>
-      </div>
-      <div>
-        <p style="margin: 0; font-weight: 700;">Available Seats</p>
-        <p style="margin: 0.25rem 0 0 0; font-weight: 700; color: {% if session.remaining_seats <= 0 %}var(--color-error-text){% else %}var(--color-success-text){% endif %};">
-          {{ session.remaining_seats }} of {{ session.capacity }} seats remaining
-        </p>
-      </div>
-    </div>
+    </section>
+
+    <dl class="ws-facts wd-facts">
+      <div><dt>When</dt><dd>{{ session.starts_at | formatSessionRange(session.ends_at) }}</dd></div>
+      <div><dt>Trainer</dt><dd>{{ session.trainer_name }}</dd></div>
+      <div><dt>Capacity</dt><dd>{{ session.capacity }} seats</dd></div>
+    </dl>
 
     <!-- Resource link: visible ONLY to active learners, trainer, or coordinator -->
     <div style="margin-top: 2rem; padding-top: 1rem; border-top: 2px solid var(--color-border);">
@@ -119,14 +99,16 @@
     {% endif %}
   </div>
 
-  <!-- Enrollment Action Box -->
-  <div class="card" style="margin-top: 1.5rem;">
-    <h2>Your Enrollment</h2>
+  <aside class="wd-book" aria-labelledby="booking-title">
+    <h2 id="booking-title">Your booking</h2>
+    <p class="wd-seats">{% if ended %}This session has ended.{% elseif session.remaining_seats <= 0 %}<strong class="ws-full">Session full</strong>{% else %}<strong>{{ session.remaining_seats }}</strong> of {{ session.capacity }} seats free{% endif %}</p>
     {% if not currentUser %}
       <p>You must be signed in to enroll in this workshop session.</p>
       <a href="/auth/login" class="btn btn-primary">Sign In to Enroll</a>
     {% elseif currentUser.role != 'learner' %}
       <p>You are signed in as a <strong>{{ currentUser.role }}</strong>. Only learners may enroll in sessions.</p>
+    {% elseif ended and session.my_enrollment_status != 'active' %}
+      <p>Booking is closed.</p>
     {% else %}
       {% if session.my_enrollment_status == 'active' %}
         <div class="alert alert-success">
@@ -191,7 +173,7 @@
         {% if session.remaining_seats > 0 %}
           <form action="/sessions/{{ session.id }}/enroll" method="POST">
             <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
-            <button type="submit" class="btn btn-primary">Re-enroll in this Session</button>
+            <button type="submit" class="btn btn-primary">Reserve a seat again</button>
           </form>
         {% else %}
           <p style="color: var(--color-error-text); font-weight: 700;">
@@ -202,7 +184,7 @@
         {% if session.remaining_seats > 0 %}
           <form action="/sessions/{{ session.id }}/enroll" method="POST">
             <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
-            <button type="submit" class="btn btn-primary">Enroll in this Session</button>
+            <button type="submit" class="btn btn-primary">Reserve a seat</button>
           </form>
         {% else %}
           <p style="color: var(--color-error-text); font-weight: 700;">
@@ -211,6 +193,7 @@
         {% endif %}
       {% endif %}
     {% endif %}
+  </aside>
   </div>
 </div>
 {% endblock %}

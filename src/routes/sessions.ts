@@ -1,4 +1,12 @@
-import { listSessionsPage, listCourseOptions, getSessionById } from '../services/sessions.js';
+import {
+  listSessionsPage,
+  listSessions,
+  listCourseOptions,
+  getSessionById,
+  DEFAULT_COURSE_IMAGE,
+  type SessionDetail,
+} from '../services/sessions.js';
+import { deriveCategory, sessionPhoto } from '../lib/category.js';
 import { sessionFilterSchema, type SessionFilters } from '../validation/sessionFilters.js';
 import { uuidParam } from '../middleware/validateUuidParams.js';
 import { Router, type Request, type Response } from 'express';
@@ -42,7 +50,57 @@ function pageNumbers(current: number, count: number): Array<number | null> {
   return out;
 }
 
-// Session detail page
+function decorate(s: SessionDetail) {
+  return {
+    ...s,
+    category: deriveCategory(s.course_title),
+    photo: sessionPhoto(s.course_title, s.course_image_url, DEFAULT_COURSE_IMAGE),
+  };
+}
+
+// Whole calendar days from today, in the display timezone
+function daysUntil(date: Date): number {
+  const fmt = new Intl.DateTimeFormat('en-CA', {
+    timeZone: process.env['APP_TIMEZONE'] || 'Europe/Istanbul',
+  });
+  return Math.round((Date.parse(fmt.format(date)) - Date.parse(fmt.format(new Date()))) / 86400000);
+}
+
+// Next four sessions, keeping the learner's own bookings first in line
+async function upcomingAgenda(userId?: string) {
+  const now = Date.now();
+  const upcoming = (await listSessions(userId))
+    .filter((s) => new Date(s.starts_at).getTime() >= now)
+    .sort((a, b) => new Date(a.starts_at).getTime() - new Date(b.starts_at).getTime());
+  const mine = upcoming.filter((s) => s.my_enrollment_status === 'active');
+  const others = upcoming.filter((s) => s.my_enrollment_status !== 'active');
+  return [...mine, ...others]
+    .slice(0, 4)
+    .sort((a, b) => new Date(a.starts_at).getTime() - new Date(b.starts_at).getTime())
+    .map((s) => {
+      const days = daysUntil(new Date(s.starts_at));
+      return {
+        ...s,
+        when: days <= 0 ? 'Today' : days === 1 ? 'Tomorrow' : `In ${days} days`,
+        soon: days <= 3,
+      };
+    });
+}
+
+function activeChips(f: SessionFilters, courses: Array<{ id: string; title: string }>) {
+  const chips: Array<{ label: string; href: string }> = [];
+  const add = (label: string, patch: Partial<SessionFilters>) =>
+    chips.push({ label, href: buildQuery({ ...f, ...patch, page: 1 }) });
+  if (f.q) add(`Keyword: ${f.q}`, { q: undefined });
+  if (f.delivery) add(f.delivery === 'online' ? 'Online' : 'In person', { delivery: undefined });
+  if (f.course) add(courses.find((c) => c.id === f.course)?.title ?? 'Course', { course: undefined });
+  if (f.from) add(`From ${f.from}`, { from: undefined });
+  if (f.to) add(`Until ${f.to}`, { to: undefined });
+  if (f.free) add('Available seats only', { free: undefined });
+  return chips;
+}
+
+// Session list page
 sessionsRouter.get('/', async (req: Request, res: Response) => {
   const filters = sessionFilterSchema.parse(req.query);
   const result = await listSessionsPage(filters, req.currentUser?.id);
@@ -52,6 +110,7 @@ sessionsRouter.get('/', async (req: Request, res: Response) => {
   }
 
   const courses = await listCourseOptions();
+  const agenda = await upcomingAgenda(req.currentUser?.id);
   const pages = pageNumbers(result.page, result.pageCount).map((n) =>
     n === null
       ? { ellipsis: true }
@@ -63,9 +122,11 @@ sessionsRouter.get('/', async (req: Request, res: Response) => {
 
   res.render('pages/sessions/index.njk', {
     pageTitle: 'Available Workshops & Sessions - Workshop House',
-    result,
+    result: { ...result, items: result.items.map(decorate) },
     filters,
     courses,
+    agenda,
+    chips: activeChips(filters, courses),
     hasFilters,
     pages,
     prevHref: result.page > 1 ? buildQuery(filters, { page: result.page - 1 }) : null,
@@ -105,7 +166,8 @@ sessionsRouter.get('/:id', async (req: Request, res: Response) => {
 
   res.render('pages/sessions/detail.njk', {
     pageTitle: `${session.course_title} - Workshop House`,
-    session,
+    session: decorate(session),
+    ended: new Date(session.ends_at).getTime() < Date.now(),
     announcements,
     qrSvg,
   });

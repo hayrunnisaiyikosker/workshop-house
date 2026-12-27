@@ -3,9 +3,6 @@ import { requireRole } from '../middleware/requireRole.js';
 import { listLearnerEnrollments } from '../services/enrollment.js';
 import { generateQRCodeSvg } from '../services/qr.js';
 import { listAnnouncements } from '../services/announcements.js';
-import { getProfile, updateProfile } from '../services/account.js';
-import { profileSchema, ACCESS_OPTIONS } from '../validation/account.js';
-import { formatZodErrors } from '../a11y/errors.js';
 import { daysUntil, dayLabel } from '../lib/dates.js';
 
 export const learnerRouter = Router();
@@ -56,33 +53,4 @@ learnerRouter.get('/my-sessions', async (req: Request, res: Response) => {
     attendedEnrollments,
     cancelledEnrollments,
   });
-});
-
-learnerRouter.get('/profile', async (req: Request, res: Response) => {
-  const profile = await getProfile(req.currentUser!.id);
-  res.render('pages/learner/profile.njk', {
-    pageTitle: 'My Profile - Workshop House',
-    profile,
-    options: ACCESS_OPTIONS,
-    saved: req.query['saved'] === '1',
-  });
-});
-
-learnerRouter.post('/profile', async (req: Request, res: Response) => {
-  const parsed = profileSchema.safeParse(req.body);
-  if (!parsed.success) {
-    const profile = await getProfile(req.currentUser!.id);
-    return res.status(422).render('pages/learner/profile.njk', {
-      pageTitle: 'My Profile - Workshop House',
-      profile: {
-        ...profile,
-        name: String(req.body.name ?? ''),
-        access_note: String(req.body.access_note ?? ''),
-      },
-      options: ACCESS_OPTIONS,
-      errors: formatZodErrors(parsed.error),
-    });
-  }
-  await updateProfile(req.currentUser!.id, parsed.data);
-  res.redirect('/profile?saved=1');
 });

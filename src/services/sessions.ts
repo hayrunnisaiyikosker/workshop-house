@@ -109,7 +109,7 @@ export async function listPublicTrainers(): Promise<PublicTrainerSummary[]> {
      FROM users u
      LEFT JOIN sessions s ON s.trainer_id = u.id
      LEFT JOIN courses c ON c.id = s.course_id
-     WHERE u.role = 'trainer'
+     WHERE EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = u.id AND ur.role = 'trainer')
      GROUP BY u.id, u.name, u.bio, u.skills, u.avatar_url, u.show_email, u.email
      ORDER BY u.name ASC`
   );

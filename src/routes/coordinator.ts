@@ -1,3 +1,4 @@
+import { ALL_ROLES, setRoles } from '../services/roles.js';
 import {
   audit,
   countEnrollments,
@@ -376,5 +377,15 @@ coordinatorRouter.get('/enrollments', async (req: Request, res: Response) => {
 });
 
 coordinatorRouter.get('/users', async (_req: Request, res: Response) => {
-  res.render('pages/coordinator/users.njk', { pageTitle: 'Users and roles - Coordinator', users: await listUsers() });
+  res.render('pages/coordinator/users.njk', { pageTitle: 'Users and roles - Coordinator', users: await listUsers(), allRoles: ALL_ROLES });
+});
+
+coordinatorRouter.post('/users/:id/roles', async (req: Request, res: Response) => {
+  const userId = req.params['id'] as string;
+  const sent = ([] as string[]).concat(req.body.roles ?? []);
+  const roles = ALL_ROLES.filter((r) => sent.includes(r));
+  const error = await setRoles(req.currentUser!.id, userId, roles);
+  if (!error) await audit(req.currentUser!.id, 'roles_update', `${userId}:${roles.join(',')}`);
+  req.session[error ? 'flashError' : 'flashSuccess'] = error ?? 'Roles updated.';
+  res.redirect('/coordinator/users');
 });

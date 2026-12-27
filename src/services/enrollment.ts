@@ -23,7 +23,7 @@ export function generateCheckinCode(): string {
 
 export type EnrollResult =
   | { success: true; enrollmentId: string; reactivated: boolean }
-  | { success: false; reason: 'FULL' | 'ALREADY_ENROLLED' | 'NOT_FOUND' | 'SESSION_STARTED' | 'SUSPENDED'; message: string };
+  | { success: false; reason: 'FULL' | 'ALREADY_ENROLLED' | 'NOT_FOUND' | 'SESSION_STARTED' | 'SUSPENDED' | 'OWN_SESSION'; message: string };
 
 export type CancelResult =
   | { success: true }
@@ -108,6 +108,12 @@ export async function enrollLearner(sessionId: string, learnerId: string): Promi
     if (suspended.rows.length > 0) {
       await client.query('ROLLBACK');
       return { success: false, reason: 'SUSPENDED', message: 'This workshop is suspended. Booking is paused.' };
+    }
+
+    const own = await client.query('SELECT 1 FROM sessions WHERE id = $1 AND trainer_id = $2', [sessionId, learnerId]);
+    if (own.rows.length > 0) {
+      await client.query('ROLLBACK');
+      return { success: false, reason: 'OWN_SESSION', message: 'You teach this session, so you cannot book a seat in it.' };
     }
 
     // Check if learner already has an enrollment row

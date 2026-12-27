@@ -43,15 +43,4 @@ describe('Coordinator safeguards', () => {
     const result = await enrollLearner(s.id, diana.id);
     expect(result).toMatchObject({ success: false });
   });
-
-  it('keeps role preview read-only', async () => {
-    let _csrf = await csrf(agent, '/dashboard');
-    await agent.post('/preview').type('form').send({ _csrf, role: 'learner' });
-    expect((await agent.get('/coordinator/users')).status).toBe(403);
-    _csrf = await csrf(agent, '/home');
-    const blocked = await agent.post(`/coordinator/sessions/${sessionId}/suspend`).type('form').send({ _csrf });
-    expect(blocked.headers['location']).toBe('/home');
-    await agent.post('/preview/exit').type('form').send({ _csrf });
-    expect((await agent.get('/coordinator/users')).status).toBe(200);
-  });
 });

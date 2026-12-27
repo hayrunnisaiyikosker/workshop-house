@@ -28,7 +28,7 @@ export async function saveTrainerDetails(id: string, d: z.infer<typeof trainerPr
   await query(
     `UPDATE users SET headline = $2, bio = $3, skills = $4, experience = $5, education = $6,
        qualifications = $7, portfolio_url = $8, cv_url = $9, show_email = $10
-     WHERE id = $1 AND role = 'trainer'`,
+     WHERE id = $1 AND EXISTS (SELECT 1 FROM user_roles WHERE user_id = $1 AND role = 'trainer')`,
     [id, d.headline || null, d.bio || null, skills, d.experience || null, d.education || null,
      d.qualifications || null, d.portfolio_url || null, d.cv_url || null, d.show_email]
   );

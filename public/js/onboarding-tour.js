@@ -65,7 +65,7 @@
     },
     {
       title: 'Manage courses and sessions',
-      body: 'Maintain the course catalog and schedule new sessions using Manage Courses and Manage Sessions in your account menu.'
+      body: 'Maintain the course catalog and schedule new sessions from your Dashboard.'
     }
   ];
 

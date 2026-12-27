@@ -1,3 +1,4 @@
+import { getRoles } from '../services/roles.js';
 import type { Request, Response, NextFunction } from 'express';
 import { getUserById, type AuthenticatedUser } from '../services/auth.js';
 
@@ -7,6 +8,7 @@ declare module 'express-session' {
     flashSuccess?: string;
     flashError?: string;
     welcomeToast?: string;
+    activeRole?: AuthenticatedUser['role'];
     csrfToken?: string;
   }
 }
@@ -43,8 +45,12 @@ export async function populateUser(req: Request, res: Response, next: NextFuncti
   try {
     const user = await getUserById(userId);
     if (user) {
-      req.currentUser = user;
-      res.locals['currentUser'] = user;
+      // Roles are re-read on every request, so a revoked role stops working at once
+      const roles = await getRoles(user.id);
+      const chosen = req.session.activeRole;
+      const role = chosen && roles.includes(chosen) ? chosen : user.role;
+      req.currentUser = { ...user, role, roles };
+      res.locals['currentUser'] = req.currentUser;
     } else {
       delete req.session.userId;
       res.locals['currentUser'] = null;

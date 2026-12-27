@@ -1,0 +1,60 @@
+{% extends "layout.njk" %}
+{% import "components/form-field.njk" as forms %}
+
+{% block content %}
+<div class="auth-container pf">
+  <h1>My profile</h1>
+  {% if saved %}<p class="pf-saved" role="status">Your profile has been saved.</p>{% endif %}
+  <p>Email: <strong>{{ profile.email }}</strong></p>
+
+  <section aria-labelledby="roles-title">
+    <h2 id="roles-title">Your profiles</h2>
+    <ul class="pf-roles">
+      {% for r in currentUser.roles %}
+        <li>
+          <span>{{ r | capitalize }}</span>
+          {% if r == currentUser.role %}<strong>Active</strong>
+          {% else %}
+            <form method="post" action="/profile/switch">
+              <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
+              <input type="hidden" name="role" value="{{ r }}" />
+              <button type="submit" class="btn btn-secondary">Switch</button>
+            </form>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  {% include "components/error-summary.njk" %}
+  <form action="/profile" method="POST" novalidate>
+    <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
+    {{ forms.input(name="name", label="Full name", value=profile.name, error=errors.byField.name if errors else null, required=true, autocomplete="name") }}
+    {% if currentUser.role == 'learner' %}
+      <fieldset class="pf-needs">
+        <legend>Accessibility and participation requirements (optional)</legend>
+        <p id="needs-help">This helps us prepare the room. It is visible to you, to trainers of sessions you are enrolled in, and to coordinators. Please do not include medical diagnoses.</p>
+        {% for option in options %}
+          <label><input type="checkbox" name="access_needs" value="{{ option }}"{% if option in profile.access_needs %} checked{% endif %} /> {{ option }}</label>
+        {% endfor %}
+        <label for="access_note">Anything else we should prepare?</label>
+        <textarea id="access_note" name="access_note" rows="3" maxlength="500" aria-describedby="needs-help">{{ profile.access_note or "" }}</textarea>
+      </fieldset>
+    {% endif %}
+    <button type="submit" class="btn btn-primary">Save profile</button>
+  </form>
+
+  {% if currentUser.role == 'trainer' %}<p><a href="/trainer/profile">Edit your professional trainer profile</a></p>{% endif %}
+  {% if currentUser.role != 'coordinator' %}
+    {% for group in [["Upcoming sessions", upcoming], ["Workshop history", history]] %}
+      <section>
+        <h2>{{ group[0] }}</h2>
+        {% if group[1].length > 0 %}
+          <ul>{% for s in group[1] %}<li><a href="/sessions/{{ s.id }}">{{ s.title }}</a>, {{ s.starts_at | formatDate }}</li>{% endfor %}</ul>
+        {% else %}<p>Nothing here yet.</p>{% endif %}
+      </section>
+    {% endfor %}
+  {% endif %}
+  <p><a href="/preferences">Accessibility and display preferences</a></p>
+</div>
+{% endblock %}

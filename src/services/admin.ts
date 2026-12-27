@@ -57,8 +57,8 @@ export async function getSessionAdminInfo() {
 export async function getOverview() {
   const counts = await query<Record<string, number>>(`
     SELECT
-      (SELECT COUNT(*) FROM users WHERE role = 'learner')::int AS learners,
-      (SELECT COUNT(*) FROM users WHERE role = 'trainer')::int AS trainers,
+      (SELECT COUNT(*) FROM user_roles WHERE role = 'learner')::int AS learners,
+      (SELECT COUNT(*) FROM user_roles WHERE role = 'trainer')::int AS trainers,
       (SELECT COUNT(*) FROM courses)::int AS courses,
       (SELECT COUNT(*) FROM sessions)::int AS sessions,
       (SELECT COUNT(*) FROM sessions WHERE starts_at > NOW() AND suspended_at IS NULL)::int AS upcoming,
@@ -113,8 +113,10 @@ export async function listAllEnrollments(filters: { q: string; status: string; s
 }
 
 export async function listUsers() {
-  const res = await query<{ name: string; email: string; role: string }>(
-    'SELECT name, email, role FROM users ORDER BY role, name'
+  const res = await query<{ id: string; name: string; email: string; roles: string[] }>(
+    `SELECT u.id, u.name, u.email, array_agg(r.role) AS roles
+     FROM users u JOIN user_roles r ON r.user_id = u.id
+     GROUP BY u.id ORDER BY u.name`
   );
   return res.rows;
 }

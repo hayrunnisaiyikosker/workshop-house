@@ -16,6 +16,7 @@ export interface AuthenticatedUser {
   name: string;
   email: string;
   role: UserRole;
+  roles?: UserRole[];
   preferences?: UserPreferences;
 }
 

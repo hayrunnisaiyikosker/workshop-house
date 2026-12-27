@@ -10,10 +10,7 @@
     </div>
 
     <div class="mgmt-header__controls">
-      <nav aria-label="Coordinator sections" class="coord-switch">
-        <a href="/coordinator/sessions" class="coord-switch__item">Sessions</a>
-        <a href="/coordinator/courses" class="coord-switch__item" aria-current="page">Courses</a>
-      </nav>
+      {% include "components/coord-nav.njk" %}
       <a href="/coordinator/courses/new" class="btn btn-primary mgmt-create-btn">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
           <line x1="12" y1="5" x2="12" y2="19" />
@@ -48,10 +45,7 @@
 
             <div class="mgmt-row__actions">
               <a href="/coordinator/courses/{{ c.id }}/edit" class="btn btn-secondary mgmt-action-btn">Edit</a>
-              <form action="/coordinator/courses/{{ c.id }}/delete" method="POST" class="mgmt-inline-form" onsubmit="return confirm('Are you sure you want to delete this course? All associated sessions will also be removed.');">
-                <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
-                <button type="submit" class="btn btn-secondary mgmt-action-btn mgmt-delete-btn">Delete</button>
-              </form>
+              <a href="/coordinator/courses/{{ c.id }}/delete" class="btn btn-secondary mgmt-action-btn mgmt-delete-btn">Delete</a>
             </div>
           </div>
         </article>

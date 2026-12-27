@@ -1,0 +1,11 @@
+{% extends "layout.njk" %}
+{% block content %}
+<h1>Users and roles</h1>
+{% include "components/coord-nav.njk" %}
+<div class="table-responsive" tabindex="0" role="region" aria-label="User table">
+  <table>
+    <thead><tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Role</th></tr></thead>
+    <tbody>{% for u in users %}<tr><td>{{ u.name }}</td><td>{{ u.email }}</td><td>{{ u.role }}</td></tr>{% endfor %}</tbody>
+  </table>
+</div>
+{% endblock %}

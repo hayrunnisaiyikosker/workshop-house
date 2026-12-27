@@ -10,10 +10,7 @@
     </div>
 
     <div class="mgmt-header__controls">
-      <nav aria-label="Coordinator sections" class="coord-switch">
-        <a href="/coordinator/sessions" class="coord-switch__item" aria-current="page">Sessions</a>
-        <a href="/coordinator/courses" class="coord-switch__item">Courses</a>
-      </nav>
+      {% include "components/coord-nav.njk" %}
       <a href="/coordinator/sessions/new" class="btn btn-primary mgmt-create-btn">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
           <line x1="12" y1="5" x2="12" y2="19" />
@@ -38,6 +35,9 @@
             </h2>
             <p class="mgmt-row__schedule">{{ s.starts_at | formatSessionRange(s.ends_at) }}</p>
             <dl class="mgmt-row__meta">
+              <div class="mgmt-meta-item"><dt>Category:</dt><dd>{{ s.category }}</dd></div>
+              <div class="mgmt-meta-item"><dt>Mode:</dt><dd>{{ 'Online' if s.delivery_mode == 'online' else 'In person' }}</dd></div>
+              <div class="mgmt-meta-item"><dt>Price:</dt><dd>{% if s.price > 0 %}{{ s.price }} TRY{% else %}Free{% endif %}</dd></div>
               <div class="mgmt-meta-item">
                 <dt>Trainer:</dt>
                 <dd>{{ s.trainer_name }}</dd>
@@ -55,6 +55,7 @@
 
           <div class="mgmt-row__aside">
             <div class="mgmt-pills">
+              <span class="dash-pill">{% if s.suspended_at %}Suspended{% elseif s.ended %}Ended{% else %}Scheduled{% endif %}</span>
               <span class="dash-pill">{{ s.active_enrollments }} enrolled</span>
               <span class="dash-pill {% if s.remaining_seats <= 0 %}mgmt-pill--full{% else %}dash-pill--sage{% endif %}">
                 {{ s.remaining_seats }} free
@@ -62,13 +63,27 @@
             </div>
 
             <div class="mgmt-row__actions">
+              <a href="/coordinator/enrollments?session={{ s.id }}" class="btn btn-secondary mgmt-action-btn">Enrollments</a>
               <a href="/coordinator/sessions/{{ s.id }}/edit" class="btn btn-secondary mgmt-action-btn">Edit</a>
-              <form action="/coordinator/sessions/{{ s.id }}/delete" method="POST" class="mgmt-inline-form" onsubmit="return confirm('Are you sure you want to delete this session? All enrollments will be permanently removed.');">
-                <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
-                <button type="submit" class="btn btn-secondary mgmt-action-btn mgmt-delete-btn">Delete</button>
-              </form>
+              <a href="/coordinator/sessions/{{ s.id }}/delete" class="btn btn-secondary mgmt-action-btn mgmt-delete-btn">Delete</a>
             </div>
           </div>
+          {% if s.suspended_at %}
+            <form method="post" action="/coordinator/sessions/{{ s.id }}/reactivate" class="admin-suspend">
+              <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
+              <span>Suspended {{ s.suspended_at | formatDate }}{% if s.suspend_reason %}: {{ s.suspend_reason }}{% endif %}</span>
+              <button type="submit" class="btn btn-secondary">Reactivate</button>
+            </form>
+          {% elseif not s.ended %}
+            <details class="admin-suspend">
+              <summary>Suspend workshop</summary>
+              <form method="post" action="/coordinator/sessions/{{ s.id }}/suspend">
+                <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
+                <label>Reason shown to learners (optional)<input name="reason" maxlength="300" class="form-input" /></label>
+                <button type="submit" class="btn btn-secondary">Confirm suspension</button>
+              </form>
+            </details>
+          {% endif %}
         </article>
       {% endfor %}
     </div>

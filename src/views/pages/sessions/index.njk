@@ -190,7 +190,8 @@
             {% if s.my_enrollment_status == 'active' %}<p class="ws-mine">You’re booked</p>
             {% elseif s.my_enrollment_status == 'cancelled' %}<p class="ws-mine ws-mine--off">You cancelled your booking</p>{% endif %}
             <div class="ws-card__foot">
-              {% if s.remaining_seats <= 0 %}<strong class="ws-full">Full</strong>
+              {% if s.suspended %}<strong class="ws-full">Suspended</strong>
+              {% elseif s.remaining_seats <= 0 %}<strong class="ws-full">Full</strong>
               {% else %}<span>{{ s.remaining_seats }} of {{ s.capacity }} seats free</span>{% endif %}
               <a href="/sessions/{{ s.id }}" class="btn btn-secondary">Details<span class="visually-hidden"> for {{ s.course_title }}</span></a>
             </div>

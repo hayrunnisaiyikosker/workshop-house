@@ -1,0 +1,28 @@
+{% include "components/coord-nav.njk" %}
+<section aria-labelledby="overview-title">
+  <h2 id="overview-title">Today at the studio</h2>
+  <dl class="admin-stats">
+    {% set c = overview.counts %}
+    {% for m in [["Learners", c.learners], ["Trainers", c.trainers], ["Courses", c.courses], ["Sessions", c.sessions], ["Upcoming", c.upcoming], ["Running now", c.running], ["Suspended", c.suspended], ["Active enrollments", c.enrolled], ["Cancelled", c.cancelled], ["Attended", c.attended], ["Absent", c.absent], ["Completions", c.completed]] %}
+      <div><dt>{{ m[0] }}</dt><dd>{{ m[1] }}</dd></div>
+    {% endfor %}
+  </dl>
+  <h2>Next 14 days</h2>
+  {% if overview.calendar.length > 0 %}
+    <ul class="cm-events">
+      {% for e in overview.calendar %}
+        <li><span>{{ e.starts_at | formatSessionRange(e.ends_at) }}</span>
+          <a href="/sessions/{{ e.id }}">{{ e.title }}</a>
+          <span>{{ e.trainer }}, {% if e.delivery_mode == 'online' %}Online{% else %}{{ e.room }}{% endif %}
+          {% if e.suspended %}<strong class="ws-full">Suspended</strong>{% endif %}
+          {% if e.conflict %}<strong class="ws-full">Room or trainer conflict</strong>{% endif %}</span></li>
+      {% endfor %}
+    </ul>
+  {% else %}<p>Nothing is scheduled in the next 14 days.</p>{% endif %}
+  <form method="post" action="/preview" class="admin-preview">
+    <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
+    <label for="preview-role">View the site as</label>
+    <select id="preview-role" name="role" class="form-input"><option value="learner">Learner</option><option value="trainer">Trainer</option></select>
+    <button type="submit" class="btn btn-secondary">Start preview</button>
+  </form>
+</section>

@@ -1,3 +1,4 @@
+import { previewRouter, applyRolePreview } from './middleware/rolePreview.js';
 import { releaseExpiredHolds } from './services/payments.js';
 import { limitAuthAttempts } from './middleware/limitAuth.js';
 import fs from 'node:fs';
@@ -178,6 +179,7 @@ export function createApp(): express.Application {
   });
   app.use(parseCourseImageMultipart);
   app.use(csrfProtection);
+  app.use(applyRolePreview);
   app.use((req, res, next) => {
     res.locals['showDemo'] = env.NODE_ENV !== 'production';
     res.locals['currentPath'] = req.path;
@@ -200,6 +202,7 @@ export function createApp(): express.Application {
   });
 
   // Mount routes
+  app.use('/preview', previewRouter);
   app.use('/auth', authRouter);
   app.use('/coordinator', coordinatorRouter);
   app.use('/sessions', sessionsRouter);

@@ -1,3 +1,13 @@
+import {
+  audit,
+  countEnrollments,
+  getSessionAdminInfo,
+  suspendSession,
+  reactivateSession,
+  listAllEnrollments,
+  listUsers,
+} from '../services/admin.js';
+import { deriveCategory } from '../lib/category.js';
 import { setCoursePrice, getCoursePrice, markPaid } from '../services/payments.js';
 import { uuidParam } from '../middleware/validateUuidParams.js';
 import { Router, type Request, type Response } from 'express';
@@ -92,7 +102,8 @@ coordinatorRouter.post('/courses/:id/delete', async (req: Request, res: Response
   } else if (outcome === 'not_found') {
     req.session.flashError = 'Course not found.';
   } else {
-    req.session.flashSuccess = 'Course deleted.';
+    await audit(req.currentUser!.id, 'course_delete', courseId);
+    req.session.flashSuccess = 'Course deletion completed.';
   }
   res.redirect('/coordinator/courses');
 });
@@ -165,7 +176,12 @@ coordinatorRouter.post('/courses/:id/edit', async (req: Request, res: Response) 
 // ================= Sessions CRUD =================
 
 coordinatorRouter.get('/sessions', async (_req: Request, res: Response) => {
-  const sessions = await listSessions();
+  const info = await getSessionAdminInfo();
+  const sessions = (await listSessions()).map((s) => ({
+    ...s,
+    ...info.get(s.id),
+    category: deriveCategory(s.course_title),
+  }));
   res.render('pages/coordinator/sessions.njk', {
     pageTitle: 'Manage Sessions - Coordinator',
     sessions,
@@ -279,13 +295,19 @@ coordinatorRouter.post('/sessions/:id/edit', async (req: Request, res: Response)
 
 coordinatorRouter.post('/sessions/:id/delete', async (req: Request, res: Response) => {
   const sessionId = req.params['id'] as string;
-  await deleteSession(sessionId);
-  req.session.flashSuccess = 'Session deleted.';
+  if ((await countEnrollments(sessionId)) > 0) {
+    req.session.flashError = 'This session has enrollment records, so it cannot be deleted. Suspend it instead.';
+  } else {
+    await deleteSession(sessionId);
+    await audit(req.currentUser!.id, 'session_delete', sessionId);
+    req.session.flashSuccess = 'Session deleted.';
+  }
   res.redirect('/coordinator/sessions');
 });
 
 coordinatorRouter.post('/enrollments/:id/paid', async (req: Request, res: Response) => {
   const ok = await markPaid(req.params['id'] as string);
+  if (ok) await audit(req.currentUser!.id, 'payment_confirm', req.params['id'] as string);
   req.session[ok ? 'flashSuccess' : 'flashError'] = ok
     ? 'Payment confirmed.'
     : 'No unpaid reservation found. It may have expired.';
@@ -293,4 +315,66 @@ coordinatorRouter.post('/enrollments/:id/paid', async (req: Request, res: Respon
   res.redirect(
     /^[0-9a-f-]{36}$/i.test(session) ? `/trainer/sessions/${session}/attendance` : '/coordinator/sessions'
   );
+});
+
+coordinatorRouter.get('/courses/:id/delete', async (req: Request, res: Response) => {
+  const course = (await listCourses()).find((c) => c.id === req.params['id']);
+  if (!course) return res.redirect('/coordinator/courses');
+  res.render('pages/coordinator/confirm-delete.njk', {
+    pageTitle: 'Delete course - Coordinator',
+    kind: 'course',
+    name: course.title,
+    blocked: (course.session_count ?? 0) > 0 ? `It has ${course.session_count} session(s), so it cannot be deleted.` : '',
+    action: `/coordinator/courses/${course.id}/delete`,
+    back: '/coordinator/courses',
+  });
+});
+
+coordinatorRouter.get('/sessions/:id/delete', async (req: Request, res: Response) => {
+  const session = (await listSessions()).find((s) => s.id === req.params['id']);
+  if (!session) return res.redirect('/coordinator/sessions');
+  const n = await countEnrollments(session.id);
+  res.render('pages/coordinator/confirm-delete.njk', {
+    pageTitle: 'Delete session - Coordinator',
+    kind: 'session',
+    name: session.course_title,
+    blocked: n > 0 ? `It has ${n} enrollment record(s), so it cannot be deleted. Suspend it instead.` : '',
+    action: `/coordinator/sessions/${session.id}/delete`,
+    back: '/coordinator/sessions',
+  });
+});
+
+coordinatorRouter.post('/sessions/:id/suspend', async (req: Request, res: Response) => {
+  const id = req.params['id'] as string;
+  const ok = await suspendSession(id, String(req.body.reason ?? '').trim().slice(0, 300));
+  if (ok) await audit(req.currentUser!.id, 'session_suspend', id);
+  req.session[ok ? 'flashSuccess' : 'flashError'] = ok
+    ? 'Workshop suspended.'
+    : 'This session cannot be suspended. It has ended or is already suspended.';
+  res.redirect('/coordinator/sessions');
+});
+
+coordinatorRouter.post('/sessions/:id/reactivate', async (req: Request, res: Response) => {
+  const id = req.params['id'] as string;
+  const ok = await reactivateSession(id);
+  if (ok) await audit(req.currentUser!.id, 'session_reactivate', id);
+  req.session[ok ? 'flashSuccess' : 'flashError'] = ok ? 'Workshop reactivated.' : 'This session is not suspended.';
+  res.redirect('/coordinator/sessions');
+});
+
+coordinatorRouter.get('/enrollments', async (req: Request, res: Response) => {
+  const filters = {
+    q: String(req.query['q'] ?? '').trim(),
+    status: ['active', 'cancelled'].includes(String(req.query['status'])) ? String(req.query['status']) : '',
+    session: String(req.query['session'] ?? ''),
+  };
+  res.render('pages/coordinator/enrollments.njk', {
+    pageTitle: 'Enrollments - Coordinator',
+    filters,
+    rows: await listAllEnrollments(filters),
+  });
+});
+
+coordinatorRouter.get('/users', async (_req: Request, res: Response) => {
+  res.render('pages/coordinator/users.njk', { pageTitle: 'Users and roles - Coordinator', users: await listUsers() });
 });

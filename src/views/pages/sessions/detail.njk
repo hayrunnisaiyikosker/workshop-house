@@ -109,13 +109,13 @@
     {% elif price > 0 and not session.my_enrollment_id %}
       <p>Your seat is held for {{ holdHours }} hours after reserving, or until the session starts if sooner. Unpaid reservations are released.</p>
     {% endif %}
-    <p class="wd-seats">{% if ended %}This session has ended.{% elseif session.remaining_seats <= 0 %}<strong class="ws-full">Session full</strong>{% else %}<strong>{{ session.remaining_seats }}</strong> of {{ session.capacity }} seats free{% endif %}</p>
+    <p class="wd-seats">{% if suspension %}<strong class="ws-full">Suspended</strong> since {{ suspension.suspended_at | formatDate }}.{% if suspension.suspend_reason %} {{ suspension.suspend_reason }}{% endif %} Booking is paused.{% elseif ended %}This session has ended.{% elseif session.remaining_seats <= 0 %}<strong class="ws-full">Session full</strong>{% else %}<strong>{{ session.remaining_seats }}</strong> of {{ session.capacity }} seats free{% endif %}</p>
     {% if not currentUser %}
       <p>You must be signed in to enroll in this workshop session.</p>
       <a href="/auth/login" class="btn btn-primary">Sign In to Enroll</a>
     {% elseif currentUser.role != 'learner' %}
       <p>You are signed in as a <strong>{{ currentUser.role }}</strong>. Only learners may enroll in sessions.</p>
-    {% elseif ended and session.my_enrollment_status != 'active' %}
+    {% elseif (ended or suspension) and session.my_enrollment_status != 'active' %}
       <p>Booking is closed.</p>
     {% else %}
       {% if session.my_enrollment_status == 'active' %}

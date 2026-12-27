@@ -23,7 +23,7 @@ export function generateCheckinCode(): string {
 
 export type EnrollResult =
   | { success: true; enrollmentId: string; reactivated: boolean }
-  | { success: false; reason: 'FULL' | 'ALREADY_ENROLLED' | 'NOT_FOUND' | 'SESSION_STARTED'; message: string };
+  | { success: false; reason: 'FULL' | 'ALREADY_ENROLLED' | 'NOT_FOUND' | 'SESSION_STARTED' | 'SUSPENDED'; message: string };
 
 export type CancelResult =
   | { success: true }
@@ -102,6 +102,12 @@ export async function enrollLearner(sessionId: string, learnerId: string): Promi
         reason: 'SESSION_STARTED',
         message: 'This session has already started. Enrollment is no longer possible.',
       };
+    }
+
+    const suspended = await client.query('SELECT 1 FROM sessions WHERE id = $1 AND suspended_at IS NOT NULL', [sessionId]);
+    if (suspended.rows.length > 0) {
+      await client.query('ROLLBACK');
+      return { success: false, reason: 'SUSPENDED', message: 'This workshop is suspended. Booking is paused.' };
     }
 
     // Check if learner already has an enrollment row

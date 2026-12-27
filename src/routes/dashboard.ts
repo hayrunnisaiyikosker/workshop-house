@@ -1,3 +1,4 @@
+import { getOverview } from '../services/admin.js';
 import { Router, type Request, type Response } from 'express';
 import { requireAuth } from '../middleware/auth.js';
 import { requireRole } from '../middleware/requireRole.js';
@@ -17,5 +18,6 @@ dashboardRouter.get('/', async (req: Request, res: Response) => {
   res.render('pages/dashboard.njk', {
     pageTitle: 'Operational Dashboard - Workshop House',
     metrics,
+    overview: userRole === 'coordinator' ? await getOverview() : null,
   });
 });

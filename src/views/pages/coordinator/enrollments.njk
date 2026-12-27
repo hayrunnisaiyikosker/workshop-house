@@ -1,0 +1,35 @@
+{% extends "layout.njk" %}
+{% block content %}
+<h1>Enrollments</h1>
+{% include "components/coord-nav.njk" %}
+<form method="get" class="admin-filter">
+  <label>Search<input name="q" value="{{ filters.q }}" class="form-input" placeholder="Name, email or workshop" /></label>
+  <label>Status<select name="status" class="form-input">
+    <option value="">All</option>
+    <option value="active"{% if filters.status == 'active' %} selected{% endif %}>Active</option>
+    <option value="cancelled"{% if filters.status == 'cancelled' %} selected{% endif %}>Cancelled</option>
+  </select></label>
+  {% if filters.session %}<input type="hidden" name="session" value="{{ filters.session }}" />{% endif %}
+  <button type="submit" class="btn btn-primary">Filter</button>
+  <a href="/coordinator/enrollments" class="btn btn-secondary">Clear</a>
+</form>
+<p>{{ rows.length }} record(s)</p>
+<div class="table-responsive" tabindex="0" role="region" aria-label="Enrollment table">
+  <table>
+    <thead><tr><th scope="col">Learner</th><th scope="col">Workshop</th><th scope="col">Session date</th><th scope="col">Enrolled</th><th scope="col">Status</th><th scope="col">Attendance</th><th scope="col">Seats left</th></tr></thead>
+    <tbody>
+      {% for r in rows %}
+        <tr>
+          <td>{{ r.learner_name }}<br>{{ r.learner_email }}</td>
+          <td><a href="/trainer/sessions/{{ r.session_id }}/attendance">{{ r.title }}</a></td>
+          <td>{{ r.starts_at | formatDate }}</td>
+          <td>{{ r.enrolled_at | formatDate }}</td>
+          <td>{{ r.status }}{% if r.payment_pending %}, payment pending{% endif %}</td>
+          <td>{{ r.attendance or "Not recorded" }}</td>
+          <td>{{ r.seats_left }} of {{ r.capacity }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

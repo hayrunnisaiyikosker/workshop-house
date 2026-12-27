@@ -1,3 +1,4 @@
+import { getSessionAdminInfo, getSuspension } from '../services/admin.js';
 import { getSessionPrices, getPaymentState, HOLD_HOURS } from '../services/payments.js';
 import {
   listSessionsPage,
@@ -63,8 +64,9 @@ function decorate(s: SessionDetail) {
 // Next four sessions, keeping the learner's own bookings first in line
 async function upcomingAgenda(userId?: string) {
   const now = Date.now();
+  const suspendedIds = new Set([...(await getSessionAdminInfo())].filter(([, v]) => v.suspended_at).map(([id]) => id));
   const upcoming = (await listSessions(userId))
-    .filter((s) => new Date(s.starts_at).getTime() >= now)
+    .filter((s) => new Date(s.starts_at).getTime() >= now && !suspendedIds.has(s.id))
     .sort((a, b) => new Date(a.starts_at).getTime() - new Date(b.starts_at).getTime());
   const mine = upcoming.filter((s) => s.my_enrollment_status === 'active');
   const others = upcoming.filter((s) => s.my_enrollment_status !== 'active');
@@ -115,11 +117,12 @@ sessionsRouter.get('/', async (req: Request, res: Response) => {
   );
 
   const prices = await getSessionPrices();
+  const info = await getSessionAdminInfo();
   res.render('pages/sessions/index.njk', {
     pageTitle: 'Available Workshops & Sessions - Workshop House',
     result: {
       ...result,
-      items: result.items.map((s) => ({ ...decorate(s), price: prices.get(s.id) ?? 0 })),
+      items: result.items.map((s) => ({ ...decorate(s), price: prices.get(s.id) ?? 0, suspended: Boolean(info.get(s.id)?.suspended_at) })),
     },
     filters,
     courses,
@@ -168,6 +171,7 @@ sessionsRouter.get('/:id', async (req: Request, res: Response) => {
     price: (await getSessionPrices()).get(session.id) ?? 0,
     payment: session.my_enrollment_id ? await getPaymentState(session.my_enrollment_id) : null,
     holdHours: HOLD_HOURS,
+    suspension: await getSuspension(session.id),
     ended: new Date(session.ends_at).getTime() < Date.now(),
     announcements,
     qrSvg,

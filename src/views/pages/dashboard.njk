@@ -2,6 +2,7 @@
 
 {% block content %}
 <div class="dash-shell">
+  {% if currentUser.role == 'coordinator' %}{% include "components/coord-overview.njk" %}{% endif %}
   <header class="dash-header">
     <div class="dash-header__top">
       <div>

@@ -1,3 +1,4 @@
+import { getSuspension } from './admin.js';
 import { getPaymentState } from './payments.js';
 import { query } from '../db/pool.js';
 import type { UserRole } from './auth.js';
@@ -43,6 +44,7 @@ export type CheckinCodeResult =
       success: false;
       reason:
         | 'UNPAID'
+        | 'SUSPENDED'
         | 'CODE_UNKNOWN'
         | 'OTHER_SESSION'
         | 'CANCELLED_ENROLLMENT'
@@ -249,6 +251,10 @@ export async function markCheckinCode(
       reason: 'FORBIDDEN',
       message: 'You are not the assigned trainer for this session.',
     };
+  }
+
+  if (await getSuspension(sessionId)) {
+    return { success: false, reason: 'SUSPENDED', message: 'This workshop is suspended.' };
   }
 
   if ((await getPaymentState(row.enrollment_id)).pending) {

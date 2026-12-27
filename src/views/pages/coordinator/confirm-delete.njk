@@ -1,0 +1,18 @@
+{% extends "layout.njk" %}
+{% block content %}
+<div class="auth-container">
+  <h1>Delete {{ kind }}?</h1>
+  <p><strong>{{ name }}</strong></p>
+  {% if blocked %}
+    <p class="pf-saved">{{ blocked }}</p>
+    <a href="{{ back }}" class="btn btn-secondary">Go back</a>
+  {% else %}
+    <p>This permanently deletes the {{ kind }} and cannot be undone.</p>
+    <form method="post" action="{{ action }}" class="ed-actions">
+      <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
+      <a href="{{ back }}" class="btn btn-secondary">Cancel</a>
+      <button type="submit" class="btn btn-primary">Delete {{ kind }}</button>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}

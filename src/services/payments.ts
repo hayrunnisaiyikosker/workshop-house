@@ -7,7 +7,8 @@ export async function releaseExpiredHolds(): Promise<void> {
   await query(
     `UPDATE enrollments e SET status = 'cancelled', cancelled_at = NOW()
      WHERE e.status = 'active' AND e.paid_at IS NULL AND e.payment_due_at < NOW()
-       AND NOT EXISTS (SELECT 1 FROM attendance a WHERE a.enrollment_id = e.id)`
+       AND NOT EXISTS (SELECT 1 FROM attendance a WHERE a.enrollment_id = e.id)
+       AND NOT EXISTS (SELECT 1 FROM sessions s WHERE s.id = e.session_id AND s.suspended_at IS NOT NULL)`
   );
 }
 

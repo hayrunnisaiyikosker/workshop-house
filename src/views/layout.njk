@@ -137,6 +137,13 @@
   {% endif %}
 
   <!-- Main content landmark (WCAG 1.3.1) -->
+  {% if previewRole %}
+    <form class="preview-bar" method="post" action="/preview/exit">
+      <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
+      <span>Previewing as <strong>{{ previewRole }}</strong> (read-only)</span>
+      <button type="submit" class="btn btn-secondary">Exit preview</button>
+    </form>
+  {% endif %}
   <main id="main-content" class="site-main">
     {% block content %}{% endblock %}
   </main>

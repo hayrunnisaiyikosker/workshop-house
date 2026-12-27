@@ -102,6 +102,7 @@
   <aside class="wd-book" aria-labelledby="booking-title">
     <h2 id="booking-title">Your booking</h2>
     <p class="wd-seats"><strong>{% if price > 0 %}{{ price }} TRY{% else %}Free{% endif %}</strong></p>
+    {% if session.my_enrollment_id %}<p><a href="/bookings/{{ session.my_enrollment_id }}">Booking status and payment</a></p>{% endif %}
     {% if payment and payment.pending %}
       <p class="pf-saved" role="status"><strong>Payment required.</strong> Your seat is held until {{ payment.due | formatDate }}. Contact <a href="mailto:{{ contactEmail or 'hello@workshophouse.studio' }}">our team</a> to pay; check-in and materials open once payment is confirmed.</p>
     {% elif payment and payment.expired %}

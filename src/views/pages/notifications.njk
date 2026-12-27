@@ -1,0 +1,15 @@
+{% extends "layout.njk" %}
+{% block content %}
+<div class="auth-container">
+  <h1>Notifications</h1>
+  {% set texts = { held: "Seat reserved. Complete payment before the hold ends.", expiring: "Your reservation ends soon. Complete payment to keep the seat.", payment_succeeded: "Payment successful.", payment_failed: "Payment unsuccessful. You can try again before the hold ends.", expired: "Reservation expired and the seat was released.", confirmed: "Enrollment confirmed." } %}
+  {% if items.length == 0 %}<div class="empty-state"><p>No notifications yet.</p></div>{% endif %}
+  <ul class="cm-events">
+    {% for n in items %}
+      <li><span>{{ n.created_at | formatDate }}</span>
+        <a href="/bookings/{{ n.enrollment_id }}">{{ n.title }}</a>
+        <span>{% if not n.read_at %}<strong>New.</strong> {% endif %}{{ texts[n.kind] }}</span></li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

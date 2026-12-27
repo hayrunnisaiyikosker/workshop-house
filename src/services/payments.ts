@@ -4,6 +4,14 @@ export const HOLD_HOURS = Number(process.env['HOLD_HOURS']) || 24;
 
 /** Frees the seat of every unpaid reservation whose deadline has passed. */
 export async function releaseExpiredHolds(): Promise<void> {
+  // One reminder per hold, four hours before it ends
+  await query(
+    `INSERT INTO notifications (user_id, enrollment_id, kind, dedupe)
+     SELECT learner_id, id, 'expiring', payment_due_at::text FROM enrollments
+     WHERE status = 'active' AND paid_at IS NULL
+       AND payment_due_at BETWEEN NOW() AND NOW() + INTERVAL '4 hours'
+     ON CONFLICT DO NOTHING`
+  );
   await query(
     `UPDATE enrollments e SET status = 'cancelled', cancelled_at = NOW()
      WHERE e.status = 'active' AND e.paid_at IS NULL AND e.payment_due_at < NOW()
@@ -42,7 +50,8 @@ export async function getPaymentState(enrollmentId: string) {
 export async function markPaid(enrollmentId: string): Promise<boolean> {
   const res = await query(
     `UPDATE enrollments SET paid_at = NOW()
-     WHERE id = $1 AND status = 'active' AND paid_at IS NULL`,
+     WHERE id = $1 AND status = 'active' AND paid_at IS NULL
+       AND (payment_due_at IS NULL OR payment_due_at > NOW())`,
     [enrollmentId]
   );
   return (res.rowCount ?? 0) > 0;

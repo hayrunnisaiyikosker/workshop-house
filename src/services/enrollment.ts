@@ -71,7 +71,8 @@ export interface LearnerEnrollmentItem {
 const START_HOLD = `
   UPDATE enrollments e
   SET payment_due_at = CASE WHEN c.price_try > 0 AND e.paid_at IS NULL
-        THEN LEAST(NOW() + make_interval(hours => $2::int), s.starts_at) END
+        THEN LEAST(NOW() + make_interval(hours => $2::int), s.starts_at) END,
+      payment_status = CASE WHEN c.price_try > 0 AND e.paid_at IS NULL THEN 'unpaid' ELSE 'not_required' END
   FROM sessions s JOIN courses c ON c.id = s.course_id
   WHERE e.id = $1 AND s.id = e.session_id`;
 

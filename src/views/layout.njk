@@ -80,6 +80,7 @@
                   </li>
                 {% endfor %}
               {% endif %}
+              {% if currentUser.role == 'learner' %}<li class="account-menu-sep"><a href="/notifications">Notifications{% if unread %} ({{ unread }}){% endif %}</a></li>{% endif %}
               <li class="account-menu-sep"><a href="/profile"{% if currentPath == '/profile' %} aria-current="page"{% endif %}>My Profile</a></li>
               <li><a href="{{ '/my-sessions' if currentUser.role == 'learner' else '/dashboard' }}">Dashboard</a></li>
               <li><a href="/preferences"{% if currentPath == '/preferences' %} aria-current="page"{% endif %}>Preferences</a></li>

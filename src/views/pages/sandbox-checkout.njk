@@ -1,0 +1,13 @@
+{% extends "layout.njk" %}
+{% block content %}
+<div class="auth-container">
+  <p class="pf-saved"><strong>TEST MODE. No real payment is made and no card details are collected.</strong></p>
+  <h1>Test checkout</h1>
+  <p>Amount: <strong>{{ payment.amount_try }} TRY</strong></p>
+  <form method="post" action="/payments/sandbox/{{ payment.reference }}" class="ed-actions">
+    <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
+    <button type="submit" name="result" value="success" class="btn btn-primary">Simulate successful payment</button>
+    <button type="submit" name="result" value="failure" class="btn btn-secondary">Simulate failed payment</button>
+  </form>
+</div>
+{% endblock %}

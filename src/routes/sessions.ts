@@ -195,6 +195,7 @@ sessionsRouter.post('/:id/enroll', requireRole('learner'), async (req: Request, 
     : 'You have successfully enrolled in this workshop session!';
   if ((await getPaymentState(result.enrollmentId)).pending) {
     req.session.flashSuccess = `Seat held for you. Pay within ${HOLD_HOURS} hours (or before the session starts) to keep it.`;
+    return res.redirect(`/bookings/${result.enrollmentId}`);
   }
 
   res.redirect('/my-sessions');

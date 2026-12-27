@@ -1,0 +1,34 @@
+{% extends "layout.njk" %}
+{% block head %}<script src="/js/countdown.js" defer></script>{% endblock %}
+{% block content %}
+<div class="auth-container">
+  <h1>Your booking</h1>
+  {% set labels = { held: "Temporary reservation", payment_pending: "Payment pending", confirmed: "Confirmed", expired: "Expired", cancelled: "Cancelled", payment_failed: "Payment failed" } %}
+  {% set paymentLabels = { not_required: "Not required", unpaid: "Not paid", processing: "In progress", failed: "Failed", paid: "Paid" } %}
+  <h2><a href="/sessions/{{ booking.session_id }}">{{ booking.title }}</a></h2>
+  <dl class="ws-facts">
+    <div><dt>When</dt><dd>{{ booking.starts_at | formatSessionRange(booking.ends_at) }}</dd></div>
+    <div><dt>Where</dt><dd>{% if booking.delivery_mode == 'online' %}Online{% else %}{{ booking.room }}{% endif %}</dd></div>
+    <div><dt>Price</dt><dd>{% if booking.price_try > 0 %}{{ booking.price_try }} TRY{% else %}Free{% endif %}</dd></div>
+    <div><dt>Seats</dt><dd>{{ booking.seats_left }} of {{ booking.capacity }} free</dd></div>
+    <div><dt>Booking</dt><dd><strong>{{ labels[booking.booking_state] }}</strong></dd></div>
+    <div><dt>Payment</dt><dd>{{ paymentLabels[booking.payment_status] }}</dd></div>
+  </dl>
+
+  {% if booking.booking_state == 'held' or booking.booking_state == 'payment_pending' or booking.booking_state == 'payment_failed' %}
+    <p class="pf-saved">Your seat is held until {{ booking.payment_due_at | formatDate }}.
+      <strong data-deadline="{{ booking.payment_due_at.toISOString() }}" role="timer"></strong></p>
+    {% if online %}
+      <form method="post" action="/bookings/{{ booking.id }}/pay">
+        <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
+        <button type="submit" class="btn btn-primary">Continue to payment</button>
+      </form>
+    {% else %}
+      <p>Online payment is not available yet. Contact <a href="mailto:{{ contactEmail or 'hello@workshophouse.studio' }}">our team</a> to pay; a coordinator confirms your booking.</p>
+    {% endif %}
+  {% elif booking.booking_state == 'expired' %}
+    <p class="pf-saved">The hold ended without payment and the seat was released.</p>
+  {% endif %}
+  <p><a href="/my-sessions">My bookings</a></p>
+</div>
+{% endblock %}

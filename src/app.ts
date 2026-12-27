@@ -1,3 +1,5 @@
+import { bookingsRouter } from './routes/bookings.js';
+import { countUnread } from './services/bookings.js';
 import { profileRouter } from './routes/profile.js';
 import { releaseExpiredHolds } from './services/payments.js';
 import { limitAuthAttempts } from './middleware/limitAuth.js';
@@ -202,6 +204,11 @@ export function createApp(): express.Application {
 
   // Mount routes
   app.use('/', profileRouter);
+  app.use(async (req, res, next) => {
+    if (req.currentUser?.role === 'learner') res.locals['unread'] = await countUnread(req.currentUser.id);
+    next();
+  });
+  app.use('/', bookingsRouter);
   app.use('/auth', authRouter);
   app.use('/coordinator', coordinatorRouter);
   app.use('/sessions', sessionsRouter);

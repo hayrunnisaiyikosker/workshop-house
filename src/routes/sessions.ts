@@ -7,6 +7,7 @@ import {
   type SessionDetail,
 } from '../services/sessions.js';
 import { deriveCategory, sessionPhoto } from '../lib/category.js';
+import { daysUntil, dayLabel } from '../lib/dates.js';
 import { sessionFilterSchema, type SessionFilters } from '../validation/sessionFilters.js';
 import { uuidParam } from '../middleware/validateUuidParams.js';
 import { Router, type Request, type Response } from 'express';
@@ -58,14 +59,6 @@ function decorate(s: SessionDetail) {
   };
 }
 
-// Whole calendar days from today, in the display timezone
-function daysUntil(date: Date): number {
-  const fmt = new Intl.DateTimeFormat('en-CA', {
-    timeZone: process.env['APP_TIMEZONE'] || 'Europe/Istanbul',
-  });
-  return Math.round((Date.parse(fmt.format(date)) - Date.parse(fmt.format(new Date()))) / 86400000);
-}
-
 // Next four sessions, keeping the learner's own bookings first in line
 async function upcomingAgenda(userId?: string) {
   const now = Date.now();
@@ -81,7 +74,7 @@ async function upcomingAgenda(userId?: string) {
       const days = daysUntil(new Date(s.starts_at));
       return {
         ...s,
-        when: days <= 0 ? 'Today' : days === 1 ? 'Tomorrow' : `In ${days} days`,
+        when: dayLabel(days),
         soon: days <= 3,
       };
     });

@@ -75,6 +75,7 @@
               {% endif %}
               {% if currentUser.role == 'learner' %}
                 <li><a href="/my-sessions"{% if currentPath == '/my-sessions' %} aria-current="page"{% endif %}>My Sessions</a></li>
+                <li><a href="/profile"{% if currentPath == '/profile' %} aria-current="page"{% endif %}>My Profile</a></li>
               {% endif %}
               <li><a href="/preferences"{% if currentPath == '/preferences' %} aria-current="page"{% endif %}>Preferences</a></li>
               <li><button type="button" class="account-menu-item" data-start-tour>Take the tour</button></li>

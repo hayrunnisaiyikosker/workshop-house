@@ -62,7 +62,11 @@
       <tbody>
         {% for item in attendanceData.items %}
           <tr>
-            <td><strong>{{ item.learner_name }}</strong></td>
+            <td><strong>{{ item.learner_name }}</strong>
+              {% if item.access_needs.length > 0 or item.access_note %}
+                <br><span>Needs: {{ item.access_needs | join(", ") }}{% if item.access_note %}{% if item.access_needs.length > 0 %}. {% endif %}{{ item.access_note }}{% endif %}</span>
+              {% endif %}
+            </td>
             <td>{{ item.learner_email }}</td>
             <td>
               {% if item.attendance_status %}

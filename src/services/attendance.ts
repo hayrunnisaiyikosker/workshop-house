@@ -6,6 +6,8 @@ export interface AttendanceItem {
   learner_id: string;
   learner_name: string;
   learner_email: string;
+  access_needs: string[];
+  access_note: string | null;
   enrollment_status: 'active' | 'cancelled';
   checkin_code: string;
   attendance_status: 'attended' | 'absent' | null;
@@ -89,6 +91,8 @@ export async function getSessionAttendance(
        e.learner_id,
        u.name AS learner_name,
        u.email AS learner_email,
+       u.access_needs,
+       u.access_note,
        e.status AS enrollment_status,
        e.checkin_code,
        a.status AS attendance_status,

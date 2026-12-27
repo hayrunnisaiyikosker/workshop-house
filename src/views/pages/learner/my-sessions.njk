@@ -19,6 +19,23 @@
     </a>
   </header>
 
+  {% if agenda.length > 0 %}
+    <section class="ws-agenda" aria-labelledby="agenda-heading" style="margin: 0 0 2rem;">
+      <h2 id="agenda-heading">Reminders</h2>
+      <ol>
+        {% for a in agenda %}
+          <li class="is-mine">
+            <span class="ws-agenda__when{% if a.soon %} is-soon{% endif %}">{{ a.when }}</span>
+            <a href="/sessions/{{ a.session_id }}">{{ a.course_title }}</a>
+            <span>{{ a.starts_at | formatSessionRange(a.ends_at) }}</span>
+            <span>{% if a.delivery_mode == 'online' %}Online{% else %}{{ a.room }}{% endif %}, with {{ a.trainer_name }}</span>
+            {% if a.announcement %}<span><strong>Announcement:</strong> {{ a.announcement }}</span>{% endif %}
+          </li>
+        {% endfor %}
+      </ol>
+    </section>
+  {% endif %}
+
   {% if enrollments.length === 0 %}
     <div class="mysess-empty">
       <p class="mysess-empty__text">You have not enrolled in any workshop sessions yet.</p>

@@ -1,0 +1,21 @@
+{% extends "layout.njk" %}
+{% import "components/form-field.njk" as forms %}
+
+{% block content %}
+<div class="auth-container">
+  <h1>Create your account</h1>
+  <p>Learner accounts can browse, reserve and check in to workshops.</p>
+
+  {% include "components/error-summary.njk" %}
+
+  <form action="/auth/register" method="POST" novalidate>
+    <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
+    {{ forms.input(name="name", label="Full name", value=values.name, error=errors.byField.name if errors else null, required=true, autocomplete="name") }}
+    {{ forms.input(name="email", label="Email Address", type="email", value=values.email, error=errors.byField.email if errors else null, required=true, autocomplete="email") }}
+    {{ forms.input(name="password", label="Password (at least 8 characters)", type="password", value="", error=errors.byField.password if errors else null, required=true, autocomplete="new-password") }}
+    {{ forms.input(name="confirm_password", label="Confirm password", type="password", value="", error=errors.byField.confirm_password if errors else null, required=true, autocomplete="new-password") }}
+    <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1.5rem;">Create account</button>
+  </form>
+  <p>Already have an account? <a href="/auth/login">Sign in</a></p>
+</div>
+{% endblock %}

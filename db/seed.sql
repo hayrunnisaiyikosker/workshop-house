@@ -24,10 +24,10 @@ ON CONFLICT DO NOTHING;
 
 -- 3. Sessions (FK: course_id->courses, trainer_id->users)
 INSERT INTO sessions (id, course_id, trainer_id, starts_at, ends_at, room, capacity, resource_url, created_at) SELECT v.id, v.c, v.t, v.s, v.e, v.r, v.cp, v.rl, NOW() FROM (VALUES
- ('00000000-0000-0000-0000-000000000020'::uuid, '00000000-0000-0000-0000-000000000010'::uuid, '00000000-0000-0000-0000-000000000002'::uuid, NOW()- INTERVAL '2 days', NOW()+ INTERVAL '4 hours', 'Studio A', 10, 'https://example.org/#past-lab'),
- ('00000000-0000-0000-0000-000000000021'::uuid, '00000000-0000-0000-0000-000000000011'::uuid, '00000000-0000-0000-0000-000000000003'::uuid, NOW()+ INTERVAL '1 day', NOW()+ INTERVAL '3 days', 'Glass Studio', 2, 'https://example.org/#full-session'),
- ('00000000-0000-0000-0000-000000000022'::uuid, '00000000-0000-0000-0000-000000000010'::uuid, '00000000-0000-0000-0000-000000000002'::uuid, NOW()+ INTERVAL '3 days', NOW()+ INTERVAL '3 days 4 hours', 'Craft Hall', 4, 'https://example.org/#near-full'),
- ('00000000-0000-0000-0000-000000000023'::uuid, '00000000-0000-0000-0000-000000000011'::uuid, '00000000-0000-0000-0000-000000000003'::uuid, NOW()+ INTERVAL '7 days', NOW()+ INTERVAL '7 days 4 hours', 'Studio B', 20, 'https://example.org/#upcoming')) AS v(id,c,t,s,e,r,cp,rl)
+ ('00000000-0000-0000-0000-000000000020'::uuid, '00000000-0000-0000-0000-000000000010'::uuid, '00000000-0000-0000-0000-000000000002'::uuid, NOW()- INTERVAL '2 days', NOW()+ INTERVAL '4 hours', 'Studio A', 10, NULL),
+ ('00000000-0000-0000-0000-000000000021'::uuid, '00000000-0000-0000-0000-000000000011'::uuid, '00000000-0000-0000-0000-000000000003'::uuid, NOW()+ INTERVAL '1 day', NOW()+ INTERVAL '3 days', 'Glass Studio', 2, NULL),
+ ('00000000-0000-0000-0000-000000000022'::uuid, '00000000-0000-0000-0000-000000000010'::uuid, '00000000-0000-0000-0000-000000000002'::uuid, NOW()+ INTERVAL '3 days', NOW()+ INTERVAL '3 days 4 hours', 'Craft Hall', 4, NULL),
+ ('00000000-0000-0000-0000-000000000023'::uuid, '00000000-0000-0000-0000-000000000011'::uuid, '00000000-0000-0000-0000-000000000003'::uuid, NOW()+ INTERVAL '7 days', NOW()+ INTERVAL '7 days 4 hours', 'Studio B', 20, NULL)) AS v(id,c,t,s,e,r,cp,rl)
 ON CONFLICT DO NOTHING;
 
 

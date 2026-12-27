@@ -1,3 +1,5 @@
+import { materialsRouter } from './routes/materials.js';
+import { parseMaterialUpload } from './middleware/uploadMaterial.js';
 import { bookingsRouter } from './routes/bookings.js';
 import { countUnread } from './services/bookings.js';
 import { profileRouter } from './routes/profile.js';
@@ -180,6 +182,7 @@ export function createApp(): express.Application {
     releaseExpiredHolds().then(() => next(), next);
   });
   app.use(parseCourseImageMultipart);
+  app.use(parseMaterialUpload);
   app.use(csrfProtection);
   app.use((req, res, next) => {
     res.locals['showDemo'] = env.NODE_ENV !== 'production';
@@ -204,6 +207,7 @@ export function createApp(): express.Application {
 
   // Mount routes
   app.use('/', profileRouter);
+  app.use('/', materialsRouter);
   app.use(async (req, res, next) => {
     if (req.currentUser?.role === 'learner') res.locals['unread'] = await countUnread(req.currentUser.id);
     next();

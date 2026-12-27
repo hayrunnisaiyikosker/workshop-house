@@ -1,0 +1,77 @@
+{% extends "layout.njk" %}
+
+{% macro fields(m, kinds, uid) %}
+  <label for="kind-{{ uid }}">Type</label>
+  <select id="kind-{{ uid }}" name="kind" class="form-input">{% for k, label in kinds %}<option value="{{ k }}"{% if m.kind == k %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+  <label for="title-{{ uid }}">Title</label>
+  <input id="title-{{ uid }}" name="title" class="form-input" required maxlength="150" value="{{ m.title }}" />
+  <label for="desc-{{ uid }}">Short explanation or instructions</label>
+  <textarea id="desc-{{ uid }}" name="description" rows="3" class="form-input">{{ m.description or "" }}</textarea>
+  <label for="url-{{ uid }}">Link (https://), for videos and websites</label>
+  <input id="url-{{ uid }}" name="url" type="url" class="form-input" value="{{ m.url or '' }}" />
+  <label for="order-{{ uid }}">Order (lower shows first)</label>
+  <input id="order-{{ uid }}" name="sort_order" type="number" min="0" max="999" class="form-input" value="{{ m.sort_order or 0 }}" />
+{% endmacro %}
+
+{% block content %}
+<div class="mat">
+  <h1>{{ course.title }}: course materials</h1>
+
+  {% if announcements.length > 0 %}
+    <section aria-labelledby="ann-title"><h2 id="ann-title">Trainer announcements</h2>
+      <ul class="mat-list">{% for a in announcements %}<li><p>{{ a.body }}</p><span class="cm-muted">For the session on {{ a.starts_at | formatDate }}</span></li>{% endfor %}</ul>
+    </section>
+  {% endif %}
+
+  {% if groups.length == 0 and links.length == 0 %}
+    <div class="empty-state"><p>No materials have been uploaded for this course yet.</p></div>
+  {% endif %}
+
+  {% for g in groups %}
+    <section><h2>{{ g.label }}</h2>
+      <ul class="mat-list">
+        {% for m in g.items %}
+          <li>
+            <h3>{{ m.title }}</h3>
+            {% if m.description %}<p style="white-space: pre-line;">{{ m.description }}</p>{% endif %}
+            {% if m.file_name %}<a class="link-cta" href="/materials/{{ m.id }}/file">Open file: {{ m.file_name }}</a>{% endif %}
+            {% if m.url %}<a class="link-cta" href="{{ m.url }}" target="_blank" rel="noopener noreferrer">Open link (new tab)</a>{% endif %}
+            {% if not m.file_name and not m.url and (m.kind == 'guide' or m.kind == 'document' or m.kind == 'image' or m.kind == 'video' or m.kind == 'link') %}<p class="cm-muted">File or link not available yet.</p>{% endif %}
+            {% if canManage %}
+              <details><summary>Edit or remove</summary>
+                <form method="post" action="/materials/{{ m.id }}/edit" class="mat-form">
+                  <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
+                  {{ fields(m, kinds, m.id) }}
+                  <button type="submit" class="btn btn-secondary">Save changes</button>
+                </form>
+                <form method="post" action="/materials/{{ m.id }}/delete">
+                  <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
+                  <button type="submit" class="btn btn-secondary">Remove permanently</button>
+                </form>
+              </details>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endfor %}
+
+  {% if links.length > 0 %}
+    <section><h2>Session links</h2>
+      <ul class="mat-list">{% for l in links %}<li><a class="link-cta" href="{{ l.resource_url }}" target="_blank" rel="noopener noreferrer">Link for {{ l.starts_at | formatDate }} (new tab)</a></li>{% endfor %}</ul>
+    </section>
+  {% endif %}
+
+  {% if canManage %}
+    <section aria-labelledby="add-title"><h2 id="add-title">Add material</h2>
+      <form method="post" action="/courses/{{ courseId }}/materials" enctype="multipart/form-data" class="mat-form">
+        <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
+        {{ fields({ kind: "preparation" }, kinds, "new") }}
+        <label for="file">File (PDF, image, DOCX, PPTX or XLSX, up to 10 MB)</label>
+        <input id="file" name="file" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.docx,.pptx,.xlsx" />
+        <button type="submit" class="btn btn-primary">Add material</button>
+      </form>
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

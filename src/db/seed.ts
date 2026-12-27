@@ -180,7 +180,7 @@ export async function seed(): Promise<void> {
 
     const pastSessionRes = await client.query<{ id: string }>(
       `INSERT INTO sessions (course_id, trainer_id, starts_at, ends_at, room, capacity, resource_url)
-       VALUES ($1, $2, $3, $4, 'Studio A', 10, 'https://example.org/#past-lab')
+       VALUES ($1, $2, $3, $4, 'Studio A', 10, NULL)
        RETURNING id`,
       [course1Id, trainerAliceId, pastStart, pastEnd]
     );
@@ -188,7 +188,7 @@ export async function seed(): Promise<void> {
 
     const fullSessionRes = await client.query<{ id: string }>(
       `INSERT INTO sessions (course_id, trainer_id, starts_at, ends_at, room, capacity, resource_url)
-       VALUES ($1, $2, $3, $4, 'Glass Studio', 2, 'https://example.org/#full-session')
+       VALUES ($1, $2, $3, $4, 'Glass Studio', 2, NULL)
        RETURNING id`,
       [course2Id, trainerBobId, fullStart, fullEnd]
     );
@@ -196,7 +196,7 @@ export async function seed(): Promise<void> {
 
     const nearFullSessionRes = await client.query<{ id: string }>(
       `INSERT INTO sessions (course_id, trainer_id, starts_at, ends_at, room, capacity, resource_url)
-       VALUES ($1, $2, $3, $4, 'Craft Hall', 4, 'https://example.org/#near-full')
+       VALUES ($1, $2, $3, $4, 'Craft Hall', 4, NULL)
        RETURNING id`,
       [course1Id, trainerAliceId, nearFullStart, nearFullEnd]
     );
@@ -204,7 +204,7 @@ export async function seed(): Promise<void> {
 
     const upcomingSessionRes = await client.query<{ id: string }>(
       `INSERT INTO sessions (course_id, trainer_id, starts_at, ends_at, room, capacity, resource_url)
-       VALUES ($1, $2, $3, $4, 'Studio B', 20, 'https://example.org/#upcoming')
+       VALUES ($1, $2, $3, $4, 'Studio B', 20, NULL)
        RETURNING id`,
       [course2Id, trainerBobId, upcomingStart, upcomingEnd]
     );

@@ -34,6 +34,7 @@
     <div style="margin-top: 2rem; padding-top: 1rem; border-top: 2px solid var(--color-border);">
       <h3>Course Materials & Resources</h3>
       {% if session.can_view_resource %}
+        <a href="/sessions/{{ session.id }}/materials" class="btn btn-secondary">Access course materials</a>
         {% if session.resource_url_is_safe %}
           <p>
             <a
@@ -44,14 +45,14 @@
               data-materials-trigger
               data-course-title="{{ session.course_title }}"
             >
-              Access course materials <span class="visually-hidden">(opens in new tab)</span> &rarr;
+              Open session link <span class="visually-hidden">(opens in new tab)</span> &rarr;
             </a>
           </p>
         {% else %}
           <p style="color: var(--color-text-muted);">Materials link unavailable</p>
         {% endif %}
       {% elseif not session.resource_url %}
-        <p style="color: var(--color-text-muted);">No external course resource link has been posted for this session yet.</p>
+        <p style="color: var(--color-text-muted);">Course materials are restricted to actively enrolled learners and course staff.</p>
       {% else %}
         <p style="color: var(--color-text-muted);">
           Course materials are restricted to actively enrolled learners and course staff.

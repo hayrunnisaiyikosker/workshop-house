@@ -139,16 +139,17 @@
                 {% endif %}
 
                 {% if e.can_view_resource %}
+                  <a href="/sessions/{{ e.session_id }}/materials" class="btn btn-secondary mysess-action-btn">Access course materials</a>
                   {% if e.resource_url_is_safe %}
                     <a
                       href="{{ e.resource_url }}"
                       target="_blank"
                       rel="noopener noreferrer"
-                      class="btn btn-primary mysess-action-btn"
+                      class="btn btn-secondary mysess-action-btn"
                       data-materials-trigger
                       data-course-title="{{ e.course_title }}"
                     >
-                      Access course materials <span class="visually-hidden">(opens in new tab)</span>
+                      Open session link <span class="visually-hidden">(opens in new tab)</span>
                     </a>
                   {% else %}
                     <span class="mysess-muted-note">Materials link unavailable</span>
@@ -251,6 +252,7 @@
 
               <div class="mysess-card__actions">
                 {% if e.can_view_resource %}
+                  <a href="/sessions/{{ e.session_id }}/materials" class="btn btn-secondary mysess-action-btn">Access course materials</a>
                   {% if e.resource_url_is_safe %}
                     <a
                       href="{{ e.resource_url }}"
@@ -260,7 +262,7 @@
                       data-materials-trigger
                       data-course-title="{{ e.course_title }}"
                     >
-                      Access course materials <span class="visually-hidden">(opens in new tab)</span>
+                      Open session link <span class="visually-hidden">(opens in new tab)</span>
                     </a>
                   {% else %}
                     <span class="mysess-muted-note">Materials link unavailable</span>

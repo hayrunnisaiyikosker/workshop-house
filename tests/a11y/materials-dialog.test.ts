@@ -1,3 +1,5 @@
+import 'dotenv/config';
+import pg from 'pg';
 import { test, expect, type Page } from '@playwright/test';
 
 async function loginAsLearner(page: Page) {
@@ -15,6 +17,16 @@ async function goToMySessions(page: Page) {
 }
 
 test.describe('Materials Confirm Dialog', () => {
+  // The demo data has no external links, so this suite adds its own and removes them
+  const setLinks = async (url: string | null) => {
+    const client = new pg.Client({ connectionString: process.env['DATABASE_URL'] });
+    await client.connect();
+    await client.query('UPDATE sessions SET resource_url = $1', [url]);
+    await client.end();
+  };
+  test.beforeAll(() => setLinks('https://workshophouse.test/session-link'));
+  test.afterAll(() => setLinks(null));
+
   test('normal click opens the materials dialog', async ({ page }) => {
     await loginAsLearner(page);
     await goToMySessions(page);

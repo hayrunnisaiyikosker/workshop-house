@@ -193,6 +193,9 @@ sessionsRouter.post('/:id/enroll', requireRole('learner'), async (req: Request, 
   req.session.flashSuccess = result.reactivated
     ? 'Welcome back! Your previous enrollment has been reactivated.'
     : 'You have successfully enrolled in this workshop session!';
+  if ((await getPaymentState(result.enrollmentId)).pending) {
+    req.session.flashSuccess = `Seat held for you. Pay within ${HOLD_HOURS} hours (or before the session starts) to keep it.`;
+  }
 
   res.redirect('/my-sessions');
 });

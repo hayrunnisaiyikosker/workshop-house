@@ -226,3 +226,37 @@ h1, h2, .hero__title, .sessions-section__heading, .content-page__title, .content
 .mgmt-row { flex-wrap: wrap; }
 .mgmt-row__main { min-width: min(320px, 100%); }
 .cm-events li span:first-child { white-space: normal; }
+
+/* Shared shell: one width for header, content and footer */
+:root { --container-max-width: 1180px; }
+.header-container, .site-main, .site-footer > div { max-width: var(--container-max-width); margin-inline: auto; padding-inline: 1.5rem; width: 100%; }
+.site-main { margin-block: 2rem 3rem; }
+.cm, .wd, .dash-shell, .mgmt-shell, .mysess-shell { max-width: none; margin-inline: 0; padding-inline: 0; }
+.auth-container { max-width: 32rem; margin-inline: auto; }
+.cm > section { margin-top: 3.5rem; }
+.ed { margin-top: 3.5rem; }
+.site-header .brand-link { font-size: 1.25rem; gap: .5rem; display: inline-flex; align-items: center; white-space: nowrap; }
+.site-header .brand-icon { width: 22px; height: 22px; color: var(--primary); }
+.account-menu-button { max-width: 14rem; }
+.account-menu-button__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account-avatar { flex: none; width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--primary); color: var(--primary-contrast); font-size: .875rem; font-weight: 600; }
+@media (max-width: 700px) {
+  .account-menu-button__name { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+  .account-menu-button { min-width: 44px; padding-inline: .5rem; }
+}
+@media (max-width: 420px) { .site-header .brand-link { font-size: 1.0625rem; } .header-container { padding-inline: 1rem; } }
+
+/* Shared components */
+.form-input, .admin-filter select, .auth-container input:not([type="checkbox"]):not([type="hidden"]) { min-height: 44px; border-radius: 6px; font: inherit; }
+.alert, .flash, .welcome-toast { border-radius: 6px; border-width: 1px 1px 1px 4px; border-style: solid; }
+.status-badge, .badge, .dash-pill { border-radius: 4px; }
+.table-responsive table { width: 100%; border-collapse: collapse; }
+.table-responsive th, .table-responsive td { text-align: left; padding: .75rem; border-bottom: 1px solid var(--color-border); vertical-align: top; }
+.card, .mgmt-row, .mysess-card, .modal-dialog, .empty-state, .mgmt-empty, .mysess-empty { border-radius: 6px; box-shadow: none; }
+.pagination a, .pagination span { border-radius: 6px; }
+.empty-state, .mgmt-empty, .mysess-empty { padding: 2rem; text-align: center; border: 1px dashed var(--color-border); }
+[data-session-results][aria-busy="true"] { opacity: .55; }
+
+/* One heading scale outside the marketing heroes */
+.site-main h1:not(.hero__title):not(#community-hero-title):not(#about-hero-title) { font-size: clamp(1.75rem, 1.5vw + 1.25rem, 2.25rem); line-height: 1.15; text-align: left; margin-top: 0; }
+.site-main .card h2, .site-main .auth-container .card h2 { font-size: 1.25rem; margin-top: 0; }

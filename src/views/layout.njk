@@ -50,6 +50,9 @@
           <li><a href="/sessions"{% if currentPath == '/sessions' %} aria-current="page"{% endif %}>Workshops</a></li>
           <li><a href="/community"{% if currentPath == '/community' %} aria-current="page"{% endif %}>Community</a></li>
           <li><a href="/about"{% if currentPath == '/about' %} aria-current="page"{% endif %}>About</a></li>
+          {% if currentUser and currentUser.role == 'learner' %}<li><a href="/my-sessions"{% if currentPath == '/my-sessions' %} aria-current="page"{% endif %}>My bookings</a></li>{% endif %}
+          {% if currentUser and currentUser.role == 'trainer' %}<li><a href="/trainer/sessions"{% if currentPath == '/trainer/sessions' %} aria-current="page"{% endif %}>Teaching</a></li>{% endif %}
+          {% if currentUser and currentUser.role == 'coordinator' %}<li><a href="/dashboard"{% if currentPath == '/dashboard' %} aria-current="page"{% endif %}>Dashboard</a></li>{% endif %}
         </ul>
       </nav>
 
@@ -58,7 +61,7 @@
         {% if currentUser %}
           <div class="account-menu" id="account-menu">
             <button type="button" class="btn btn-secondary account-menu-button" id="account-menu-button" aria-expanded="false" aria-controls="account-menu-list">
-              <span class="visually-hidden">Account menu for </span><span class="account-menu-button__name">{{ currentUser.name }}</span>
+              <span class="account-avatar" aria-hidden="true">{{ currentUser.name | first }}</span><span class="visually-hidden">Account menu for </span><span class="account-menu-button__name">{{ currentUser.name }}</span>
               <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
             </button>
             <ul class="account-menu-list" id="account-menu-list">
@@ -69,6 +72,8 @@
               {% if currentUser.role == 'coordinator' %}
                 <li><a href="/coordinator/sessions"{% if currentPath == '/coordinator/sessions' %} aria-current="page"{% endif %}>Manage Sessions</a></li>
                 <li><a href="/coordinator/courses"{% if currentPath == '/coordinator/courses' %} aria-current="page"{% endif %}>Manage Courses</a></li>
+                <li><a href="/coordinator/enrollments">Enrollments</a></li>
+                <li><a href="/coordinator/users">Users and roles</a></li>
               {% endif %}
               {% if currentUser.role == 'trainer' %}
                 <li><a href="/trainer/sessions"{% if currentPath == '/trainer/sessions' %} aria-current="page"{% endif %}>My Sessions</a></li>

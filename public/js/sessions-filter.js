@@ -11,6 +11,7 @@
     const url = params.toString() ? `/sessions?${params}` : '/sessions';
     if (request) request.abort();
     request = new AbortController();
+    document.querySelector('[data-session-results]').setAttribute('aria-busy', 'true');
     try {
       const res = await fetch(url, { signal: request.signal });
       if (!res.ok) throw new Error(res.statusText);

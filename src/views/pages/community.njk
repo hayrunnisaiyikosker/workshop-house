@@ -8,7 +8,8 @@
       <p class="cm-label">Workshop House community</p>
       <h1 id="community-hero-title">Good things are made together.</h1>
       <p>Workshop House brings learners and practitioners together to practice hands-on skills in small, focused groups.</p>
-      <a href="/sessions" class="btn btn-primary">Browse Workshops</a>
+      <p class="ed-actions cta-row"><a href="#trainers-title" class="btn btn-primary">Meet our trainers</a>
+      {% if events.length > 0 %}<a href="#community-events-title" class="link-cta">See what’s coming up</a>{% endif %}</p>
     </div>
     {{ mediaFigure("/images/community/garden_workshop_pastel.jpeg", "Learners and practitioners painting together at an outdoor garden table", 1200, 900, "", "cm-hero__figure") }}
   </section>
@@ -30,7 +31,7 @@
               {% if t.skills.length > 0 %}<p class="cm-muted">{{ t.skills | join(", ") }}</p>{% endif %}
               <p class="cm-muted">{{ t.upcoming.length }} upcoming, {{ t.past.length }} completed</p>
               {% if t.show_email and t.email %}<p><a href="mailto:{{ t.email }}">{{ t.email }}</a></p>{% endif %}
-              <a href="/community/trainers/{{ t.id }}" class="btn btn-secondary">View profile<span class="visually-hidden"> of {{ t.trainer_name }}</span></a>
+              <a href="/community/trainers/{{ t.id }}" class="link-cta">View profile<span class="visually-hidden"> of {{ t.trainer_name }}</span></a>
             </div>
           </article>
         {% endfor %}
@@ -109,7 +110,7 @@
           Have a question about upcoming workshops, studio access, or group bookings? Reach our team directly by email.
         </p>
       </div>
-      <a href="mailto:{{ safeContactEmail }}" class="btn btn-primary">{{ safeContactEmail }}</a>
+      <a href="mailto:{{ safeContactEmail }}" class="btn btn-secondary">{{ safeContactEmail }}</a>
     </div>
   </section>
 </div>

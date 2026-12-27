@@ -274,3 +274,11 @@ h1, h2, .hero__title, .sessions-section__heading, .content-page__title, .content
 .pf-roles { list-style: none; padding: 0; }
 .pf-roles li { display: flex; justify-content: space-between; align-items: center; min-height: 52px; border-bottom: 1px solid var(--color-border); }
 .admin-roles { display: flex; flex-wrap: wrap; gap: .25rem 1rem; align-items: center; }
+
+/* One button system: filled = the section's main action, outline = action, underline = navigation */
+.site-main .btn, .hero-section .btn { min-height: 44px; border-radius: 6px; padding: .5rem 1.25rem; font-weight: 600; font-size: 1rem; }
+.link-cta { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-link); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.link-cta:hover { color: var(--color-link-hover); text-decoration-thickness: 2px; }
+.btn:focus-visible, .link-cta:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+.cta-row { align-items: center; gap: 1.25rem; }
+.cm h2[id], .ed h2[id] { scroll-margin-top: calc(var(--header-h) + 1rem); }

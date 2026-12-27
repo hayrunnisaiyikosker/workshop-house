@@ -75,8 +75,8 @@
     </div>
 
     <div class="filter-actions sess-filter-actions">
-      <button type="submit" class="btn btn-primary" data-apply>Apply filters</button>
-      <a href="{{ clearHref }}" class="btn btn-secondary">Clear filters</a>
+      <button type="submit" class="btn btn-secondary" data-apply>Apply filters</button>
+      <a href="{{ clearHref }}" class="link-cta">Clear filters</a>
     </div>
   </form>
 
@@ -193,7 +193,8 @@
               {% if s.suspended %}<strong class="ws-full">Suspended</strong>
               {% elseif s.remaining_seats <= 0 %}<strong class="ws-full">Full</strong>
               {% else %}<span>{{ s.remaining_seats }} of {{ s.capacity }} seats free</span>{% endif %}
-              <a href="/sessions/{{ s.id }}" class="btn btn-secondary">Details<span class="visually-hidden"> for {{ s.course_title }}</span></a>
+              {% if s.my_enrollment_status == 'active' and s.my_enrollment_id %}<a href="/bookings/{{ s.my_enrollment_id }}" class="btn btn-secondary">View my booking<span class="visually-hidden"> for {{ s.course_title }}</span></a>
+              {% else %}<a href="/sessions/{{ s.id }}" class="link-cta">View details<span class="visually-hidden"> for {{ s.course_title }}</span></a>{% endif %}
             </div>
           </div>
         </li>

@@ -10,12 +10,12 @@
         Your studio passes, check-in codes, and workshop materials in one place.
       </p>
     </div>
-    <a href="/sessions" class="btn btn-primary mysess-browse-btn">
+    <a href="/sessions" class="link-cta">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
         <circle cx="12" cy="12" r="10" />
         <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
       </svg>
-      <span>Browse All Workshops &rarr;</span>
+      <span>Find another session</span>
     </a>
   </header>
 
@@ -29,7 +29,7 @@
             <a href="/sessions/{{ a.session_id }}">{{ a.course_title }}</a>
             <span>{{ a.starts_at | formatSessionRange(a.ends_at) }}</span>
             <span>{% if a.delivery_mode == 'online' %}Online{% else %}{{ a.room }}{% endif %}, with {{ a.trainer_name }}</span>
-            {% if a.payment_pending %}<a href="/bookings/{{ a.id }}">Payment required by {{ a.payment_due_at | formatDate }}</a>{% endif %}
+            {% if a.payment_pending %}<a href="/bookings/{{ a.id }}" class="btn btn-primary">Continue payment</a> <span>Due {{ a.payment_due_at | formatDate }}</span>{% endif %}
             {% if a.announcement %}<span><strong>Announcement:</strong> {{ a.announcement }}</span>{% endif %}
           </li>
         {% endfor %}

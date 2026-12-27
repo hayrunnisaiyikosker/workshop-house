@@ -7,6 +7,8 @@
       <div><dt>{{ m[0] }}</dt><dd>{{ m[1] }}</dd></div>
     {% endfor %}
   </dl>
+  <p class="ed-actions cta-row"><a href="/coordinator/sessions" class="btn btn-secondary">Manage workshops</a>
+    <a href="/coordinator/enrollments" class="link-cta">View enrollments</a></p>
   <h2>Next 14 days</h2>
   {% if overview.calendar.length > 0 %}
     <ul class="cm-events">

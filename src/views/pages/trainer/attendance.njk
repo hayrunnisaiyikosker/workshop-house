@@ -63,6 +63,16 @@
         {% for item in attendanceData.items %}
           <tr>
             <td><strong>{{ item.learner_name }}</strong>
+              {% if item.payment_pending %}
+                <br><strong class="ws-full">Payment pending</strong>
+                {% if currentUser.role == 'coordinator' %}
+                  <form method="post" action="/coordinator/enrollments/{{ item.enrollment_id }}/paid">
+                    <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
+                    <input type="hidden" name="session_id" value="{{ attendanceData.sessionId }}" />
+                    <button type="submit" class="btn btn-secondary">Mark as paid</button>
+                  </form>
+                {% endif %}
+              {% endif %}
               {% if item.access_needs.length > 0 or item.access_note %}
                 <br><span>Needs: {{ item.access_needs | join(", ") }}{% if item.access_note %}{% if item.access_needs.length > 0 %}. {% endif %}{{ item.access_note }}{% endif %}</span>
               {% endif %}

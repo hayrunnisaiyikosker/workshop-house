@@ -1,3 +1,4 @@
+import { releaseExpiredHolds, HOLD_HOURS } from './payments.js';
 import crypto from 'node:crypto';
 import { getClient, query } from '../db/pool.js';
 import { isSafeHttpUrl, DEFAULT_COURSE_IMAGE } from './sessions.js';
@@ -62,9 +63,20 @@ export interface LearnerEnrollmentItem {
   attendance_method: 'manual' | 'code' | null;
   attendance_marked_at: Date | null;
   completed: boolean;
+  payment_pending: boolean;
+  payment_due_at: Date | null;
 }
 
+// Paid courses: the seat is held until the deadline (never past the session start)
+const START_HOLD = `
+  UPDATE enrollments e
+  SET payment_due_at = CASE WHEN c.price_try > 0 AND e.paid_at IS NULL
+        THEN LEAST(NOW() + make_interval(hours => $2::int), s.starts_at) END
+  FROM sessions s JOIN courses c ON c.id = s.course_id
+  WHERE e.id = $1 AND s.id = e.session_id`;
+
 export async function enrollLearner(sessionId: string, learnerId: string): Promise<EnrollResult> {
+  await releaseExpiredHolds();
   const client = await getClient();
   try {
     await client.query('BEGIN');
@@ -150,6 +162,7 @@ export async function enrollLearner(sessionId: string, learnerId: string): Promi
         [checkinCode, existing.id]
       );
 
+      await client.query(START_HOLD, [existing.id, HOLD_HOURS]);
       await client.query('COMMIT');
       return { success: true, enrollmentId: updateRes.rows[0]!.id, reactivated: true };
     }
@@ -162,6 +175,7 @@ export async function enrollLearner(sessionId: string, learnerId: string): Promi
       [sessionId, learnerId, checkinCode]
     );
 
+    await client.query(START_HOLD, [insertRes.rows[0]!.id, HOLD_HOURS]);
     await client.query('COMMIT');
     return { success: true, enrollmentId: insertRes.rows[0]!.id, reactivated: false };
   } catch (err) {
@@ -268,6 +282,8 @@ export async function listLearnerEnrollments(learnerId: string): Promise<Learner
       e.enrolled_at,
       e.cancelled_at,
       e.checkin_code,
+      (e.status = 'active' AND e.payment_due_at IS NOT NULL AND e.paid_at IS NULL) AS payment_pending,
+      e.payment_due_at,
       -- BR-08: resource_url is NULL when enrollment is not active
       CASE WHEN e.status = 'active' THEN s.resource_url END AS resource_url,
       (e.status = 'active' AND s.resource_url IS NOT NULL) AS can_view_resource,
@@ -299,12 +315,18 @@ export async function listLearnerEnrollments(learnerId: string): Promise<Learner
   `;
 
   const result = await query<LearnerEnrollmentItem>(sql, [learnerId]);
-  return result.rows.map((r) => ({
+  return result.rows.map((row) => {
+    // An unpaid reservation holds the seat but unlocks nothing yet
+    const r = row.payment_pending
+      ? { ...row, resource_url: null, meeting_url: null, checkin_code: '', can_view_resource: false }
+      : row;
+    return {
     ...r,
     course_image_url: r.course_image_url || DEFAULT_COURSE_IMAGE,
     resource_url_is_safe: isSafeHttpUrl(r.resource_url),
     meeting_url_is_safe: isSafeHttpUrl(r.meeting_url),
     // My Sessions is learner-only: the join link is visible only for an active enrollment.
-    can_view_meeting_link: r.status === 'active',
-  }));
+    can_view_meeting_link: r.status === 'active' && !r.payment_pending,
+  };
+  });
 }

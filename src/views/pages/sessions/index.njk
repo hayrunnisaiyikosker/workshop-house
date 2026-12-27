@@ -180,7 +180,7 @@
         <li class="ws-card" data-delivery="{{ s.delivery_mode }}">
           <a href="/sessions/{{ s.id }}" class="ws-card__media" tabindex="-1" aria-hidden="true"><img src="{{ s.photo }}" alt="" loading="lazy" decoding="async" /></a>
           <div class="ws-card__body">
-            <p class="ws-card__category">{{ s.category }}</p>
+            <p class="ws-card__category">{{ s.category }}, {% if s.price > 0 %}{{ s.price }} TRY{% else %}Free{% endif %}</p>
             <h2 class="ws-card__title"><a href="/sessions/{{ s.id }}">{{ s.course_title }}</a></h2>
             <dl class="ws-facts">
               <div><dt>When</dt><dd>{{ s.starts_at | formatSessionRange(s.ends_at) }}</dd></div>

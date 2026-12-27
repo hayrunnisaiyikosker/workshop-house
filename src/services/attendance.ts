@@ -1,3 +1,4 @@
+import { getPaymentState } from './payments.js';
 import { query } from '../db/pool.js';
 import type { UserRole } from './auth.js';
 
@@ -6,6 +7,7 @@ export interface AttendanceItem {
   learner_id: string;
   learner_name: string;
   learner_email: string;
+  payment_pending: boolean;
   access_needs: string[];
   access_note: string | null;
   enrollment_status: 'active' | 'cancelled';
@@ -40,6 +42,7 @@ export type CheckinCodeResult =
   | {
       success: false;
       reason:
+        | 'UNPAID'
         | 'CODE_UNKNOWN'
         | 'OTHER_SESSION'
         | 'CANCELLED_ENROLLMENT'
@@ -91,6 +94,7 @@ export async function getSessionAttendance(
        e.learner_id,
        u.name AS learner_name,
        u.email AS learner_email,
+       (e.payment_due_at IS NOT NULL AND e.paid_at IS NULL) AS payment_pending,
        u.access_needs,
        u.access_note,
        e.status AS enrollment_status,
@@ -244,6 +248,14 @@ export async function markCheckinCode(
       success: false,
       reason: 'FORBIDDEN',
       message: 'You are not the assigned trainer for this session.',
+    };
+  }
+
+  if ((await getPaymentState(row.enrollment_id)).pending) {
+    return {
+      success: false,
+      reason: 'UNPAID',
+      message: 'Payment has not been confirmed for this reservation.',
     };
   }
 

@@ -1,3 +1,5 @@
+import { releaseExpiredHolds } from './services/payments.js';
+import { limitAuthAttempts } from './middleware/limitAuth.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -169,10 +171,15 @@ export function createApp(): express.Application {
   );
 
   // User population, multipart course photo parsing (memory only), CSRF protection & flash messages
+  if (env.NODE_ENV === 'production') app.use('/auth', limitAuthAttempts);
   app.use(populateUser);
+  app.use((_req, _res, next) => {
+    releaseExpiredHolds().then(() => next(), next);
+  });
   app.use(parseCourseImageMultipart);
   app.use(csrfProtection);
   app.use((req, res, next) => {
+    res.locals['showDemo'] = env.NODE_ENV !== 'production';
     res.locals['currentPath'] = req.path;
     res.locals['contactEmail'] = getContactEmail();
     if (

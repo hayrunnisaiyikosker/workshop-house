@@ -1,3 +1,4 @@
+import { getTrainerDetails } from '../services/trainer-profile.js';
 import { Router, type Request, type Response } from 'express';
 import { listPublicTrainers, listSessions, type SessionDetail } from '../services/sessions.js';
 import { deriveCategory } from '../lib/category.js';
@@ -141,7 +142,9 @@ homeRouter.get('/community/trainers/:id', async (req: Request, res: Response) =>
       message: 'The requested trainer profile does not exist.',
     });
   }
+  const details = await getTrainerDetails(trainer.id);
   res.render('pages/trainer-profile.njk', {
+    details,
     pageTitle: `${trainer.trainer_name} - Workshop House`,
     trainer,
   });

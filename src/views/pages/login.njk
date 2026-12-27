@@ -35,6 +35,7 @@
   </form>
   <p>New here? <a href="/auth/register">Create a learner account</a></p>
 
+  {% if showDemo %}
   <div class="card" style="margin-top: 2rem; font-size: 0.875rem;">
     <h2>Demo Accounts</h2>
     <p>All demo accounts use password: <code>Password123!</code></p>
@@ -46,5 +47,6 @@
       <li><strong>Learner 2:</strong> diana.learner@workshophouse.test</li>
     </ul>
   </div>
+  {% endif %}
 </div>
 {% endblock %}

@@ -26,5 +26,10 @@
 
     <button type="submit" class="btn btn-primary">Save profile</button>
   </form>
+
+  <form action="/auth/logout" method="POST" style="margin-top: 2rem;">
+    <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
+    <button type="submit" class="btn btn-secondary">Switch account</button>
+  </form>
 </div>
 {% endblock %}

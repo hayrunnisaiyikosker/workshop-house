@@ -1,0 +1,31 @@
+{% extends "layout.njk" %}
+
+{% macro field(name, label, value, rows) %}
+  <div class="form-group">
+    <label for="{{ name }}" class="form-label">{{ label }}</label>
+    {% if rows %}<textarea id="{{ name }}" name="{{ name }}" rows="{{ rows }}" class="form-input">{{ value or "" }}</textarea>
+    {% else %}<input id="{{ name }}" name="{{ name }}" class="form-input" value="{{ value or '' }}" />{% endif %}
+  </div>
+{% endmacro %}
+
+{% block content %}
+<div class="auth-container">
+  <h1>Edit your profile</h1>
+  {% if saved %}<p class="pf-saved" role="status">Your profile has been saved.</p>{% endif %}
+  <p><a href="/community/trainers/{{ currentUser.id }}">View public profile</a></p>
+  {% include "components/error-summary.njk" %}
+  <form action="/trainer/profile" method="POST" novalidate>
+    <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
+    {{ field("headline", "Professional title", values.headline) }}
+    {{ field("bio", "Short biography", values.bio, 3) }}
+    {{ field("skills", "Skills (separate with commas)", values.skills) }}
+    {{ field("experience", "Professional experience", values.experience, 5) }}
+    {{ field("education", "Education", values.education, 3) }}
+    {{ field("qualifications", "Qualifications", values.qualifications, 3) }}
+    {{ field("portfolio_url", "Portfolio link (https://)", values.portfolio_url) }}
+    {{ field("cv_url", "CV link (https://)", values.cv_url) }}
+    <p><label><input type="checkbox" name="show_email"{% if values.show_email %} checked{% endif %} /> Show my email on the public profile</label></p>
+    <button type="submit" class="btn btn-primary">Save profile</button>
+  </form>
+</div>
+{% endblock %}

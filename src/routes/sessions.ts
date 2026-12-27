@@ -1,3 +1,4 @@
+import { getSessionPrices, getPaymentState, HOLD_HOURS } from '../services/payments.js';
 import {
   listSessionsPage,
   listSessions,
@@ -113,9 +114,13 @@ sessionsRouter.get('/', async (req: Request, res: Response) => {
     filters.q || filters.delivery || filters.from || filters.to || filters.free || filters.course
   );
 
+  const prices = await getSessionPrices();
   res.render('pages/sessions/index.njk', {
     pageTitle: 'Available Workshops & Sessions - Workshop House',
-    result: { ...result, items: result.items.map(decorate) },
+    result: {
+      ...result,
+      items: result.items.map((s) => ({ ...decorate(s), price: prices.get(s.id) ?? 0 })),
+    },
     filters,
     courses,
     agenda,
@@ -160,6 +165,9 @@ sessionsRouter.get('/:id', async (req: Request, res: Response) => {
   res.render('pages/sessions/detail.njk', {
     pageTitle: `${session.course_title} - Workshop House`,
     session: decorate(session),
+    price: (await getSessionPrices()).get(session.id) ?? 0,
+    payment: session.my_enrollment_id ? await getPaymentState(session.my_enrollment_id) : null,
+    holdHours: HOLD_HOURS,
     ended: new Date(session.ends_at).getTime() < Date.now(),
     announcements,
     qrSvg,

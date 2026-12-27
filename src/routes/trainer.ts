@@ -1,3 +1,6 @@
+import { trainerProfileSchema } from '../validation/trainer.js';
+import { getTrainerDetails, saveTrainerDetails } from '../services/trainer-profile.js';
+import { formatZodErrors } from '../a11y/errors.js';
 import { uuidParam } from '../middleware/validateUuidParams.js';
 import { Router, type Request, type Response } from 'express';
 import { requireRole } from '../middleware/requireRole.js';
@@ -261,4 +264,27 @@ trainerRouter.post('/sessions/:id/announcements', async (req: Request, res: Resp
   }
 
   res.redirect(`/trainer/sessions/${sessionId}/attendance`);
+});
+
+trainerRouter.get('/profile', requireRole('trainer'), async (req: Request, res: Response) => {
+  const details = await getTrainerDetails(req.currentUser!.id);
+  res.render('pages/trainer/profile-edit.njk', {
+    pageTitle: 'Edit Profile - Workshop House',
+    values: { ...details, skills: details?.skills?.join(', ') ?? '' },
+    saved: req.query['saved'] === '1',
+  });
+});
+
+trainerRouter.post('/profile', requireRole('trainer'), async (req: Request, res: Response) => {
+  const parsed = trainerProfileSchema.safeParse(req.body);
+  if (!parsed.success) {
+    return res.status(422).render('pages/trainer/profile-edit.njk', {
+      pageTitle: 'Edit Profile - Workshop House',
+      values: req.body,
+      errors: formatZodErrors(parsed.error),
+    });
+  }
+  // Always the signed-in trainer's own row
+  await saveTrainerDetails(req.currentUser!.id, parsed.data);
+  res.redirect('/trainer/profile?saved=1');
 });

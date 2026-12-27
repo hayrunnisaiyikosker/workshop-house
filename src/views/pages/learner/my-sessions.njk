@@ -29,6 +29,7 @@
             <a href="/sessions/{{ a.session_id }}">{{ a.course_title }}</a>
             <span>{{ a.starts_at | formatSessionRange(a.ends_at) }}</span>
             <span>{% if a.delivery_mode == 'online' %}Online{% else %}{{ a.room }}{% endif %}, with {{ a.trainer_name }}</span>
+            {% if a.payment_pending %}<strong>Payment required by {{ a.payment_due_at | formatDate }}</strong>{% endif %}
             {% if a.announcement %}<span><strong>Announcement:</strong> {{ a.announcement }}</span>{% endif %}
           </li>
         {% endfor %}

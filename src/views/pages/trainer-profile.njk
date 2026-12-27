@@ -19,6 +19,7 @@
     {% endif %}
     <div>
       <h1>{{ trainer.trainer_name }}</h1>
+      {% if details.headline %}<p class="cm-label">{{ details.headline }}</p>{% endif %}
       {% if trainer.bio %}<p>{{ trainer.bio }}</p>{% endif %}
       {% if trainer.skills.length > 0 %}<p><strong>Skills:</strong> {{ trainer.skills | join(", ") }}</p>{% endif %}
       {% if trainer.categories.length > 0 %}<p><strong>Workshop categories:</strong> {{ trainer.categories | join(", ") }}</p>{% endif %}
@@ -26,6 +27,16 @@
       {% if trainer.show_email and trainer.email %}<a href="mailto:{{ trainer.email }}" class="btn btn-primary">Email {{ trainer.trainer_name }}</a>{% endif %}
     </div>
   </header>
+
+  {% for block in [["Professional experience", details.experience], ["Education", details.education], ["Qualifications", details.qualifications]] %}
+    {% if block[1] %}<section><h2>{{ block[0] }}</h2><p style="white-space: pre-line;">{{ block[1] }}</p></section>{% endif %}
+  {% endfor %}
+  {% if details.cv_url or details.portfolio_url %}
+    <section><h2>CV and portfolio</h2>
+      {% if details.cv_url %}<p><a href="{{ details.cv_url }}" rel="noopener noreferrer">CV</a></p>{% endif %}
+      {% if details.portfolio_url %}<p><a href="{{ details.portfolio_url }}" rel="noopener noreferrer">Portfolio</a></p>{% endif %}
+    </section>
+  {% endif %}
 
   <section aria-labelledby="upcoming-title">
     <h2 id="upcoming-title">Upcoming workshops</h2>

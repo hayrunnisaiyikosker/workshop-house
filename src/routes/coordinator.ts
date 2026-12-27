@@ -1,3 +1,4 @@
+import { setCoursePrice, getCoursePrice, markPaid } from '../services/payments.js';
 import { uuidParam } from '../middleware/validateUuidParams.js';
 import { Router, type Request, type Response } from 'express';
 import { requireRole } from '../middleware/requireRole.js';
@@ -62,11 +63,11 @@ coordinatorRouter.post('/courses/new', async (req: Request, res: Response) => {
 
   if (!parseResult.success || imageValidationError) {
     const errors = parseResult.success
-      ? { items: [], byField: {} as Record<string, { field: string; message: string }> }
+      ? { summary: [] as Array<{ field: string; message: string; id: string }>, byField: {} as Record<string, { field: string; message: string; id: string }> }
       : formatZodErrors(parseResult.error);
     if (imageValidationError) {
-      errors.byField['image'] = { field: 'image', message: imageValidationError };
-      errors.items.push({ field: 'image', message: imageValidationError });
+      errors.byField['image'] = { field: 'image', message: imageValidationError, id: 'image-error' };
+      errors.summary.push({ field: 'image', message: imageValidationError, id: 'image-error' });
     }
     res.status(422);
     return res.render('pages/coordinator/course-form.njk', {
@@ -77,7 +78,8 @@ coordinatorRouter.post('/courses/new', async (req: Request, res: Response) => {
     });
   }
 
-  await createCourse({ ...parseResult.data, image_url: savedImageUrl });
+  const created = await createCourse({ ...parseResult.data, image_url: savedImageUrl });
+  await setCoursePrice(created.id, parseResult.data.price_try);
   req.session.flashSuccess = 'Course successfully created!';
   res.redirect('/coordinator/courses');
 });
@@ -104,7 +106,7 @@ coordinatorRouter.get('/courses/:id/edit', async (req: Request, res: Response) =
 
   res.render('pages/coordinator/course-form.njk', {
     pageTitle: `Edit Course: ${course.title} - Coordinator`,
-    values: course,
+    values: { ...course, price_try: await getCoursePrice(course.id) },
     isEdit: true,
     courseId: course.id,
   });
@@ -130,11 +132,11 @@ coordinatorRouter.post('/courses/:id/edit', async (req: Request, res: Response) 
   if (!parseResult.success || imageValidationError) {
     const existing = await getCourseById(courseId);
     const errors = parseResult.success
-      ? { items: [], byField: {} as Record<string, { field: string; message: string }> }
+      ? { summary: [] as Array<{ field: string; message: string; id: string }>, byField: {} as Record<string, { field: string; message: string; id: string }> }
       : formatZodErrors(parseResult.error);
     if (imageValidationError) {
-      errors.byField['image'] = { field: 'image', message: imageValidationError };
-      errors.items.push({ field: 'image', message: imageValidationError });
+      errors.byField['image'] = { field: 'image', message: imageValidationError, id: 'image-error' };
+      errors.summary.push({ field: 'image', message: imageValidationError, id: 'image-error' });
     }
     res.status(422);
     return res.render('pages/coordinator/course-form.njk', {
@@ -155,6 +157,7 @@ coordinatorRouter.post('/courses/:id/edit', async (req: Request, res: Response) 
     return res.redirect('/coordinator/courses');
   }
 
+  await setCoursePrice(courseId, parseResult.data.price_try);
   req.session.flashSuccess = 'Course successfully updated!';
   res.redirect('/coordinator/courses');
 });
@@ -279,4 +282,15 @@ coordinatorRouter.post('/sessions/:id/delete', async (req: Request, res: Respons
   await deleteSession(sessionId);
   req.session.flashSuccess = 'Session deleted.';
   res.redirect('/coordinator/sessions');
+});
+
+coordinatorRouter.post('/enrollments/:id/paid', async (req: Request, res: Response) => {
+  const ok = await markPaid(req.params['id'] as string);
+  req.session[ok ? 'flashSuccess' : 'flashError'] = ok
+    ? 'Payment confirmed.'
+    : 'No unpaid reservation found. It may have expired.';
+  const session = String(req.body.session_id ?? '');
+  res.redirect(
+    /^[0-9a-f-]{36}$/i.test(session) ? `/trainer/sessions/${session}/attendance` : '/coordinator/sessions'
+  );
 });

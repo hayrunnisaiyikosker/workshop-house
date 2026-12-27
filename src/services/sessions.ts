@@ -1,3 +1,4 @@
+import { getPaymentState } from './payments.js';
 import type { SessionFilters } from '../validation/sessionFilters.js';
 import { query, getClient } from '../db/pool.js';
 import type { SessionInput } from '../validation/sessions.js';
@@ -241,7 +242,11 @@ export async function getSessionById(
   // Rule: Resource link visible only to actively enrolled learners, the session's trainer, and coordinator.
   const isCoordinator = userRole === 'coordinator';
   const isSessionTrainer = userRole === 'trainer' && userId === session.trainer_id;
-  const isActivelyEnrolled = session.my_enrollment_status === 'active';
+  const unpaid = session.my_enrollment_id
+    ? (await getPaymentState(session.my_enrollment_id)).pending
+    : false;
+  if (unpaid) session.my_checkin_code = null;
+  const isActivelyEnrolled = session.my_enrollment_status === 'active' && !unpaid;
 
   session.can_view_resource = Boolean(
     session.resource_url && (isCoordinator || isSessionTrainer || isActivelyEnrolled)

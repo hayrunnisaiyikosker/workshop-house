@@ -101,6 +101,14 @@
 
   <aside class="wd-book" aria-labelledby="booking-title">
     <h2 id="booking-title">Your booking</h2>
+    <p class="wd-seats"><strong>{% if price > 0 %}{{ price }} TRY{% else %}Free{% endif %}</strong></p>
+    {% if payment and payment.pending %}
+      <p class="pf-saved" role="status"><strong>Payment required.</strong> Your seat is held until {{ payment.due | formatDate }}. Contact <a href="mailto:{{ contactEmail or 'hello@workshophouse.studio' }}">our team</a> to pay; check-in and materials open once payment is confirmed.</p>
+    {% elif payment and payment.expired %}
+      <p class="pf-saved" role="status">Your reservation expired because payment was not confirmed in time.</p>
+    {% elif price > 0 and not session.my_enrollment_id %}
+      <p>Your seat is held for {{ holdHours }} hours after reserving, or until the session starts if sooner. Unpaid reservations are released.</p>
+    {% endif %}
     <p class="wd-seats">{% if ended %}This session has ended.{% elseif session.remaining_seats <= 0 %}<strong class="ws-full">Session full</strong>{% else %}<strong>{{ session.remaining_seats }}</strong> of {{ session.capacity }} seats free{% endif %}</p>
     {% if not currentUser %}
       <p>You must be signed in to enroll in this workshop session.</p>

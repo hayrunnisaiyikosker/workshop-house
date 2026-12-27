@@ -11,6 +11,11 @@ export const courseSchema = z.object({
     .trim()
     .min(10, 'Course description must be at least 10 characters long')
     .max(2000, 'Course description cannot exceed 2000 characters'),
+  price_try: z.coerce
+    .number({ message: 'Enter a price, or 0 for a free course' })
+    .min(0, 'Price cannot be negative')
+    .max(100000, 'Price is too high')
+    .default(0),
 });
 
 export type CourseInput = z.infer<typeof courseSchema>;

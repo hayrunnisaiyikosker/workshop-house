@@ -1,0 +1,26 @@
+{% extends "layout.njk" %}
+{% block content %}
+{% set results = { confirmed: "Confirmed booking. You are registered.", not_found: "Booking not found on your account.", expired: "Expired reservation. The seat was released.", cancelled: "Cancelled booking.", pending: "Not confirmed yet. Payment is still pending.", used: "This code has already been used to check in.", other_session: "Invalid code for the selected session.", ended: "This session has ended." } %}
+<div class="auth-container">
+  <h1>Am I registered?</h1>
+  <p>Enter a booking code to check it. This does not check you in.</p>
+  <form method="post" action="/verify" class="mat-form">
+    <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
+    <label for="code">Booking code</label>
+    <input id="code" name="code" class="form-input" value="{{ code }}" required maxlength="32" autocomplete="off" />
+    <label for="session">Workshop (optional)</label>
+    <select id="session" name="session" class="form-input">
+      <option value="">Any of my bookings</option>
+      {% for e in mine %}<option value="{{ e.session_id }}"{% if sessionId == e.session_id %} selected{% endif %}>{{ e.course_title }}, {{ e.starts_at | formatDate }}</option>{% endfor %}
+    </select>
+    <button type="submit" class="btn btn-primary">Verify booking</button>
+  </form>
+  {% if outcome %}
+    <div class="pf-saved" role="status">
+      <p><strong>{{ results[outcome.result] }}</strong></p>
+      {% if outcome.booking %}<p><a href="/sessions/{{ outcome.booking.session_id }}">{{ outcome.booking.title }}</a>, {{ outcome.booking.starts_at | formatDate }}, {% if outcome.booking.delivery_mode == 'online' %}Online{% else %}{{ outcome.booking.room }}{% endif %}</p>{% endif %}
+    </div>
+  {% endif %}
+  <p><a href="/my-sessions">Show my QR codes</a></p>
+</div>
+{% endblock %}

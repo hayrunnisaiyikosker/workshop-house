@@ -23,5 +23,10 @@ if (!parsed.success) {
   process.exit(1);
 }
 
+if (parsed.data.NODE_ENV === 'production' && parsed.data.SESSION_SECRET.includes('change-in-production')) {
+  console.error('SESSION_SECRET is still the example value. Set a random secret before running in production.');
+  process.exit(1);
+}
+
 export const env = parsed.data;
 export type Env = z.infer<typeof envSchema>;

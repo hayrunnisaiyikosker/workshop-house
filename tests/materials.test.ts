@@ -56,4 +56,17 @@ describe('Course materials', () => {
     const _csrf = await token(enrolled.a, '/profile');
     expect((await enrolled.a.post(`/materials/${id}/delete`).type('form').send({ _csrf })).status).toBe(403);
   });
+
+  it('offers materials to an enrolled learner even without a session link', async () => {
+    const row = (await query<{ session_id: string }>(
+      `SELECT e.session_id FROM enrollments e JOIN users u ON u.id = e.learner_id
+       JOIN sessions s ON s.id = e.session_id
+       WHERE u.email = 'charlie.learner@workshophouse.test' AND e.status = 'active'
+         AND s.resource_url IS NULL LIMIT 1`
+    )).rows[0]!;
+    const { a } = await signIn('charlie.learner');
+    for (const url of [`/sessions/${row.session_id}`, '/my-sessions']) {
+      expect((await a.get(url)).text).toContain(`/sessions/${row.session_id}/materials`);
+    }
+  });
 });

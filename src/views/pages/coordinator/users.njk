@@ -2,6 +2,7 @@
 {% block content %}
 <h1>Users and roles</h1>
 {% include "components/coord-nav.njk" %}
+{% include "components/account-link.njk" %}
 <div class="table-responsive" tabindex="0" role="region" aria-label="User table">
   <table>
     <thead><tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Roles</th></tr></thead>
@@ -12,6 +13,10 @@
           <label><input type="checkbox" name="roles" value="{{ r }}"{% if r in u.roles %} checked{% endif %} /> {{ r | capitalize }}</label>
         {% endfor %}
         <button type="submit" class="btn btn-secondary">Save<span class="visually-hidden"> roles for {{ u.name }}</span></button>
+      </form>
+      <form method="post" action="/coordinator/users/{{ u.id }}/link">
+        <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
+        <button type="submit" class="link-cta" style="background: none; border: 0;">Password link<span class="visually-hidden"> for {{ u.name }}</span></button>
       </form>
     </td></tr>{% endfor %}</tbody>
   </table>

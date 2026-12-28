@@ -29,7 +29,7 @@ function isCourseMultipartPath(req: Request): boolean {
  * so `req.body._csrf` is populated without writing anything to disk yet.
  */
 export function parseCourseImageMultipart(req: Request, res: Response, next: NextFunction): void {
-  if (!isCourseMultipartPath(req)) {
+  if (!isCourseMultipartPath(req) || req.currentUser?.role !== 'coordinator') {
     return next();
   }
   upload(req, res, (err: unknown) => {

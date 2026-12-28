@@ -52,6 +52,7 @@
       </div>
 
       <h3 id="{{ titleId }}" class="session-card__title">{{ session.course_title }}</h3>
+      <p class="ws-price">{{ session.price | price }}</p>
 
       <p class="session-card__desc">
         {% if isFeatured %}

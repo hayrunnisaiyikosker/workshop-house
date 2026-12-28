@@ -1,0 +1,48 @@
+{% extends "layout.njk" %}
+
+{% macro fields(t, uid) %}
+  <label for="name-{{ uid }}">Full name</label><input id="name-{{ uid }}" name="name" class="form-input" required value="{{ t.name }}" />
+  <label for="bio-{{ uid }}">Professional description</label><textarea id="bio-{{ uid }}" name="bio" class="form-input" rows="3">{{ t.bio or "" }}</textarea>
+  <label for="skills-{{ uid }}">Areas of expertise (comma separated)</label><input id="skills-{{ uid }}" name="skills" class="form-input" value="{{ t.skills | join(', ') if t.skills else '' }}" />
+  <label for="avail-{{ uid }}">Availability note</label><input id="avail-{{ uid }}" name="availability_note" class="form-input" value="{{ t.availability_note or '' }}" />
+  <label for="photo-{{ uid }}">Photograph (optional, up to 2 MB)</label><input id="photo-{{ uid }}" name="photo" type="file" accept="image/jpeg,image/png,image/webp" />
+{% endmacro %}
+
+{% block content %}
+<h1>Trainers</h1>
+{% include "components/coord-nav.njk" %}
+{% include "components/account-link.njk" %}
+<details class="tr-add"><summary class="btn btn-primary">Add trainer</summary>
+  <form method="post" action="/coordinator/trainers" enctype="multipart/form-data" class="mat-form">
+    <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
+    <label for="email-new">Email</label><input id="email-new" name="email" type="email" class="form-input" required />
+    {{ fields({}, "new") }}
+    <button type="submit" class="btn btn-primary">Create trainer</button>
+  </form>
+</details>
+<p>{{ trainers.length }} trainer(s). <a href="/coordinator/sessions">Assign sessions</a></p>
+<h2 class="visually-hidden">All trainers</h2>
+<ul class="mat-list">
+  {% for t in trainers %}
+    <li class="tr-row">
+      {% if t.has_photo %}<img class="avatar" src="/users/{{ t.id }}/photo" alt="" />{% else %}<span class="avatar" aria-hidden="true">{{ t.name | first }}</span>{% endif %}
+      <div>
+        <h3>{{ t.name }}</h3>
+        <p>{{ t.email }}. {{ t.conducted }} conducted, {{ t.upcoming }} upcoming.{% if t.availability_note %} Availability: {{ t.availability_note }}{% endif %}</p>
+        <a class="link-cta" href="/community/trainers/{{ t.id }}">View profile and sessions</a>
+        <details><summary>Edit</summary>
+          <form method="post" action="/coordinator/trainers/{{ t.id }}" enctype="multipart/form-data" class="mat-form">
+            <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
+            {{ fields(t, t.id) }}
+            <button type="submit" class="btn btn-secondary">Save changes</button>
+          </form>
+          <form method="post" action="/coordinator/users/{{ t.id }}/link">
+            <input type="hidden" name="_csrf" value="{{ csrfToken }}" /><input type="hidden" name="back" value="trainers" />
+            <button type="submit" class="btn btn-secondary">New password link</button>
+          </form>
+        </details>
+      </div>
+    </li>
+  {% endfor %}
+</ul>
+{% endblock %}

@@ -1,3 +1,5 @@
+import { securityHeaders } from './middleware/securityHeaders.js';
+import { parsePhotoUpload } from './middleware/uploadPhoto.js';
 import { materialsRouter } from './routes/materials.js';
 import { parseMaterialUpload } from './middleware/uploadMaterial.js';
 import { bookingsRouter } from './routes/bookings.js';
@@ -43,6 +45,8 @@ export function createApp(): express.Application {
   if (env.NODE_ENV === 'production') {
     app.set('trust proxy', 1);
   }
+
+  app.use(securityHeaders);
 
   // Health check endpoint (checks DB with SELECT 1)
   app.get('/healthz', async (_req, res) => {
@@ -135,6 +139,10 @@ export function createApp(): express.Application {
     return (idx === -1 ? str.substring(0, length) : str.substring(0, idx)) + ending;
   });
 
+  // Prices are stored in Turkish lira on the course
+  const lira = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'TRY', currencyDisplay: 'narrowSymbol' });
+  nunjucksEnv.addFilter('price', (val: unknown) => (Number(val) > 0 ? lira.format(Number(val)) : 'Free'));
+
   app.set('view engine', 'njk');
 
   // Static assets
@@ -183,9 +191,9 @@ export function createApp(): express.Application {
   });
   app.use(parseCourseImageMultipart);
   app.use(parseMaterialUpload);
+  app.use(parsePhotoUpload);
   app.use(csrfProtection);
   app.use((req, res, next) => {
-    res.locals['showDemo'] = env.NODE_ENV !== 'production';
     res.locals['currentPath'] = req.path;
     res.locals['contactEmail'] = getContactEmail();
     if (

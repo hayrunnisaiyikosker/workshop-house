@@ -6,6 +6,16 @@
   <h1>My profile</h1>
   {% if saved %}<p class="pf-saved" role="status">Your profile has been saved.</p>{% endif %}
   <p>Email: <strong>{{ profile.email }}</strong></p>
+  <section class="tr-row" aria-label="Profile photograph">
+    {% if currentUser.hasPhoto %}<img class="avatar avatar--large" src="/users/{{ currentUser.id }}/photo" alt="Your photograph" />{% else %}<span class="avatar avatar--large" aria-hidden="true">{{ currentUser.name | first }}</span>{% endif %}
+    <form method="post" action="/profile/photo" enctype="multipart/form-data" class="mat-form">
+      <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
+      <label for="photo">Upload or change photograph (JPG, PNG, WebP, up to 2 MB)</label>
+      <input id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" />
+      <button type="submit" class="btn btn-secondary">Upload</button>
+      {% if currentUser.hasPhoto %}<button type="submit" name="remove" value="1" class="link-cta" style="background: none; border: 0;">Remove photo</button>{% endif %}
+    </form>
+  </section>
 
   <section aria-labelledby="roles-title">
     <h2 id="roles-title">Your profiles</h2>

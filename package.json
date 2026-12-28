@@ -13,6 +13,8 @@
     "test:a11y": "playwright test tests/a11y",
     "migrate": "tsx src/db/migrate.ts",
     "seed": "tsx src/db/seed.ts",
+    "seed:catalog": "tsx src/db/seed-catalog.ts",
+    "account": "tsx src/db/accounts.ts",
     "db:up": "docker compose up -d",
     "db:generate": "prisma generate"
   },

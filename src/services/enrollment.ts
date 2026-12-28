@@ -63,6 +63,7 @@ export interface LearnerEnrollmentItem {
   attendance_method: 'manual' | 'code' | null;
   attendance_marked_at: Date | null;
   completed: boolean;
+  booking_state: string;
   payment_pending: boolean;
   payment_due_at: Date | null;
 }
@@ -295,6 +296,7 @@ export async function listLearnerEnrollments(learnerId: string): Promise<Learner
       e.enrolled_at,
       e.cancelled_at,
       e.checkin_code,
+      e.booking_state,
       (e.status = 'active' AND e.payment_due_at IS NOT NULL AND e.paid_at IS NULL) AS payment_pending,
       e.payment_due_at,
       -- BR-08: resource_url is NULL when enrollment is not active

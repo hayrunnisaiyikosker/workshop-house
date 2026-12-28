@@ -30,7 +30,7 @@
     timer = setTimeout(update, delay);
   };
   form.addEventListener('input', (e) => {
-    if (e.target.name === 'q') schedule(350);
+    if (e.target.name === 'q' || e.target.type === 'number') schedule(350);
   });
   form.addEventListener('change', (e) => {
     if (e.target.name !== 'q') schedule(0);

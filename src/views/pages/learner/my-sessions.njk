@@ -1,6 +1,7 @@
 {% extends "layout.njk" %}
 {% import "components/status-badge.njk" as badges %}
 
+{% from "components/calendar.njk" import calendar as calendar_ %}
 {% block content %}
 <div class="mysess-shell">
   <header class="mysess-header">
@@ -19,6 +20,8 @@
     </a>
   </header>
 
+  <p><a href="/verify" class="link-cta">Verify a booking code</a></p>
+  <section aria-labelledby="cal-heading" class="dash-cal"><h2 id="cal-heading">My calendar</h2>{{ calendar_(calendar, "/my-sessions") }}</section>
   {% if agenda.length > 0 %}
     <section class="ws-agenda" aria-labelledby="agenda-heading" style="margin: 0 0 2rem;">
       <h2 id="agenda-heading">Reminders</h2>
@@ -27,6 +30,7 @@
           <li class="is-mine">
             <span class="ws-agenda__when{% if a.soon %} is-soon{% endif %}">{{ a.when }}</span>
             <a href="/sessions/{{ a.session_id }}">{{ a.course_title }}</a>
+            <span class="ws-status">{% if a.booking_state == 'confirmed' %}Confirmed{% else %}Temporary reservation{% endif %}</span>
             <span>{{ a.starts_at | formatSessionRange(a.ends_at) }}</span>
             <span>{% if a.delivery_mode == 'online' %}Online{% else %}{{ a.room }}{% endif %}, with {{ a.trainer_name }}</span>
             {% if a.payment_pending %}<a href="/bookings/{{ a.id }}" class="btn btn-primary">Continue payment</a> <span>Due {{ a.payment_due_at | formatDate }}</span>{% endif %}
@@ -70,7 +74,8 @@
                   {% if e.attendance_status == 'absent' %}
                     {{ badges.badge('absent', 'Absent') }}
                   {% else %}
-                    {{ badges.badge('active', 'Enrolled') }}
+                    {% if e.booking_state == 'confirmed' %}{{ badges.badge('active', 'Confirmed') }}
+                    {% else %}<span class="ws-status">Temporary reservation</span>{% endif %}
                   {% endif %}
                 </div>
 
@@ -138,8 +143,10 @@
                   {% endif %}
                 {% endif %}
 
-                {% if e.can_view_resource %}
+                {% if e.status == 'active' and not e.payment_pending %}
                   <a href="/sessions/{{ e.session_id }}/materials" class="btn btn-secondary mysess-action-btn">Access course materials</a>
+                {% endif %}
+                {% if e.can_view_resource %}
                   {% if e.resource_url_is_safe %}
                     <a
                       href="{{ e.resource_url }}"
@@ -154,8 +161,6 @@
                   {% else %}
                     <span class="mysess-muted-note">Materials link unavailable</span>
                   {% endif %}
-                {% else %}
-                  <span class="mysess-muted-note">Materials not available</span>
                 {% endif %}
 
                 <form action="/sessions/{{ e.session_id }}/cancel" method="POST" class="mysess-inline-form">
@@ -169,11 +174,17 @@
 
             <div class="mysess-card__stub">
               {% if e.qr_svg %}
-                <div class="qr-code mysess-qr-frame" aria-label="QR Code for check-in code {{ e.checkin_code }}" role="img">
+                <div class="mysess-qr-frame" aria-label="QR Code for check-in code {{ e.checkin_code }}" role="img">
                   {{ e.qr_svg | safe }}
                 </div>
+                <code class="mysess-code">{{ e.checkin_code }}</code>
+                <a class="link-cta" href="{{ e.qr_href }}" download="check-in-{{ e.checkin_code }}.svg">Download QR</a>
+              {% elif e.booking_state != 'confirmed' %}
+                <p>Your check-in code appears once the booking is confirmed.</p>
+                <a class="link-cta" href="/bookings/{{ e.id }}">Complete payment</a>
+              {% else %}
+                <p>Check-in for this session is closed.</p>
               {% endif %}
-              <code class="mysess-code">{{ e.checkin_code }}</code>
             </div>
           </article>
         {% endfor %}
@@ -251,8 +262,10 @@
               </div>
 
               <div class="mysess-card__actions">
-                {% if e.can_view_resource %}
+                {% if e.status == 'active' and not e.payment_pending %}
                   <a href="/sessions/{{ e.session_id }}/materials" class="btn btn-secondary mysess-action-btn">Access course materials</a>
+                {% endif %}
+                {% if e.can_view_resource %}
                   {% if e.resource_url_is_safe %}
                     <a
                       href="{{ e.resource_url }}"
@@ -295,7 +308,7 @@
             <div class="mysess-card__body">
               <div class="mysess-card__top">
                 <div class="mysess-card__badges">
-                  {{ badges.badge('cancelled', 'Cancelled') }}
+                  {% if e.booking_state == 'expired' %}<span class="ws-status">Expired</span>{% else %}{{ badges.badge('cancelled', 'Cancelled') }}{% endif %}
                 </div>
 
                 <h3 class="mysess-card__title">

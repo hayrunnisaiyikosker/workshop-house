@@ -34,6 +34,9 @@ function buildQuery(
   if (f.to) p.set('to', f.to);
   if (f.free) p.set('free', '1');
   if (f.course) p.set('course', f.course);
+  if (f.price) p.set('price', f.price);
+  if (f.min_price !== undefined) p.set('min_price', String(f.min_price));
+  if (f.max_price !== undefined) p.set('max_price', String(f.max_price));
   if (view !== 'cards') p.set('view', view);
   if (page > 1) p.set('page', String(page));
   const s = p.toString();
@@ -92,6 +95,9 @@ function activeChips(f: SessionFilters, courses: Array<{ id: string; title: stri
   if (f.course) add(courses.find((c) => c.id === f.course)?.title ?? 'Course', { course: undefined });
   if (f.from) add(`From ${f.from}`, { from: undefined });
   if (f.to) add(`Until ${f.to}`, { to: undefined });
+  if (f.price) add(f.price === 'free' ? 'Free' : 'Paid', { price: undefined });
+  if (f.min_price !== undefined) add(`From ₺${f.min_price}`, { min_price: undefined });
+  if (f.max_price !== undefined) add(`Up to ₺${f.max_price}`, { max_price: undefined });
   if (f.free) add('Available seats only', { free: undefined });
   return chips;
 }

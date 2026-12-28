@@ -7,6 +7,7 @@
   <script src="/js/workshop-filter.js" defer></script>
 {% endblock %}
 
+{% from "components/calendar.njk" import calendar as calendar_ %}
 {% block content %}
 
 {% include "components/hero.njk" %}
@@ -56,6 +57,22 @@
       <a href="/sessions" class="link-cta">See the full schedule</a>
     </div>
   {% endif %}
+</section>
+
+{% if recommended.items.length > 0 %}
+<section class="ed" aria-labelledby="rec-heading">
+  <h2 id="rec-heading">{{ recommended.title }}</h2>
+  <ul class="rec">
+    {% for s in recommended.items %}
+      <li><h3><a href="/sessions/{{ s.id }}">{{ s.course_title }}</a></h3><p>{{ s.starts_at | formatDate }}</p><p class="ws-price">{{ s.price | price }}</p></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section class="ed" aria-labelledby="calendar-heading">
+  <h2 id="calendar-heading">What’s on</h2>
+  {{ calendar_(calendar, "/home") }}
 </section>
 
 {# ── Community, booking steps, help ── #}

@@ -37,7 +37,7 @@
             <dl class="mgmt-row__meta">
               <div class="mgmt-meta-item"><dt>Category:</dt><dd>{{ s.category }}</dd></div>
               <div class="mgmt-meta-item"><dt>Mode:</dt><dd>{{ 'Online' if s.delivery_mode == 'online' else 'In person' }}</dd></div>
-              <div class="mgmt-meta-item"><dt>Price:</dt><dd>{% if s.price > 0 %}{{ s.price }} TRY{% else %}Free{% endif %}</dd></div>
+              <div class="mgmt-meta-item"><dt>Price:</dt><dd>{{ s.price | price }}</dd></div>
               <div class="mgmt-meta-item">
                 <dt>Trainer:</dt>
                 <dd>{{ s.trainer_name }}</dd>

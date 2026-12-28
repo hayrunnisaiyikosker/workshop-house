@@ -1,3 +1,7 @@
+import { buildCalendar } from '../lib/calendar.js';
+import { recommend } from '../services/recommendations.js';
+import { getSessionAdminInfo } from '../services/admin.js';
+import { getSessionPrices } from '../services/payments.js';
 import { getTrainerDetails } from '../services/trainer-profile.js';
 import { Router, type Request, type Response } from 'express';
 import { listPublicTrainers, listSessions, type SessionDetail } from '../services/sessions.js';
@@ -9,6 +13,7 @@ const CARD_TINTS = ['sage', 'blush', 'lavender'] as const;
 type CardTint = (typeof CARD_TINTS)[number];
 
 interface HomeSessionView extends SessionDetail {
+  price: number;
   category: string;
   tint: CardTint;
   photo: string;
@@ -36,7 +41,7 @@ function workshopsPhotoFromCategory(category: string): string {
   return dirPhoto;
 }
 
-function enrichHomeSessions(sessions: SessionDetail[]): {
+function enrichHomeSessions(sessions: Array<SessionDetail & { price: number }>): {
   enriched: HomeSessionView[];
   categories: string[];
 } {
@@ -75,7 +80,8 @@ homeRouter.get('/home', async (req: Request, res: Response) => {
     .filter((s) => new Date(s.ends_at) >= now)
     .sort((a, b) => new Date(a.starts_at).getTime() - new Date(b.starts_at).getTime());
 
-  const { enriched, categories } = enrichHomeSessions(upcoming);
+  const prices = await getSessionPrices();
+  const { enriched, categories } = enrichHomeSessions(upcoming.map((s) => ({ ...s, price: prices.get(s.id) ?? 0 })));
 
   // Feature the earliest upcoming session that still has free seats;
   // if all upcoming sessions are full, feature the earliest one.
@@ -84,10 +90,24 @@ homeRouter.get('/home', async (req: Request, res: Response) => {
     ? enriched.filter((s) => s.id !== featuredSession.id)
     : [];
 
+  // Keep the page short: the calendar and the list page hold the rest
+  const listed = otherSessions.slice(0, 3);
+  const shown = new Set([featuredSession?.id, ...listed.map((s) => s.id)].filter((x): x is string => Boolean(x)));
+  const all = await listSessions(currentUserId);
+  const suspended = new Set([...(await getSessionAdminInfo())].filter(([, v]) => v.suspended_at).map(([id]) => id));
+  const rec = recommend(all.filter((s) => !suspended.has(s.id)), shown);
+  const calendar = buildCalendar(
+    all.filter((s) => !suspended.has(s.id)).map((s) => ({ id: s.id, title: s.course_title, starts_at: s.starts_at, ends_at: s.ends_at })),
+    req.query['month'],
+    req.query['day']
+  );
+
   res.render('pages/home.njk', {
+    calendar,
+    recommended: { ...rec, items: rec.items.map((s) => ({ ...s, price: prices.get(s.id) ?? 0 })) },
     pageTitle: 'Home - Workshop House',
     featuredSession,
-    sessions: otherSessions,
+    sessions: listed,
     categories,
     hasUpcoming: enriched.length > 0,
   });

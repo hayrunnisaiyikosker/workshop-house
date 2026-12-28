@@ -4,6 +4,20 @@ export const HOLD_HOURS = Number(process.env['HOLD_HOURS']) || 24;
 
 /** Frees the seat of every unpaid reservation whose deadline has passed. */
 export async function releaseExpiredHolds(): Promise<void> {
+  // If a session was moved earlier, its holds end no later than the new start
+  await query(
+    `UPDATE enrollments e SET payment_due_at = s.starts_at FROM sessions s
+     WHERE s.id = e.session_id AND e.status = 'active' AND e.paid_at IS NULL AND e.payment_due_at > s.starts_at`
+  );
+  // A reminder for confirmed bookings starting within a day
+  await query(
+    `INSERT INTO notifications (user_id, enrollment_id, kind, dedupe)
+     SELECT e.learner_id, e.id, 'upcoming', s.starts_at::text FROM enrollments e
+     JOIN sessions s ON s.id = e.session_id
+     WHERE e.status = 'active' AND e.booking_state = 'confirmed' AND s.suspended_at IS NULL
+       AND s.starts_at BETWEEN NOW() AND NOW() + INTERVAL '24 hours'
+     ON CONFLICT DO NOTHING`
+  );
   // One reminder per hold, four hours before it ends
   await query(
     `INSERT INTO notifications (user_id, enrollment_id, kind, dedupe)

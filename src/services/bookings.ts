@@ -54,6 +54,12 @@ export async function startCheckout(
       await client.query('ROLLBACK');
       return null;
     }
+    // An open payment for an outdated price can no longer be used
+    await client.query(
+      `UPDATE payments SET status = 'failed', completed_at = NOW()
+       WHERE enrollment_id::text = $1 AND status = 'pending' AND amount_try <> $2`,
+      [enrollmentId, found.rows[0]!.price_try]
+    );
     // A second click reuses the open payment instead of creating another
     const open = await client.query<{ reference: string }>(
       `SELECT reference FROM payments WHERE enrollment_id::text = $1 AND provider = $2 AND status = 'pending'`,
@@ -134,20 +140,35 @@ export async function completePayment(reference: string, succeeded: boolean): Pr
   }
 }
 
+export interface Notification {
+  id: string;
+  kind: string;
+  created_at: Date;
+  read_at: Date | null;
+  title: string;
+  enrollment_id: string;
+  session_id: string;
+  body: string | null;
+}
+
 export async function listNotifications(userId: string) {
-  const res = await query<{ kind: string; created_at: Date; read_at: Date | null; title: string; enrollment_id: string; payment_due_at: Date | null }>(
-    `SELECT n.kind, n.created_at, n.read_at, n.enrollment_id, c.title, e.payment_due_at
+  const res = await query<Notification>(
+    `SELECT n.id, n.kind, n.created_at, n.read_at, n.enrollment_id, n.body, s.id AS session_id, c.title
      FROM notifications n
      JOIN enrollments e ON e.id = n.enrollment_id
      JOIN sessions s ON s.id = e.session_id JOIN courses c ON c.id = s.course_id
-     WHERE n.user_id = $1 ORDER BY n.created_at DESC, n.id DESC LIMIT 50`,
+     WHERE n.user_id = $1 ORDER BY n.created_at DESC, n.id DESC LIMIT 100`,
     [userId]
   );
   return res.rows;
 }
 
-export async function markNotificationsRead(userId: string) {
-  await query('UPDATE notifications SET read_at = NOW() WHERE user_id = $1 AND read_at IS NULL', [userId]);
+export async function markNotificationsRead(userId: string, id?: string) {
+  await query(
+    `UPDATE notifications SET read_at = NOW()
+     WHERE user_id = $1 AND read_at IS NULL AND ($2::text IS NULL OR id::text = $2)`,
+    [userId, id ?? null]
+  );
 }
 
 export async function countUnread(userId: string): Promise<number> {
@@ -156,4 +177,29 @@ export async function countUnread(userId: string): Promise<number> {
     [userId]
   );
   return res.rows[0]?.n ?? 0;
+}
+
+export type VerifyResult =
+  | 'confirmed' | 'not_found' | 'expired' | 'cancelled' | 'pending' | 'used' | 'other_session' | 'ended';
+
+/** Read-only: looks only at the signed-in learner's bookings and never records attendance. */
+export async function verifyBooking(learnerId: string, code: string, sessionId: string) {
+  const res = await query<{ session_id: string; title: string; starts_at: Date; room: string; delivery_mode: string; booking_state: string; attended: boolean; ended: boolean }>(
+    `SELECT s.id AS session_id, c.title, s.starts_at, s.room, s.delivery_mode, e.booking_state,
+            COALESCE(a.status = 'attended', FALSE) AS attended, (s.ends_at < NOW()) AS ended
+     FROM enrollments e JOIN sessions s ON s.id = e.session_id JOIN courses c ON c.id = s.course_id
+     LEFT JOIN attendance a ON a.enrollment_id = e.id
+     WHERE e.learner_id = $1 AND UPPER(e.checkin_code) = $2`,
+    [learnerId, code.trim().toUpperCase()]
+  );
+  const booking = res.rows[0];
+  let result: VerifyResult = 'confirmed';
+  if (!booking) result = 'not_found';
+  else if (sessionId && booking.session_id !== sessionId) result = 'other_session';
+  else if (booking.booking_state === 'expired') result = 'expired';
+  else if (booking.booking_state === 'cancelled') result = 'cancelled';
+  else if (booking.booking_state !== 'confirmed') result = 'pending';
+  else if (booking.attended) result = 'used';
+  else if (booking.ended) result = 'ended';
+  return { result, booking: result === 'not_found' || result === 'other_session' ? null : booking };
 }

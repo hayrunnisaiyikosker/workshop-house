@@ -36,7 +36,7 @@ export interface SessionAttendanceData {
 
 export type MarkAttendanceResult =
   | { success: true }
-  | { success: false; reason: 'FORBIDDEN' | 'NOT_ACTIVE' | 'NOT_FOUND'; message: string };
+  | { success: false; reason: 'FORBIDDEN' | 'UNPAID' | 'NOT_ACTIVE' | 'NOT_FOUND'; message: string };
 
 export type CheckinCodeResult =
   | { success: true; learnerName: string; enrollmentId: string }
@@ -177,6 +177,14 @@ export async function markAttendanceManual(
       success: false,
       reason: 'NOT_ACTIVE',
       message: 'Cannot record attendance for cancelled enrollments.',
+    };
+  }
+
+  if (status === 'attended' && (await getPaymentState(enrollmentId)).pending) {
+    return {
+      success: false,
+      reason: 'UNPAID',
+      message: 'Payment is not confirmed yet. Confirm the payment before recording attendance.',
     };
   }
 

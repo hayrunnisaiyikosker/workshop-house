@@ -20,7 +20,9 @@
       <div class="cm-trainers">
         {% for t in trainers %}
           <article class="trainer-card cm-trainer" aria-labelledby="trainer-name-{{ loop.index }}">
-            {% if t.avatar_url and imageExists(t.avatar_url) %}
+            {% if t.has_photo %}
+              <img class="cm-portrait" src="/users/{{ t.id }}/photo" alt="Portrait of {{ t.trainer_name }}" />
+            {% elif t.avatar_url and imageExists(t.avatar_url) %}
               <img class="cm-portrait" src="{{ t.avatar_url }}" alt="Portrait of {{ t.trainer_name }}" loading="lazy" decoding="async" />
             {% else %}
               <span class="cm-portrait" aria-hidden="true">{{ t.initials }}</span>

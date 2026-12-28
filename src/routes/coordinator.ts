@@ -1,3 +1,7 @@
+import { z } from 'zod';
+import { listTrainerOverview, updateTrainer } from '../services/trainers.js';
+import { createAccountLink, createInvitedUser } from '../services/account-links.js';
+import { photoType, savePhoto } from '../services/photos.js';
 import { ALL_ROLES, setRoles } from '../services/roles.js';
 import {
   audit,
@@ -376,8 +380,10 @@ coordinatorRouter.get('/enrollments', async (req: Request, res: Response) => {
   });
 });
 
-coordinatorRouter.get('/users', async (_req: Request, res: Response) => {
-  res.render('pages/coordinator/users.njk', { pageTitle: 'Users and roles - Coordinator', users: await listUsers(), allRoles: ALL_ROLES });
+coordinatorRouter.get('/users', async (req: Request, res: Response) => {
+  const link = req.session.accountLink;
+  delete req.session.accountLink;
+  res.render('pages/coordinator/users.njk', { pageTitle: 'Users and roles - Coordinator', users: await listUsers(), allRoles: ALL_ROLES, link });
 });
 
 coordinatorRouter.post('/users/:id/roles', async (req: Request, res: Response) => {
@@ -388,4 +394,74 @@ coordinatorRouter.post('/users/:id/roles', async (req: Request, res: Response) =
   if (!error) await audit(req.currentUser!.id, 'roles_update', `${userId}:${roles.join(',')}`);
   req.session[error ? 'flashError' : 'flashSuccess'] = error ?? 'Roles updated.';
   res.redirect('/coordinator/users');
+});
+
+const trainerSchema = z.object({
+  name: z.string().trim().min(2, 'Enter the trainer’s full name').max(100),
+  email: z.string().trim().email('Enter a valid email address').max(254).optional(),
+  bio: z.string().trim().max(1000).default(''),
+  skills: z.string().trim().max(300).default(''),
+  availability_note: z.string().trim().max(300).default(''),
+});
+
+/** Saves an optional uploaded photo; returns an error message if it is not a picture. */
+async function takePhoto(req: Request, res: Response, userId: string): Promise<string> {
+  if (res.locals['uploadError']) return res.locals['uploadError'] as string;
+  if (!req.file) return '';
+  const mime = photoType(req.file.buffer);
+  if (!mime) return 'The photo must be a JPG, PNG or WebP image.';
+  await savePhoto(userId, req.file.buffer, mime);
+  return '';
+}
+
+const origin = (req: Request) => `${req.protocol}://${req.get('host')}`;
+
+coordinatorRouter.get('/trainers', async (req: Request, res: Response) => {
+  const link = req.session.accountLink;
+  delete req.session.accountLink;
+  res.render('pages/coordinator/trainers.njk', {
+    pageTitle: 'Trainers - Coordinator',
+    trainers: await listTrainerOverview(),
+    link,
+  });
+});
+
+coordinatorRouter.post('/trainers', async (req: Request, res: Response) => {
+  const parsed = trainerSchema.required({ email: true }).safeParse(req.body);
+  if (!parsed.success) {
+    req.session.flashError = parsed.error.issues[0]!.message;
+    return res.redirect('/coordinator/trainers');
+  }
+  const id = await createInvitedUser(parsed.data.name, parsed.data.email, 'trainer');
+  if (!id) {
+    req.session.flashError = 'That email already has an account. Give it the trainer role under Users.';
+    return res.redirect('/coordinator/trainers');
+  }
+  await updateTrainer(id, parsed.data);
+  const photoError = await takePhoto(req, res, id);
+  await audit(req.currentUser!.id, 'trainer_create', id);
+  req.session.accountLink = origin(req) + (await createAccountLink(id));
+  req.session[photoError ? 'flashError' : 'flashSuccess'] = photoError || 'Trainer added. Send them the sign-up link below.';
+  res.redirect('/coordinator/trainers');
+});
+
+coordinatorRouter.post('/trainers/:id', async (req: Request, res: Response) => {
+  const id = req.params['id'] as string;
+  const parsed = trainerSchema.safeParse(req.body);
+  if (!parsed.success) {
+    req.session.flashError = parsed.error.issues[0]!.message;
+  } else {
+    await updateTrainer(id, parsed.data);
+    const photoError = await takePhoto(req, res, id);
+    req.session[photoError ? 'flashError' : 'flashSuccess'] = photoError || 'Trainer updated.';
+  }
+  res.redirect('/coordinator/trainers');
+});
+
+coordinatorRouter.post('/users/:id/link', async (req: Request, res: Response) => {
+  const id = req.params['id'] as string;
+  req.session.accountLink = origin(req) + (await createAccountLink(id));
+  await audit(req.currentUser!.id, 'password_link', id);
+  req.session.flashSuccess = 'One-time password link created.';
+  res.redirect(req.body.back === 'trainers' ? '/coordinator/trainers' : '/coordinator/users');
 });

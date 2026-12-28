@@ -4,7 +4,6 @@ import { query, getClient } from '../db/pool.js';
 import type { SessionInput } from '../validation/sessions.js';
 import { courseRepository } from '../lib/repositories/course.repository.js';
 import { sessionRepository } from '../lib/repositories/session.repository.js';
-import { userRepository } from '../lib/repositories/user.repository.js';
 import type { Session } from '../lib/repositories/session.repository.js';
 
 /**
@@ -45,6 +44,7 @@ export interface SessionDetail {
   meeting_url: string | null;
   meeting_url_is_safe: boolean;
   can_view_resource?: boolean;
+  can_open_materials?: boolean;
   can_view_meeting_link?: boolean;
   my_enrollment_status?: 'active' | 'cancelled' | null;
   my_enrollment_id?: string | null;
@@ -63,6 +63,7 @@ export interface TrainerOption {
 }
 
 export interface PublicTrainerSummary {
+  has_photo: boolean;
   id: string;
   trainer_name: string;
   bio: string | null;
@@ -85,6 +86,7 @@ function getInitials(name: string): string {
 export async function listPublicTrainers(): Promise<PublicTrainerSummary[]> {
   const result = await query<{
     id: string;
+    has_photo: boolean;
     trainer_name: string;
     bio: string | null;
     skills: string[] | null;
@@ -95,6 +97,7 @@ export async function listPublicTrainers(): Promise<PublicTrainerSummary[]> {
     course_titles: string[] | null;
   }>(
     `SELECT u.id,
+            (u.photo_data IS NOT NULL) AS has_photo,
             u.name AS trainer_name,
             u.bio,
             u.skills,
@@ -115,6 +118,7 @@ export async function listPublicTrainers(): Promise<PublicTrainerSummary[]> {
   );
   return result.rows.map((row) => ({
     id: row.id,
+    has_photo: row.has_photo,
     trainer_name: row.trainer_name,
     bio: row.bio,
     skills: row.skills ?? [],
@@ -128,8 +132,12 @@ export async function listPublicTrainers(): Promise<PublicTrainerSummary[]> {
 }
 
 export async function listTrainers(): Promise<TrainerOption[]> {
-  const trainers = await userRepository.findByRole('trainer');
-  return trainers.map((t) => ({ id: t.id, name: t.name, email: t.email }));
+  // Everyone holding the trainer role, whatever their default role is
+  const res = await query<TrainerOption>(
+    `SELECT u.id, u.name, u.email FROM users u
+     JOIN user_roles r ON r.user_id = u.id AND r.role = 'trainer' ORDER BY u.name`
+  );
+  return res.rows;
 }
 
 export async function listSessions(currentUserId?: string): Promise<SessionDetail[]> {
@@ -248,6 +256,8 @@ export async function getSessionById(
   if (unpaid) session.my_checkin_code = null;
   const isActivelyEnrolled = session.my_enrollment_status === 'active' && !unpaid;
 
+  // Uploaded materials do not depend on a session link being set
+  session.can_open_materials = isCoordinator || isSessionTrainer || isActivelyEnrolled;
   session.can_view_resource = Boolean(
     session.resource_url && (isCoordinator || isSessionTrainer || isActivelyEnrolled)
   );
@@ -456,6 +466,11 @@ export async function listSessionsPage(
   if (filters.from) where.push(`s.starts_at >= ${add(filters.from)}::date`);
   if (filters.to) where.push(`s.starts_at < (${add(filters.to)}::date + 1)`);
   if (filters.course) where.push(`s.course_id = ${add(filters.course)}::uuid`);
+  if (filters.price) where.push(filters.price === 'free' ? 'c.price_try = 0' : 'c.price_try > 0');
+  // A reversed range is reported to the user and not applied
+  const reversed = (filters.min_price ?? 0) > (filters.max_price ?? Infinity);
+  if (!reversed && filters.min_price !== undefined) where.push(`c.price_try >= ${add(filters.min_price)}`);
+  if (!reversed && filters.max_price !== undefined) where.push(`c.price_try <= ${add(filters.max_price)}`);
   if (filters.free) where.push('(s.capacity - COALESCE(e_count.active_count, 0)) > 0');
 
   const fromSql = `

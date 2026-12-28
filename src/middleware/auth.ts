@@ -1,3 +1,4 @@
+import { hasPhoto } from '../services/photos.js';
 import { getRoles } from '../services/roles.js';
 import type { Request, Response, NextFunction } from 'express';
 import { getUserById, type AuthenticatedUser } from '../services/auth.js';
@@ -8,6 +9,7 @@ declare module 'express-session' {
     flashSuccess?: string;
     flashError?: string;
     welcomeToast?: string;
+    accountLink?: string;
     activeRole?: AuthenticatedUser['role'];
     csrfToken?: string;
   }
@@ -49,7 +51,7 @@ export async function populateUser(req: Request, res: Response, next: NextFuncti
       const roles = await getRoles(user.id);
       const chosen = req.session.activeRole;
       const role = chosen && roles.includes(chosen) ? chosen : user.role;
-      req.currentUser = { ...user, role, roles };
+      req.currentUser = { ...user, role, roles, hasPhoto: await hasPhoto(user.id) };
       res.locals['currentUser'] = req.currentUser;
     } else {
       delete req.session.userId;

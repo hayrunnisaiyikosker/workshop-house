@@ -13,6 +13,9 @@ export function parseMaterialUpload(req: Request, res: Response, next: NextFunct
   const matches =
     req.method === 'POST' && req.is('multipart/form-data') && /^\/courses\/[^/]+\/materials$/.test(req.path);
   if (!matches) return next();
+  // Never buffer a file for visitors or learners; CSRF and the route then reject the request
+  const role = req.currentUser?.role;
+  if (role !== 'trainer' && role !== 'coordinator') return next();
   upload(req, res, (err: unknown) => {
     if (err) {
       res.locals['uploadError'] =

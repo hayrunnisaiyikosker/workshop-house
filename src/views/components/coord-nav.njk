@@ -1,5 +1,5 @@
 <nav aria-label="Coordinator sections" class="admin-nav">
-  {% for item in [["/dashboard", "Overview"], ["/coordinator/sessions", "Sessions"], ["/coordinator/courses", "Courses"], ["/coordinator/enrollments", "Enrollments"], ["/coordinator/users", "Users"]] %}
+  {% for item in [["/dashboard", "Overview"], ["/coordinator/sessions", "Sessions"], ["/coordinator/courses", "Courses"], ["/coordinator/trainers", "Trainers"], ["/coordinator/enrollments", "Enrollments"], ["/coordinator/users", "Users"]] %}
     <a href="{{ item[0] }}"{% if currentPath == item[0] %} aria-current="page"{% endif %}>{{ item[1] }}</a>
   {% endfor %}
 </nav>

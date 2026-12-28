@@ -9,3 +9,10 @@ export function daysUntil(date: Date): number {
 export function dayLabel(days: number): string {
   return days <= 0 ? 'Today' : days === 1 ? 'Tomorrow' : `In ${days} days`;
 }
+
+/** YYYY-MM-DD in the display timezone. */
+export function dayKey(date: Date): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: process.env['APP_TIMEZONE'] || 'Europe/Istanbul',
+  }).format(date);
+}

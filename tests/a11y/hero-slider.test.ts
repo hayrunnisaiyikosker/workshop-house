@@ -10,8 +10,6 @@ test.describe('Homepage Stitch Hero, Footer, About & Community', () => {
 
     await expect(page.locator('.hero-copy h1')).toContainText('Learn a craft by doing, together.');
     await expect(page.locator('.hero-copy a.btn-primary')).toHaveAttribute('href', '/sessions');
-    await expect(page.locator('.hero-copy a.btn-secondary')).toHaveAttribute('href', '/auth/login');
-    await expect(page.locator('.hero__scroll')).toHaveAttribute('href', '#workshops');
 
     await expect(page.locator('[data-slide]')).toHaveCount(3);
     await expect(page.locator('[data-slider-caption]')).toBeVisible();

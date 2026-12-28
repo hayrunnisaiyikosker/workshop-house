@@ -1,0 +1,15 @@
+import type { Request, Response, NextFunction } from 'express';
+
+export function securityHeaders(req: Request, res: Response, next: NextFunction): void {
+  res.set({
+    'X-Content-Type-Options': 'nosniff',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+    'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+    // Framing, plugins and base-tag injection; script rules would need the inline handlers removed first
+    'Content-Security-Policy': "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'",
+  });
+  if (req.secure) res.set('Strict-Transport-Security', 'max-age=31536000');
+  // Account links are secrets and must not leak through the referrer
+  if (req.path.startsWith('/auth/set-password/')) res.set('Referrer-Policy', 'no-referrer');
+  next();
+}

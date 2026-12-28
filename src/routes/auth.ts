@@ -1,3 +1,4 @@
+import { findLink, setPasswordFromLink } from '../services/account-links.js';
 import { Router, type Request, type Response } from 'express';
 import { loginSchema } from '../validation/auth.js';
 import { authenticateUser } from '../services/auth.js';
@@ -124,5 +125,28 @@ authRouter.post('/register', async (req: Request, res: Response, next) => {
     req.session.welcomeToast = `Account created. Welcome, ${user.name}!`;
     rotateCsrfToken(req);
     req.session.save((saveErr) => (saveErr ? next(saveErr) : res.redirect('/sessions')));
+  });
+});
+
+authRouter.all('/set-password/:token', async (req: Request, res: Response) => {
+  const token = req.params['token'] as string;
+  const link = await findLink(token);
+  let error = '';
+  if (link && req.method === 'POST') {
+    const password = String(req.body.password ?? '');
+    if (password.length < 8 || password.length > 128) error = 'Use between 8 and 128 characters.';
+    else if (password !== req.body.confirm_password) error = 'Passwords do not match.';
+    else if (await setPasswordFromLink(token, password)) {
+      req.session.regenerate(() => {
+        req.session.flashSuccess = 'Password saved. Sign in with your new password.';
+        req.session.save(() => res.redirect('/auth/login'));
+      });
+      return;
+    }
+  }
+  res.status(link ? 200 : 410).render('pages/set-password.njk', {
+    pageTitle: 'Set your password - Workshop House',
+    email: link?.email,
+    error,
   });
 });

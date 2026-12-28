@@ -24,5 +24,10 @@ const sandbox: PaymentProvider = {
  * A real provider (for example iyzico) is added here, with signature-checked callbacks.
  */
 export function getPaymentProvider(): PaymentProvider | null {
-  return process.env['PAYMENT_MODE'] === 'sandbox' ? sandbox : null;
+  if (process.env['PAYMENT_MODE'] !== 'sandbox') return null;
+  // In production it also needs an explicit opt-in, since it confirms bookings without money
+  if (process.env['NODE_ENV'] === 'production' && process.env['ALLOW_SANDBOX_IN_PRODUCTION'] !== 'true') {
+    return null;
+  }
+  return sandbox;
 }

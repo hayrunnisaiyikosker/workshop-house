@@ -5,6 +5,7 @@
   <script src="/js/sessions-filter.js" defer></script>
 {% endblock %}
 
+{% from "components/mode.njk" import mode %}
 {% block content %}
 <div class="sess-shell ws">
   <header class="sess-header">
@@ -60,6 +61,22 @@
     </div>
 
     <div class="filter-field">
+      <label for="f-price">Price</label>
+      <select id="f-price" name="price">
+        <option value="">Any price</option>
+        <option value="free"{% if filters.price == 'free' %} selected{% endif %}>Free</option>
+        <option value="paid"{% if filters.price == 'paid' %} selected{% endif %}>Paid</option>
+      </select>
+    </div>
+    <div class="filter-field">
+      <label for="f-min">Min price (₺)</label>
+      <input id="f-min" type="number" name="min_price" min="0" step="any" value="{{ filters.min_price if filters.min_price != null else '' }}" />
+    </div>
+    <div class="filter-field">
+      <label for="f-max">Max price (₺)</label>
+      <input id="f-max" type="number" name="max_price" min="0" step="any" value="{{ filters.max_price if filters.max_price != null else '' }}" />
+    </div>
+    <div class="filter-field">
       <label for="f-from">From date</label>
       <input id="f-from" name="from" type="date" value="{{ filters.from }}">
     </div>
@@ -81,6 +98,9 @@
   </form>
 
   <div id="ws-results" data-session-results>
+  {% if filters.min_price != null and filters.max_price != null and filters.min_price > filters.max_price %}
+    <p class="pf-saved" role="alert">Minimum price is higher than maximum price, so the price range was not applied.</p>
+  {% endif %}
   {% if chips.length > 0 %}
     <ul class="ws-chips" aria-label="Active filters">
       {% for chip in chips %}
@@ -144,7 +164,7 @@
         <tbody>
           {% for s in result.items %}
             <tr data-delivery="{{ s.delivery_mode }}">
-              <td><strong><a href="/sessions/{{ s.id }}" class="sess-card__link">{{ s.course_title }}</a></strong><br>{{ s.category }}</td>
+              <td><strong><a href="/sessions/{{ s.id }}" class="sess-card__link">{{ s.course_title }}</a></strong><br>{{ s.category }}<br><strong class="ws-price">{{ s.price | price }}</strong></td>
               <td>{{ s.trainer_name }}</td>
               <td class="nowrap">{{ s.starts_at | formatSessionRange(s.ends_at) }}</td>
               <td>
@@ -180,11 +200,12 @@
         <li class="ws-card" data-delivery="{{ s.delivery_mode }}">
           <a href="/sessions/{{ s.id }}" class="ws-card__media" tabindex="-1" aria-hidden="true"><img src="{{ s.photo }}" alt="" loading="lazy" decoding="async" /></a>
           <div class="ws-card__body">
-            <p class="ws-card__category">{{ s.category }}, {% if s.price > 0 %}{{ s.price }} TRY{% else %}Free{% endif %}</p>
+            <p class="ws-card__category">{{ s.category }}</p>
+            <p class="ws-price">{{ s.price | price }}</p>
             <h2 class="ws-card__title"><a href="/sessions/{{ s.id }}">{{ s.course_title }}</a></h2>
             <dl class="ws-facts">
               <div><dt>When</dt><dd>{{ s.starts_at | formatSessionRange(s.ends_at) }}</dd></div>
-              <div><dt>Where</dt><dd>{% if s.delivery_mode == 'online' %}Online{% else %}{{ s.room }} (in person){% endif %}</dd></div>
+              <div><dt>Where</dt><dd>{{ mode(s.delivery_mode) }}{% if s.delivery_mode != 'online' %}, {{ s.room }}{% endif %}</dd></div>
               <div><dt>Trainer</dt><dd>{{ s.trainer_name }}</dd></div>
             </dl>
             {% if s.my_enrollment_status == 'active' %}<p class="ws-mine">You’re booked</p>

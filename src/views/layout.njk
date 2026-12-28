@@ -50,6 +50,7 @@
           <li><a href="/sessions"{% if currentPath == '/sessions' %} aria-current="page"{% endif %}>Workshops</a></li>
           <li><a href="/community"{% if currentPath == '/community' %} aria-current="page"{% endif %}>Community</a></li>
           <li><a href="/about"{% if currentPath == '/about' %} aria-current="page"{% endif %}>About</a></li>
+          {% if currentUser and currentUser.role == 'learner' %}<li><a href="/notifications" class="nav-bell"{% if currentPath == '/notifications' %} aria-current="page"{% endif %}>Notifications{% if unread %} <span class="nav-count">{{ unread }}</span>{% endif %}</a></li>{% endif %}
           {% if currentUser and currentUser.role == 'learner' %}<li><a href="/my-sessions"{% if currentPath == '/my-sessions' %} aria-current="page"{% endif %}>My bookings</a></li>{% endif %}
           {% if currentUser and currentUser.role == 'trainer' %}<li><a href="/trainer/sessions"{% if currentPath == '/trainer/sessions' %} aria-current="page"{% endif %}>Teaching</a></li>{% endif %}
           {% if currentUser and currentUser.role == 'coordinator' %}<li><a href="/dashboard"{% if currentPath == '/dashboard' %} aria-current="page"{% endif %}>Dashboard</a></li>{% endif %}
@@ -61,7 +62,7 @@
         {% if currentUser %}
           <div class="account-menu" id="account-menu">
             <button type="button" class="btn btn-secondary account-menu-button" id="account-menu-button" aria-expanded="false" aria-controls="account-menu-list">
-              <span class="account-avatar" aria-hidden="true">{{ currentUser.name | first }}</span><span class="visually-hidden">Account menu for </span><span class="account-menu-button__name">{{ currentUser.name }}</span>
+              {% if currentUser.hasPhoto %}<img class="account-avatar" src="/users/{{ currentUser.id }}/photo" alt="" />{% else %}<span class="account-avatar" aria-hidden="true">{{ currentUser.name | first }}</span>{% endif %}<span class="visually-hidden">Account menu for </span><span class="account-menu-button__name">{{ currentUser.name }}</span>
               </button>
             <ul class="account-menu-list" id="account-menu-list">
               <li class="account-menu-who"><strong>{{ currentUser.name }}</strong><br>{{ currentUser.role | capitalize }} profile</li>

@@ -1,15 +1,34 @@
 {% extends "layout.njk" %}
 {% block content %}
-<div class="auth-container">
+{% set titles = { held: "Seat reserved", expiring: "Reservation ends soon", payment_succeeded: "Payment successful", payment_failed: "Payment unsuccessful", expired: "Reservation expired", confirmed: "Booking confirmed", upcoming: "Your session is within 24 hours", announcement: "New announcement" } %}
+{% set texts = { held: "Complete payment before the hold ends.", expiring: "Pay now to keep your seat.", payment_succeeded: "Your payment was recorded.", payment_failed: "You can try again before the hold ends.", expired: "The seat was released.", confirmed: "Your place is confirmed.", upcoming: "Have your check-in code ready." } %}
+<div class="nt">
   <h1>Notifications</h1>
-  {% set texts = { held: "Seat reserved. Complete payment before the hold ends.", expiring: "Your reservation ends soon. Complete payment to keep the seat.", payment_succeeded: "Payment successful.", payment_failed: "Payment unsuccessful. You can try again before the hold ends.", expired: "Reservation expired and the seat was released.", confirmed: "Enrollment confirmed." } %}
-  {% if items.length == 0 %}<div class="empty-state"><p>No notifications yet.</p></div>{% endif %}
-  <ul class="cm-events">
-    {% for n in items %}
-      <li><span>{{ n.created_at | formatDate }}</span>
-        <a href="/bookings/{{ n.enrollment_id }}">{{ n.title }}</a>
-        <span>{% if not n.read_at %}<strong>New.</strong> {% endif %}{{ texts[n.kind] }}</span></li>
-    {% endfor %}
-  </ul>
+  <nav class="admin-nav" aria-label="Notification types">
+    <a href="/notifications"{% if not type %} aria-current="page"{% endif %}>All</a>
+    {% for key, f in filters %}<a href="/notifications?type={{ key }}"{% if type == key %} aria-current="page"{% endif %}>{{ f.label }}</a>{% endfor %}
+  </nav>
+  {% if hasUnread %}
+    <form method="post" action="/notifications/read"><input type="hidden" name="_csrf" value="{{ csrfToken }}" /><button type="submit" class="btn btn-secondary">Mark all as read</button></form>
+  {% endif %}
+  {% if groups.length == 0 %}<div class="empty-state"><p>Nothing here yet. Booking updates, reminders and announcements will appear as they happen.</p></div>{% endif %}
+  {% for g in groups %}
+    <h2>{{ g.label }}</h2>
+    <ul class="mat-list">
+      {% for n in g.items %}
+        <li class="{% if not n.read_at %}nt-unread{% endif %}">
+          <h3>{{ titles[n.kind] }}{% if not n.read_at %} <span class="ws-status">New</span>{% endif %}</h3>
+          <p>{{ n.title }}. {{ n.body if n.body else texts[n.kind] }}</p>
+          <span class="cm-muted">{{ n.created_at | formatDate }}</span>
+          <div class="nt-actions">
+            <a class="link-cta" href="{% if n.kind == 'announcement' or n.kind == 'upcoming' %}/sessions/{{ n.session_id }}{% else %}/bookings/{{ n.enrollment_id }}{% endif %}">Open<span class="visually-hidden"> {{ n.title }}</span></a>
+            {% if not n.read_at %}
+              <form method="post" action="/notifications/read"><input type="hidden" name="_csrf" value="{{ csrfToken }}" /><input type="hidden" name="id" value="{{ n.id }}" /><button type="submit" class="btn btn-secondary">Mark as read</button></form>
+            {% endif %}
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% endfor %}
 </div>
 {% endblock %}

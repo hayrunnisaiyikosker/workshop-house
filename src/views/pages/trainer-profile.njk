@@ -12,7 +12,9 @@
 <div class="cm">
   <p><a href="/community">Back to Community</a></p>
   <header class="cm-profile">
-    {% if trainer.avatar_url and imageExists(trainer.avatar_url) %}
+    {% if trainer.has_photo %}
+              <img class="cm-portrait cm-portrait--large" src="/users/{{ trainer.id }}/photo" alt="Portrait of {{ trainer.trainer_name }}" />
+            {% elif trainer.avatar_url and imageExists(trainer.avatar_url) %}
       <img class="cm-portrait cm-portrait--large" src="{{ trainer.avatar_url }}" alt="Portrait of {{ trainer.trainer_name }}" />
     {% else %}
       <span class="cm-portrait cm-portrait--large" aria-hidden="true">{{ trainer.initials }}</span>

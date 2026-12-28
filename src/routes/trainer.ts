@@ -1,3 +1,4 @@
+import { buildCalendar } from '../lib/calendar.js';
 import { trainerProfileSchema } from '../validation/trainer.js';
 import { getTrainerDetails, saveTrainerDetails } from '../services/trainer-profile.js';
 import { formatZodErrors } from '../a11y/errors.js';
@@ -27,7 +28,19 @@ trainerRouter.get('/sessions', async (req: Request, res: Response) => {
   const trainerId = req.currentUser!.id;
   const sessions = await listTrainerSessions(trainerId);
 
+  const upcoming = sessions.filter((s) => new Date(s.ends_at).getTime() >= Date.now());
+  const timeline = await Promise.all(
+    upcoming.slice(0, 5).map(async (s) => ({ ...s, announcement: (await listAnnouncements(s.id))[0]?.body }))
+  );
+  const calendar = buildCalendar(
+    sessions.map((s) => ({ id: s.id, title: s.course_title, starts_at: s.starts_at, ends_at: s.ends_at })),
+    req.query['month'],
+    req.query['day']
+  );
+
   res.render('pages/trainer/sessions.njk', {
+    timeline,
+    calendar,
     pageTitle: 'My Assigned Sessions - Trainer Dashboard',
     sessions,
   });

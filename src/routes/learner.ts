@@ -1,3 +1,4 @@
+import { buildCalendar } from '../lib/calendar.js';
 import { Router, type Request, type Response } from 'express';
 import { requireRole } from '../middleware/requireRole.js';
 import { listLearnerEnrollments } from '../services/enrollment.js';
@@ -19,12 +20,16 @@ learnerRouter.get('/my-sessions', async (req: Request, res: Response) => {
       const isAttended = Boolean(e.completed || e.attendance_status === 'attended');
       const isUpcoming = e.status === 'active' && !isAttended;
       let qrSvg: string | null = null;
-      if (isUpcoming && e.checkin_code) {
+      // Only a confirmed booking for a session that has not ended gets a usable code
+      const canCheckIn =
+        isUpcoming && e.booking_state === 'confirmed' && new Date(e.ends_at).getTime() >= Date.now();
+      if (canCheckIn && e.checkin_code) {
         qrSvg = await generateQRCodeSvg(e.checkin_code);
       }
       return {
         ...e,
         qr_svg: qrSvg,
+        qr_href: qrSvg ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(qrSvg)}` : null,
       };
     })
   );
@@ -45,7 +50,16 @@ learnerRouter.get('/my-sessions', async (req: Request, res: Response) => {
       })
   );
 
+  const calendar = buildCalendar(
+    enrollments
+      .filter((e) => e.status === 'active')
+      .map((e) => ({ id: e.session_id, title: e.course_title, starts_at: e.starts_at, ends_at: e.ends_at })),
+    req.query['month'],
+    req.query['day']
+  );
+
   res.render('pages/learner/my-sessions.njk', {
+    calendar,
     agenda,
     pageTitle: 'My Workshop Sessions - Workshop House',
     enrollments: items,

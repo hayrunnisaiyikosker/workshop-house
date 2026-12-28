@@ -17,6 +17,7 @@ export interface AuthenticatedUser {
   email: string;
   role: UserRole;
   roles?: UserRole[];
+  hasPhoto?: boolean;
   preferences?: UserPreferences;
 }
 
@@ -37,6 +38,9 @@ interface PreferencesRow {
   shortcuts_enabled: boolean;
 }
 
+// Verified against when the email is unknown, so both failures take as long
+let dummyHash: Promise<string> | undefined;
+
 export async function authenticateUser(input: LoginInput): Promise<AuthenticatedUser | null> {
   const result = await query<UserRow>(
     'SELECT id, name, email, password_hash, role, created_at FROM users WHERE LOWER(email) = LOWER($1)',
@@ -45,6 +49,8 @@ export async function authenticateUser(input: LoginInput): Promise<Authenticated
 
   const user = result.rows[0];
   if (!user) {
+    dummyHash ??= argon2.hash('no-such-account');
+    await argon2.verify(await dummyHash, input.password);
     return null;
   }
 

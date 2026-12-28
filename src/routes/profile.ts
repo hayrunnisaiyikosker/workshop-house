@@ -1,3 +1,4 @@
+import { getPhoto, photoType, savePhoto, removePhoto } from '../services/photos.js';
 import { Router, type Request, type Response, type NextFunction } from 'express';
 import { requireAuth } from '../middleware/auth.js';
 import { rotateCsrfToken } from '../middleware/csrf.js';
@@ -90,4 +91,31 @@ profileRouter.post('/profile', requireAuth, async (req: Request, res: Response) 
     access_note: user.role === 'learner' ? parsed.data.access_note : (stored.access_note ?? ''),
   });
   res.redirect('/profile?saved=1');
+});
+
+profileRouter.post('/profile/photo', requireAuth, async (req: Request, res: Response) => {
+  const userId = req.currentUser!.id;
+  if (req.body.remove) {
+    await removePhoto(userId);
+    req.session.flashSuccess = 'Photo removed.';
+  } else {
+    const mime = req.file ? photoType(req.file.buffer) : null;
+    if (req.file && mime) {
+      await savePhoto(userId, req.file.buffer, mime);
+      req.session.flashSuccess = 'Photo updated.';
+    } else {
+      req.session.flashError = (res.locals['uploadError'] as string) || 'Choose a JPG, PNG or WebP image.';
+    }
+  }
+  res.redirect('/profile');
+});
+
+profileRouter.get('/users/:id/photo', async (req: Request, res: Response) => {
+  const photo = await getPhoto(req.params['id'] as string, req.currentUser);
+  if (!photo) {
+    res.status(404).end();
+    return;
+  }
+  res.set({ 'Content-Type': photo.photo_mime, 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'private, max-age=60' });
+  res.send(photo.photo_data);
 });

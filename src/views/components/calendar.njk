@@ -1,0 +1,32 @@
+{% macro calendar(cal, path) %}
+<div class="cal" id="calendar">
+  <div class="cal-month">
+    <div class="cal-head">
+      <a href="{{ path }}?month={{ cal.prev }}#calendar" aria-label="Previous month">‹</a>
+      <h3>{{ cal.label }}</h3>
+      <a href="{{ path }}?month={{ cal.next }}#calendar" aria-label="Next month">›</a>
+    </div>
+    <table>
+      <thead><tr>{% for d in ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"] %}<th scope="col">{{ d }}</th>{% endfor %}</tr></thead>
+      <tbody>
+        {% for week in cal.weeks %}<tr>
+          {% for c in week %}<td>
+            {% if c %}
+              {% if c.count %}<a href="{{ path }}?month={{ cal.month }}&amp;day={{ c.key }}#calendar" class="cal-day has-events{% if c.today %} is-today{% endif %}{% if c.selected %} is-selected{% endif %}" aria-label="{{ c.key }}, {{ c.count }} workshop(s)">{{ c.n }}</a>
+              {% else %}<span class="cal-day{% if c.today %} is-today{% endif %}">{{ c.n }}</span>{% endif %}
+            {% endif %}
+          </td>{% endfor %}
+        </tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="cal-list">
+    {% if cal.events.length > 0 %}
+      <h3>{{ cal.events[0].starts_at | formatDate }}</h3>
+      <ul>{% for e in cal.events %}<li><a href="/sessions/{{ e.id }}">{{ e.title }}</a><span>{{ e.starts_at | formatSessionRange(e.ends_at) }}</span></li>{% endfor %}</ul>
+    {% else %}
+      <p>No workshops scheduled in this month.</p>
+    {% endif %}
+  </div>
+</div>
+{% endmacro %}

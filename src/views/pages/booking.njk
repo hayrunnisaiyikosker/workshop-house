@@ -9,7 +9,7 @@
   <dl class="ws-facts">
     <div><dt>When</dt><dd>{{ booking.starts_at | formatSessionRange(booking.ends_at) }}</dd></div>
     <div><dt>Where</dt><dd>{% if booking.delivery_mode == 'online' %}Online{% else %}{{ booking.room }}{% endif %}</dd></div>
-    <div><dt>Price</dt><dd>{% if booking.price_try > 0 %}{{ booking.price_try }} TRY{% else %}Free{% endif %}</dd></div>
+    <div><dt>Price</dt><dd>{{ booking.price_try | price }}</dd></div>
     <div><dt>Seats</dt><dd>{{ booking.seats_left }} of {{ booking.capacity }} free</dd></div>
     <div><dt>Booking</dt><dd><strong>{{ labels[booking.booking_state] }}</strong></dd></div>
     <div><dt>Payment</dt><dd>{{ paymentLabels[booking.payment_status] }}</dd></div>

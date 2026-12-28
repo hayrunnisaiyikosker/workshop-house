@@ -8,7 +8,10 @@ import {
   completePayment,
   listNotifications,
   markNotificationsRead,
+  verifyBooking,
 } from '../services/bookings.js';
+import { listLearnerEnrollments } from '../services/enrollment.js';
+import { dayKey } from '../lib/dates.js';
 
 export const bookingsRouter = Router();
 const learner = requireRole('learner');
@@ -68,8 +71,44 @@ bookingsRouter.post('/payments/sandbox/:reference', learner, async (req: Request
   res.redirect(`/bookings/${payment.enrollment_id}`);
 });
 
+const FILTERS: Record<string, { label: string; kinds: string[] }> = {
+  booking: { label: 'Booking updates', kinds: ['held', 'confirmed', 'payment_succeeded', 'payment_failed', 'expired'] },
+  upcoming: { label: 'Upcoming sessions', kinds: ['upcoming'] },
+  announcements: { label: 'Announcements', kinds: ['announcement'] },
+  expiry: { label: 'Reservation reminders', kinds: ['expiring'] },
+};
+
 bookingsRouter.get('/notifications', learner, async (req: Request, res: Response) => {
-  const items = await listNotifications(req.currentUser!.id);
-  await markNotificationsRead(req.currentUser!.id);
-  res.render('pages/notifications.njk', { pageTitle: 'Notifications - Workshop House', items });
+  const type = String(req.query['type'] ?? '');
+  const all = await listNotifications(req.currentUser!.id);
+  const items = FILTERS[type] ? all.filter((n) => FILTERS[type]!.kinds.includes(n.kind)) : all;
+  const today = dayKey(new Date());
+  res.render('pages/notifications.njk', {
+    pageTitle: 'Notifications - Workshop House',
+    type: FILTERS[type] ? type : '',
+    filters: FILTERS,
+    hasUnread: all.some((n) => !n.read_at),
+    groups: [
+      { label: 'Today', items: items.filter((n) => dayKey(n.created_at) === today) },
+      { label: 'Earlier', items: items.filter((n) => dayKey(n.created_at) !== today) },
+    ].filter((g) => g.items.length > 0),
+  });
+});
+
+bookingsRouter.post('/notifications/read', learner, async (req: Request, res: Response) => {
+  const id = typeof req.body.id === 'string' ? req.body.id : undefined;
+  await markNotificationsRead(req.currentUser!.id, id);
+  res.redirect('/notifications');
+});
+
+bookingsRouter.all('/verify', learner, async (req: Request, res: Response) => {
+  const code = String(req.body?.code ?? '').trim().slice(0, 32);
+  const sessionId = String(req.body?.session ?? '');
+  res.render('pages/verify.njk', {
+    pageTitle: 'Verify a booking - Workshop House',
+    code,
+    sessionId,
+    mine: (await listLearnerEnrollments(req.currentUser!.id)).filter((e) => e.status === 'active'),
+    outcome: req.method === 'POST' && code ? await verifyBooking(req.currentUser!.id, code, sessionId) : null,
+  });
 });

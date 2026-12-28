@@ -1,9 +1,18 @@
 {% extends "layout.njk" %}
 
+{% from "components/calendar.njk" import calendar as calendar_ %}
 {% block content %}
 <div class="header-container" style="margin-bottom: 1.5rem; justify-content: space-between;">
   <h1>Trainer Dashboard - My Assigned Sessions</h1>
 </div>
+
+<section aria-labelledby="cal-heading" class="dash-cal"><h2 id="cal-heading">My calendar</h2>{{ calendar_(calendar, "/trainer/sessions") }}</section>
+<section aria-labelledby="next-heading" class="dash-cal"><h2 id="next-heading">Coming up</h2>
+  {% if timeline.length > 0 %}
+    <ul class="mat-list">{% for s in timeline %}<li><h3><a href="/sessions/{{ s.id }}">{{ s.course_title }}</a></h3><p>{{ s.starts_at | formatSessionRange(s.ends_at) }}, {% if s.delivery_mode == 'online' %}Online{% else %}{{ s.room }}{% endif %}</p>{% if s.announcement %}<p><strong>Latest announcement:</strong> {{ s.announcement }}</p>{% endif %}</li>{% endfor %}</ul>
+  {% else %}<p>No upcoming sessions are assigned to you.</p>{% endif %}
+</section>
+
 
 {% if sessions.length === 0 %}
   <div class="card">

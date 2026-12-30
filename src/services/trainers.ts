@@ -1,9 +1,9 @@
 import { query } from '../db/pool.js';
 
 export async function listTrainerOverview() {
-  const res = await query<{ id: string; name: string; email: string; headline: string | null; bio: string | null; skills: string[] | null; availability_note: string | null; has_photo: boolean; conducted: number; upcoming: number }>(
+  const res = await query<{ id: string; name: string; email: string; headline: string | null; bio: string | null; skills: string[] | null; availability_note: string | null; has_photo: boolean; has_cv: boolean; conducted: number; upcoming: number }>(
     `SELECT u.id, u.name, u.email, u.headline, u.bio, u.skills, u.availability_note,
-       (u.photo_data IS NOT NULL) AS has_photo,
+       (u.photo_data IS NOT NULL) AS has_photo, (u.cv_data IS NOT NULL) AS has_cv,
        COUNT(s.id) FILTER (WHERE s.ends_at < NOW() AND s.suspended_at IS NULL)::int AS conducted,
        COUNT(s.id) FILTER (WHERE s.ends_at >= NOW() AND s.suspended_at IS NULL)::int AS upcoming
      FROM users u

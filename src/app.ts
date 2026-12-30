@@ -1,4 +1,5 @@
 import { securityHeaders } from './middleware/securityHeaders.js';
+import { parseCvUpload } from './middleware/uploadCv.js';
 import { parsePhotoUpload } from './middleware/uploadPhoto.js';
 import { materialsRouter } from './routes/materials.js';
 import { parseMaterialUpload } from './middleware/uploadMaterial.js';
@@ -192,6 +193,7 @@ export function createApp(): express.Application {
   app.use(parseCourseImageMultipart);
   app.use(parseMaterialUpload);
   app.use(parsePhotoUpload);
+  app.use(parseCvUpload);
   app.use(csrfProtection);
   app.use((req, res, next) => {
     res.locals['currentPath'] = req.path;

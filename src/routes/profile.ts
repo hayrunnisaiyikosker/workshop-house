@@ -1,5 +1,6 @@
 import { requireRole } from '../middleware/requireRole.js';
 import { activateLearner } from '../services/roles.js';
+import { getCv } from '../services/cv.js';
 import { getPhoto, photoType, savePhoto, removePhoto } from '../services/photos.js';
 import { Router, type Request, type Response, type NextFunction } from 'express';
 import { requireAuth } from '../middleware/auth.js';
@@ -119,6 +120,19 @@ profileRouter.post('/profile/photo', requireAuth, async (req: Request, res: Resp
     }
   }
   res.redirect('/profile');
+});
+
+// A CV holds personal details, so only its owner and coordinators may open it
+profileRouter.get('/users/:id/cv', requireAuth, async (req: Request, res: Response) => {
+  const id = req.params['id'] as string;
+  const allowed = id === req.currentUser!.id || req.currentUser!.role === 'coordinator';
+  const data = allowed && /^[0-9a-f-]{36}$/i.test(id) ? await getCv(id) : null;
+  if (!data) {
+    res.status(404).type('text').send('CV not found.');
+    return;
+  }
+  res.set({ 'Content-Type': 'application/pdf', 'Content-Disposition': 'attachment; filename="cv.pdf"', 'Cache-Control': 'no-store' });
+  res.send(data);
 });
 
 profileRouter.get('/users/:id/photo', async (req: Request, res: Response) => {

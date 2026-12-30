@@ -4,6 +4,7 @@ import { getTrainerDetails, saveTrainerDetails } from '../services/trainer-profi
 import { formatZodErrors } from '../a11y/errors.js';
 import { uuidParam } from '../middleware/validateUuidParams.js';
 import { Router, type Request, type Response } from 'express';
+import { getCv, isPdf, saveCv } from '../services/cv.js';
 import { requireRole } from '../middleware/requireRole.js';
 import { trainerResourceSchema } from '../validation/sessions.js';
 import { manualAttendanceSchema, checkinCodeSchema } from '../validation/attendance.js';
@@ -285,6 +286,7 @@ trainerRouter.get('/profile', requireRole('trainer'), async (req: Request, res: 
     pageTitle: 'Edit Profile - Workshop House',
     values: { ...details, skills: details?.skills?.join(', ') ?? '' },
     saved: req.query['saved'] === '1',
+    hasCv: (await getCv(req.currentUser!.id)) !== null,
   });
 });
 
@@ -295,9 +297,27 @@ trainerRouter.post('/profile', requireRole('trainer'), async (req: Request, res:
       pageTitle: 'Edit Profile - Workshop House',
       values: req.body,
       errors: formatZodErrors(parsed.error),
+      hasCv: (await getCv(req.currentUser!.id)) !== null,
     });
   }
   // Always the signed-in trainer's own row
   await saveTrainerDetails(req.currentUser!.id, parsed.data);
   res.redirect('/trainer/profile?saved=1');
+});
+
+trainerRouter.post('/profile/cv', requireRole('trainer'), async (req: Request, res: Response) => {
+  const id = req.currentUser!.id;
+  const uploadError = res.locals['uploadError'] as string | undefined;
+  if (req.body.remove === '1') {
+    await saveCv(id, null);
+    req.session.flashSuccess = 'Your CV has been removed.';
+  } else if (uploadError) {
+    req.session.flashError = uploadError;
+  } else if (!req.file || !isPdf(req.file.buffer)) {
+    req.session.flashError = 'Please choose a PDF file.';
+  } else {
+    await saveCv(id, req.file.buffer);
+    req.session.flashSuccess = 'Your CV has been uploaded. Only you and coordinators can open it.';
+  }
+  res.redirect('/trainer/profile');
 });

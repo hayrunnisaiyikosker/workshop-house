@@ -28,7 +28,7 @@
       {% if t.has_photo %}<img class="avatar" src="/users/{{ t.id }}/photo" alt="" />{% else %}<span class="avatar" aria-hidden="true">{{ t.name | first }}</span>{% endif %}
       <div>
         <h3>{{ t.name }}</h3>
-        <p>{{ t.email }}. {{ t.conducted }} conducted, {{ t.upcoming }} upcoming.{% if t.availability_note %} Availability: {{ t.availability_note }}{% endif %}</p>
+        <p>{{ t.email }}. {{ t.conducted }} conducted, {{ t.upcoming }} upcoming.{% if t.has_cv %} <a href="/users/{{ t.id }}/cv">Download CV<span class="visually-hidden"> of {{ t.name }}</span></a>.{% endif %}{% if t.availability_note %} Availability: {{ t.availability_note }}{% endif %}</p>
         <a class="link-cta" href="/community/trainers/{{ t.id }}">View profile and sessions</a>
         <details><summary>Edit</summary>
           <form method="post" action="/coordinator/trainers/{{ t.id }}" enctype="multipart/form-data" class="mat-form">

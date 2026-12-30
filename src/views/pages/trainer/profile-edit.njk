@@ -27,5 +27,16 @@
     <p><label><input type="checkbox" name="show_email"{% if values.show_email %} checked{% endif %} /> Show my email on the public profile</label></p>
     <button type="submit" class="btn btn-primary">Save profile</button>
   </form>
+
+  <h2>CV file</h2>
+  <p>PDF, up to 3 MB. Only you and coordinators can open it.</p>
+  {% if hasCv %}<p><a href="/users/{{ currentUser.id }}/cv">Download your current CV</a></p>{% endif %}
+  <form action="/trainer/profile/cv" method="POST" enctype="multipart/form-data">
+    <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
+    <label for="cv" class="form-label">Choose a PDF</label>
+    <input type="file" id="cv" name="cv" accept="application/pdf" />
+    <button type="submit" class="btn btn-secondary">Upload CV</button>
+    {% if hasCv %}<button type="submit" name="remove" value="1" class="btn btn-secondary">Remove CV</button>{% endif %}
+  </form>
 </div>
 {% endblock %}

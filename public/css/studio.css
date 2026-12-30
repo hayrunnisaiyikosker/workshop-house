@@ -365,3 +365,10 @@ img.account-avatar { object-fit: cover; }
 .slider-btn--keyboard:not(:focus-visible) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 .google-btn { display: flex; align-items: center; justify-content: center; gap: 10px; }
+
+/* Small messages that float under the header without pushing the page down */
+.toast-stack, .welcome-toast { position: fixed; top: calc(var(--header-h) + 0.5rem); left: 0; right: 0; margin-inline: auto; width: fit-content; max-width: min(26rem, calc(100vw - 2rem)); z-index: 250; }
+.toast-stack { display: grid; gap: 0.5rem; }
+.toast-stack .toast { display: flex; align-items: center; gap: 0.75rem; margin: 0; padding: 0.5rem 0.75rem; font-size: 0.95rem; box-shadow: var(--shadow-lg); }
+.toast__close { background: none; border: 0; color: inherit; font-size: 1.25rem; cursor: pointer; min-width: 32px; min-height: 32px; }
+.welcome-toast { padding: 0.5rem 0.75rem; font-size: 0.95rem; }

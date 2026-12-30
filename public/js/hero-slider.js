@@ -1,6 +1,6 @@
 /**
  * Hero photo slider for Workshop House homepage.
- * Supports autoplay (6s), a pause button shown on keyboard focus (WCAG 2.2.2),
+ * Supports autoplay (5s), a pause button shown on keyboard focus (WCAG 2.2.2),
  * hover/focus pause, prev/next buttons, dot indicators, keyboard arrows, and touch swipe.
  */
 (function () {
@@ -19,7 +19,7 @@
 
   if (!track || slides.length === 0) return;
 
-  var INTERVAL_MS = 6000;
+  var INTERVAL_MS = 5000;
   var SWIPE_THRESHOLD = 40;
   var mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 

@@ -129,20 +129,10 @@
       <button type="button" class="btn btn-secondary welcome-toast__close" data-dismiss-toast aria-label="Dismiss welcome message">&times;</button>
     </div>
   {% endif %}
-  {% if flashSuccess %}
-    <div class="site-main" style="min-height: auto; margin-bottom: 0;">
-      <div class="alert alert-success" role="status" aria-live="polite">
-        {{ flashSuccess }}
-      </div>
-    </div>
-  {% endif %}
-  {% if flashError %}
-    <div class="site-main" style="min-height: auto; margin-bottom: 0;">
-      {% if pageTitle == 'Sign In - Workshop House' %}<div class="auth-container">{% endif %}
-      <div class="alert alert-error" role="alert" aria-live="assertive">
-        {{ flashError }}
-      </div>
-      {% if pageTitle == 'Sign In - Workshop House' %}</div>{% endif %}
+  {% if flashSuccess or flashError %}
+    <div class="toast-stack">
+      {% if flashSuccess %}<div class="alert alert-success toast" role="status" data-autohide><span>{{ flashSuccess }}</span><button type="button" class="toast__close" data-dismiss-alert aria-label="Dismiss message">&times;</button></div>{% endif %}
+      {% if flashError %}<div class="alert alert-error toast" role="alert"><span>{{ flashError }}</span><button type="button" class="toast__close" data-dismiss-alert aria-label="Dismiss message">&times;</button></div>{% endif %}
     </div>
   {% endif %}
 

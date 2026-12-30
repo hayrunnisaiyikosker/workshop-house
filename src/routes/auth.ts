@@ -1,3 +1,4 @@
+import { COMMON_PASSWORD_MESSAGE, isCommonPassword } from '../validation/password.js';
 import { findLink, setPasswordFromLink } from '../services/account-links.js';
 import { Router, type Request, type Response } from 'express';
 import { loginSchema } from '../validation/auth.js';
@@ -135,6 +136,7 @@ authRouter.all('/set-password/:token', async (req: Request, res: Response) => {
   if (link && req.method === 'POST') {
     const password = String(req.body.password ?? '');
     if (password.length < 8 || password.length > 128) error = 'Use between 8 and 128 characters.';
+    else if (isCommonPassword(password)) error = COMMON_PASSWORD_MESSAGE;
     else if (password !== req.body.confirm_password) error = 'Passwords do not match.';
     else if (await setPasswordFromLink(token, password)) {
       req.session.regenerate(() => {

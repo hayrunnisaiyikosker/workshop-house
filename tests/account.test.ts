@@ -26,7 +26,7 @@ describe('Learner registration and profile', () => {
   it('rejects mismatched passwords', async () => {
     const _csrf = await csrf(agent, '/auth/register');
     const res = await agent.post('/auth/register').type('form').send({
-      _csrf, name: 'New Learner', email, password: 'Password123!', confirm_password: 'different1',
+      _csrf, name: 'New Learner', email, password: 'Maple-river-42', confirm_password: 'different1',
     });
     expect(res.status).toBe(422);
     expect(res.text).toContain('Passwords do not match');
@@ -36,7 +36,7 @@ describe('Learner registration and profile', () => {
     const _csrf = await csrf(agent, '/auth/register');
     const res = await agent.post('/auth/register').type('form').send({
       _csrf, name: 'New Learner', email, role: 'coordinator',
-      password: 'Password123!', confirm_password: 'Password123!',
+      password: 'Maple-river-42', confirm_password: 'Maple-river-42',
     });
     expect(res.status).toBe(302);
     const row = await query<{ role: string }>('SELECT role FROM users WHERE email = $1', [email]);

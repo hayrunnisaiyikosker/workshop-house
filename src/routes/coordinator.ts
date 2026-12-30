@@ -11,6 +11,7 @@ import {
   reactivateSession,
   listAllEnrollments,
   listUsers,
+  setBlocked,
 } from '../services/admin.js';
 import { deriveCategory } from '../lib/category.js';
 import { setCoursePrice, getCoursePrice, markPaid } from '../services/payments.js';
@@ -383,7 +384,8 @@ coordinatorRouter.get('/enrollments', async (req: Request, res: Response) => {
 coordinatorRouter.get('/users', async (req: Request, res: Response) => {
   const link = req.session.accountLink;
   delete req.session.accountLink;
-  res.render('pages/coordinator/users.njk', { pageTitle: 'Users and roles - Coordinator', users: await listUsers(), allRoles: ALL_ROLES, link });
+  const q = String(req.query['q'] ?? '').trim().slice(0, 100);
+  res.render('pages/coordinator/users.njk', { pageTitle: 'Users and roles - Coordinator', users: await listUsers(q), q, allRoles: ALL_ROLES, link });
 });
 
 coordinatorRouter.post('/users/:id/roles', async (req: Request, res: Response) => {
@@ -393,6 +395,20 @@ coordinatorRouter.post('/users/:id/roles', async (req: Request, res: Response) =
   const error = await setRoles(req.currentUser!.id, userId, roles);
   if (!error) await audit(req.currentUser!.id, 'roles_update', `${userId}:${roles.join(',')}`);
   req.session[error ? 'flashError' : 'flashSuccess'] = error ?? 'Roles updated.';
+  res.redirect('/coordinator/users');
+});
+
+coordinatorRouter.post('/users/:id/block', async (req: Request, res: Response) => {
+  const id = req.params['id'] as string;
+  const blocked = req.body.blocked === '1';
+  if (id === req.currentUser!.id) {
+    req.session.flashError = 'You cannot block your own account.';
+  } else if (await setBlocked(id, blocked)) {
+    await audit(req.currentUser!.id, blocked ? 'user_block' : 'user_unblock', id);
+    req.session.flashSuccess = blocked ? 'Account blocked.' : 'Account unblocked.';
+  } else {
+    req.session.flashError = 'User not found.';
+  }
   res.redirect('/coordinator/users');
 });
 

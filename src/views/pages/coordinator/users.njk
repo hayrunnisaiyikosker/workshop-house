@@ -3,10 +3,15 @@
 <h1>Users and roles</h1>
 {% include "components/coord-nav.njk" %}
 {% include "components/account-link.njk" %}
+<form method="get" action="/coordinator/users" role="search">
+  <label for="q">Search name or email</label>
+  <input type="search" id="q" name="q" value="{{ q }}" />
+  <button type="submit" class="btn btn-secondary">Search</button>
+</form>
 <div class="table-responsive" tabindex="0" role="region" aria-label="User table">
   <table>
-    <thead><tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Roles</th></tr></thead>
-    <tbody>{% for u in users %}<tr><td>{{ u.name }}</td><td>{{ u.email }}</td><td>
+    <thead><tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Registered</th><th scope="col">Roles</th></tr></thead>
+    <tbody>{% for u in users %}<tr><td>{{ u.name }}</td><td>{{ u.email }}{% if u.blocked_at %} <strong>(Blocked)</strong>{% endif %}</td><td>{{ u.created_at | formatDate }}</td><td>
       <form method="post" action="/coordinator/users/{{ u.id }}/roles" class="admin-roles">
         <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
         {% for r in allRoles %}
@@ -18,6 +23,13 @@
         <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
         <button type="submit" class="link-cta" style="background: none; border: 0;">Password link<span class="visually-hidden"> for {{ u.name }}</span></button>
       </form>
+      {% if u.id != currentUser.id %}
+      <form method="post" action="/coordinator/users/{{ u.id }}/block">
+        <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
+        <input type="hidden" name="blocked" value="{{ '0' if u.blocked_at else '1' }}" />
+        <button type="submit" class="btn btn-secondary">{{ 'Unblock' if u.blocked_at else 'Block' }}<span class="visually-hidden"> {{ u.name }}</span></button>
+      </form>
+      {% endif %}
     </td></tr>{% endfor %}</tbody>
   </table>
 </div>

@@ -43,7 +43,7 @@ let dummyHash: Promise<string> | undefined;
 
 export async function authenticateUser(input: LoginInput): Promise<AuthenticatedUser | null> {
   const result = await query<UserRow>(
-    'SELECT id, name, email, password_hash, role, created_at FROM users WHERE LOWER(email) = LOWER($1)',
+    'SELECT id, name, email, password_hash, role, created_at FROM users WHERE LOWER(email) = LOWER($1) AND blocked_at IS NULL',
     [input.email]
   );
 
@@ -90,7 +90,7 @@ export async function authenticateUser(input: LoginInput): Promise<Authenticated
 
 export async function getUserById(id: string): Promise<AuthenticatedUser | null> {
   const result = await query<UserRow>(
-    'SELECT id, name, email, role FROM users WHERE id = $1',
+    'SELECT id, name, email, role FROM users WHERE id = $1 AND blocked_at IS NULL',
     [id]
   );
 

@@ -112,11 +112,23 @@ export async function listAllEnrollments(filters: { q: string; status: string; s
   return res.rows;
 }
 
-export async function listUsers() {
-  const res = await query<{ id: string; name: string; email: string; roles: string[] }>(
-    `SELECT u.id, u.name, u.email, array_agg(r.role) AS roles
+export async function listUsers(q = '') {
+  const res = await query<{ id: string; name: string; email: string; roles: string[]; created_at: Date; blocked_at: Date | null }>(
+    `SELECT u.id, u.name, u.email, u.created_at, u.blocked_at, array_agg(r.role) AS roles
      FROM users u JOIN user_roles r ON r.user_id = u.id
-     GROUP BY u.id ORDER BY u.name`
+     WHERE $1 = '' OR u.name ILIKE '%' || $1 || '%' OR u.email ILIKE '%' || $1 || '%'
+     GROUP BY u.id ORDER BY u.name`,
+    [q]
   );
   return res.rows;
+}
+
+/** Blocks or unblocks an account. Blocking also ends its open sessions. */
+export async function setBlocked(userId: string, blocked: boolean): Promise<boolean> {
+  const res = await query(
+    'UPDATE users SET blocked_at = CASE WHEN $2::boolean THEN NOW() END WHERE id = $1',
+    [userId, blocked]
+  );
+  if (blocked) await query("DELETE FROM session WHERE sess->>'userId' = $1", [userId]);
+  return (res.rowCount ?? 0) > 0;
 }

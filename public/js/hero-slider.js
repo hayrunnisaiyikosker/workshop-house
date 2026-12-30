@@ -28,6 +28,7 @@
   var pointerInside = false;
   var focusInside = false;
   var timerId = null;
+  var forced = false; // an explicit Play click wins over reduced motion
   var touchStartX = null;
   var touchStartY = null;
 
@@ -66,7 +67,7 @@
   }
 
   function updateControlsAndLive() {
-    var isPlaying = !userPaused && !isReducedMotion();
+    var isPlaying = !userPaused;
     track.setAttribute('aria-live', isPlaying ? 'off' : 'polite');
 
     if (toggleBtn) {
@@ -97,9 +98,7 @@
     if (
       slides.length <= 1 ||
       userPaused ||
-      isReducedMotion() ||
-      pointerInside ||
-      focusInside ||
+      (!forced && (pointerInside || focusInside)) ||
       document.hidden
     ) {
       return;
@@ -112,12 +111,8 @@
 
   if (toggleBtn) {
     toggleBtn.addEventListener('click', function () {
-      if (isReducedMotion()) {
-        userPaused = true;
-        syncTimer();
-        return;
-      }
       userPaused = !userPaused;
+      forced = !userPaused;
       syncTimer();
     });
   }
@@ -207,6 +202,7 @@
     mediaQuery.addEventListener('change', function () {
       if (isReducedMotion()) {
         userPaused = true;
+        forced = false;
       }
       syncTimer();
     });

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { COMMON_PASSWORD_MESSAGE, isCommonPassword } from './password.js';
 
 export const ACCESS_OPTIONS = [
   'Step-free or wheelchair access',
@@ -7,7 +8,8 @@ export const ACCESS_OPTIONS = [
   'Communication accommodations',
 ] as const;
 
-const name = z.string().trim().min(2, 'Please enter your full name').max(100, 'Name is too long');
+const name = z.string().trim().min(2, 'Please enter your full name').max(100, 'Name is too long')
+  .regex(/^[\p{L}\p{M} .'’-]+$/u, 'Please use letters, spaces, apostrophes, dots or hyphens');
 
 export const registerSchema = z
   .object({
@@ -16,7 +18,8 @@ export const registerSchema = z
     password: z
       .string()
       .min(8, 'Password must be at least 8 characters')
-      .max(128, 'Password is too long'),
+      .max(128, 'Password is too long')
+      .refine((p) => !isCommonPassword(p), COMMON_PASSWORD_MESSAGE),
     confirm_password: z.string(),
   })
   .refine((v) => v.password === v.confirm_password, {

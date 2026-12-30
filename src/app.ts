@@ -5,6 +5,7 @@ import { parsePhotoUpload } from './middleware/uploadPhoto.js';
 import { materialsRouter } from './routes/materials.js';
 import { parseMaterialUpload } from './middleware/uploadMaterial.js';
 import { bookingsRouter } from './routes/bookings.js';
+import { getWallet } from './services/refunds.js';
 import { countUnread } from './services/bookings.js';
 import { profileRouter } from './routes/profile.js';
 import { releaseExpiredHolds } from './services/payments.js';
@@ -221,7 +222,10 @@ export function createApp(): express.Application {
   app.use('/', profileRouter);
   app.use('/', materialsRouter);
   app.use(async (req, res, next) => {
-    if (req.currentUser?.role === 'learner') res.locals['unread'] = await countUnread(req.currentUser.id);
+    if (req.currentUser?.role === 'learner') {
+      res.locals['unread'] = await countUnread(req.currentUser.id);
+      res.locals['wallet'] = await getWallet(req.currentUser.id);
+    }
     next();
   });
   app.use('/', bookingsRouter);

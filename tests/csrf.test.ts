@@ -180,7 +180,7 @@ describe('CSRF Protection', () => {
       const sessionId = cancelMatch[1];
       const cancelRes = await agent
         .post(`/sessions/${sessionId}/cancel`)
-        .send({ _csrf: cancelCsrfToken });
+        .send({ _csrf: cancelCsrfToken, confirm: 'yes' });
       expect(cancelRes.status).toBe(302);
     }
   });

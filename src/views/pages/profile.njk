@@ -13,7 +13,7 @@
       <label for="photo">Upload or change photograph (JPG, PNG, WebP, up to 2 MB)</label>
       <input id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" />
       <button type="submit" class="btn btn-secondary">Upload</button>
-      {% if currentUser.hasPhoto %}<button type="submit" name="remove" value="1" class="link-cta" style="background: none; border: 0;">Remove photo</button>{% endif %}
+      {% if currentUser.hasPhoto %}<button type="submit" name="remove" value="1" data-confirm="Remove your photo?" class="link-cta" style="background: none; border: 0;">Remove photo</button>{% endif %}
     </form>
   </section>
 

@@ -36,7 +36,7 @@
     <label for="cv" class="form-label">Choose a PDF</label>
     <input type="file" id="cv" name="cv" accept="application/pdf" />
     <button type="submit" class="btn btn-secondary">Upload CV</button>
-    {% if hasCv %}<button type="submit" name="remove" value="1" class="btn btn-secondary">Remove CV</button>{% endif %}
+    {% if hasCv %}<button type="submit" name="remove" value="1" data-confirm="Remove your CV?" class="btn btn-secondary">Remove CV</button>{% endif %}
   </form>
 </div>
 {% endblock %}

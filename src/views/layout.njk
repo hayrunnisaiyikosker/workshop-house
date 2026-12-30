@@ -81,6 +81,7 @@
                   </li>
                 {% endfor %}
               {% endif %}
+              {% if currentUser.role == 'learner' %}<li class="account-menu-sep"><a href="/policy">Balance: {% if wallet %}{{ wallet | price }}{% else %}₺0.00{% endif %}</a></li>{% endif %}
               {% if currentUser.role == 'learner' %}<li class="account-menu-sep"><a href="/notifications">Notifications{% if unread %} ({{ unread }}){% endif %}</a></li>{% endif %}
               {% if currentUser.role == 'coordinator' and currentUser.roles and 'learner' not in currentUser.roles %}<li class="account-menu-sep"><form method="post" action="/profile/activate-learner">
                   <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
@@ -208,6 +209,7 @@
           <li><a href="/sessions" class="footer-link">Browse all sessions</a></li>
           <li><a href="/community" class="footer-link">Community</a></li>
           <li><a href="/about" class="footer-link">About</a></li>
+          <li><a href="/policy" class="footer-link">Refund policy</a></li>
           {% if currentUser and currentUser.role == "learner" %}
             <li><a href="/my-sessions" class="footer-link">My enrolled sessions</a></li>
           {% endif %}

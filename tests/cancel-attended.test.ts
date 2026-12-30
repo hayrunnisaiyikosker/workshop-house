@@ -136,7 +136,7 @@ describe('Cancel on Attended Enrollments (FR-10 / BR-04)', () => {
       .send({ _csrf: loginToken, email: 'diana.learner@workshophouse.test', password: 'Password123!' });
 
     const cancelToken = await getCsrfToken(agent, '/my-sessions');
-    const res = await agent.post(`/sessions/${fullSessionId}/cancel`).send({ _csrf: cancelToken });
+    const res = await agent.post(`/sessions/${fullSessionId}/cancel`).send({ _csrf: cancelToken, confirm: 'yes' });
     expect(res.status).toBe(302);
     expect(res.header.location).toBe('/my-sessions');
   });

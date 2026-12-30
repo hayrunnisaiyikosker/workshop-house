@@ -1,0 +1,22 @@
+{% extends "layout.njk" %}
+{% block content %}
+<div class="auth-container">
+  <h1>Are you sure?</h1>
+  <p>You are about to cancel your booking for <strong>{{ quote.title }}</strong>.</p>
+  <form method="post" action="/sessions/{{ sessionId }}/cancel">
+    <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
+    <input type="hidden" name="confirm" value="yes" />
+    {% if quote.money %}
+      <p>Paid: {{ quote.money.paid | price }}. Fee: {{ quote.money.fee | price }}. <strong>You get back {{ quote.money.refund | price }}.</strong></p>
+      <fieldset>
+        <legend>Where should the refund go?</legend>
+        <p><label><input type="radio" name="refund_to" value="card" checked /> Back to my card (demo)</label></p>
+        <p><label><input type="radio" name="refund_to" value="wallet" /> To my Workshop House balance</label></p>
+      </fieldset>
+    {% endif %}
+    <button type="submit" class="btn btn-primary">Yes, cancel booking</button>
+    <a href="/my-sessions" class="btn btn-secondary">Keep my booking</a>
+  </form>
+  <p><a href="/policy">Cancellation and refund policy</a></p>
+</div>
+{% endblock %}

@@ -18,6 +18,12 @@
   {% if booking.booking_state == 'held' or booking.booking_state == 'payment_pending' or booking.booking_state == 'payment_failed' %}
     <p class="pf-saved">Your seat is held until {{ booking.payment_due_at | formatDate }}.
       <strong data-deadline="{{ booking.payment_due_at.toISOString() }}" role="timer"></strong></p>
+    {% if wallet >= booking.price_try %}
+      <form method="post" action="/bookings/{{ booking.id }}/pay-balance">
+        <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
+        <button type="submit" class="btn btn-secondary">Use my balance ({{ wallet | price }})</button>
+      </form>
+    {% endif %}
     {% if online %}
       <form method="post" action="/bookings/{{ booking.id }}/pay">
         <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
@@ -29,6 +35,6 @@
   {% elif booking.booking_state == 'expired' %}
     <p class="pf-saved">The hold ended without payment and the seat was released.</p>
   {% endif %}
-  <p><a href="/my-sessions">My bookings</a></p>
+  <p><a href="/my-sessions">My bookings</a> · <a href="/policy">Cancellation and refunds</a></p>
 </div>
 {% endblock %}

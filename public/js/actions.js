@@ -6,6 +6,31 @@ document.addEventListener('click', function (e) {
   if (e.target.closest('[data-back]')) history.back();
 });
 
+// Anything that removes or cancels asks once more in a popup
+(function () {
+  var box = document.createElement('dialog');
+  box.className = 'confirm-box';
+  box.setAttribute('aria-labelledby', 'confirm-text');
+  box.innerHTML = '<p id="confirm-text"></p><div><button type="button" class="btn btn-secondary" data-no autofocus>No, go back</button> <button type="button" class="btn btn-primary" data-yes>Yes, continue</button></div>';
+  document.body.appendChild(box);
+  var pending = null;
+  document.addEventListener('click', function (e) {
+    var button = e.target instanceof Element && e.target.closest('button[data-confirm]');
+    if (!button || button.dataset.confirmed) return;
+    e.preventDefault();
+    pending = button;
+    box.querySelector('p').textContent = button.dataset.confirm;
+    box.showModal();
+  });
+  box.querySelector('[data-no]').addEventListener('click', function () { box.close(); });
+  box.querySelector('[data-yes]').addEventListener('click', function () {
+    box.close();
+    pending.dataset.confirmed = 'yes';
+    pending.form.requestSubmit(pending);
+    delete pending.dataset.confirmed;
+  });
+})();
+
 // Messages can be closed by hand; success messages also leave on their own
 document.addEventListener('click', function (e) {
   if (e.target instanceof Element && e.target.closest('[data-dismiss-alert]')) e.target.closest('.toast').remove();

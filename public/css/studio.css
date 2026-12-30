@@ -376,3 +376,6 @@ img.account-avatar { object-fit: cover; }
 /* Quieter messages, at the right edge */
 .toast-stack, .welcome-toast { left: auto; right: 1rem; margin-inline: 0; }
 .toast-stack .alert-success, .welcome-toast { background: var(--color-bg); color: var(--color-text); border-color: var(--color-border); }
+
+.confirm-box { border: 1px solid var(--color-border); border-radius: 6px; background: var(--color-bg); color: var(--color-text); max-width: min(24rem, calc(100vw - 2rem)); padding: 1.25rem; margin: auto; }
+.confirm-box::backdrop { background: rgba(0, 0, 0, 0.45); }

@@ -11,6 +11,7 @@ import {
   verifyBooking,
 } from '../services/bookings.js';
 import { listLearnerEnrollments } from '../services/enrollment.js';
+import { getWallet, payWithWallet } from '../services/refunds.js';
 import { dayKey } from '../lib/dates.js';
 
 export const bookingsRouter = Router();
@@ -31,6 +32,7 @@ bookingsRouter.get('/bookings/:id', learner, async (req: Request, res: Response)
     pageTitle: 'Your booking - Workshop House',
     booking,
     online: getPaymentProvider() !== null,
+    wallet: await getWallet(req.currentUser!.id),
   });
 });
 
@@ -39,6 +41,18 @@ bookingsRouter.get('/bookings/:id/paid', learner, async (req: Request, res: Resp
   if (!booking) return notFound(res);
   if (booking.payment_status !== 'paid') return res.redirect(`/bookings/${booking.id}`);
   res.render('pages/payment-success.njk', { pageTitle: 'Payment received - Workshop House', booking });
+});
+
+bookingsRouter.get('/policy', async (req: Request, res: Response) => {
+  const wallet = req.currentUser ? await getWallet(req.currentUser.id) : null;
+  res.render('pages/policy.njk', { pageTitle: 'Cancellation and refunds - Workshop House', wallet });
+});
+
+bookingsRouter.post('/bookings/:id/pay-balance', learner, async (req: Request, res: Response) => {
+  const id = req.params['id'] as string;
+  const ok = await payWithWallet(id, req.currentUser!.id);
+  if (!ok) req.session.flashError = 'We could not use your balance for this booking.';
+  res.redirect(`/bookings/${encodeURIComponent(id)}${ok ? '/paid' : ''}`);
 });
 
 bookingsRouter.post('/bookings/:id/pay', learner, async (req: Request, res: Response) => {

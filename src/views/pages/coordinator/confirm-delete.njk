@@ -11,7 +11,7 @@
     <form method="post" action="{{ action }}" class="ed-actions">
       <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
       <a href="{{ back }}" class="btn btn-secondary">Cancel</a>
-      <button type="submit" class="btn btn-primary">Delete {{ kind }}</button>
+      <button data-confirm="Are you sure? This cannot be undone." type="submit" class="btn btn-primary">Delete {{ kind }}</button>
     </form>
   {% endif %}
 </div>

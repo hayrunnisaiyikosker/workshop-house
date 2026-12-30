@@ -46,7 +46,7 @@
                 </form>
                 <form method="post" action="/materials/{{ m.id }}/delete">
                   <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
-                  <button type="submit" class="btn btn-secondary">Remove permanently</button>
+                  <button data-confirm="Delete this material? This cannot be undone." type="submit" class="btn btn-secondary">Remove permanently</button>
                 </form>
               </details>
             {% endif %}

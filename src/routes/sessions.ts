@@ -16,6 +16,7 @@ import { Router, type Request, type Response } from 'express';
 import { enrollLearner, cancelEnrollment } from '../services/enrollment.js';
 import { listAnnouncements } from '../services/announcements.js';
 import { generateQRCodeSvg } from '../services/qr.js';
+import { getCancelQuote } from '../services/refunds.js';
 import { requireRole } from '../middleware/requireRole.js';
 
 export const sessionsRouter = Router();
@@ -212,7 +213,16 @@ sessionsRouter.post('/:id/cancel', requireRole('learner'), async (req: Request, 
   const sessionId = req.params['id'] as string;
   const learnerId = req.currentUser!.id;
 
-  const result = await cancelEnrollment(sessionId, learnerId);
+  // First press only asks; nothing changes until the learner confirms
+  const refundTo = req.body.refund_to === 'wallet' ? 'wallet' : 'card';
+  if (req.body.confirm !== 'yes') {
+    const quote = await getCancelQuote(sessionId, learnerId);
+    if (quote) {
+      return res.render('pages/cancel-confirm.njk', { pageTitle: 'Cancel booking - Workshop House', sessionId, quote });
+    }
+  }
+
+  const result = await cancelEnrollment(sessionId, learnerId, refundTo);
 
   if (!result.success) {
     if (result.reason === 'ATTENDED') {

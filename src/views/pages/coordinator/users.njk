@@ -27,7 +27,7 @@
       <form method="post" action="/coordinator/users/{{ u.id }}/block">
         <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
         <input type="hidden" name="blocked" value="{{ '0' if u.blocked_at else '1' }}" />
-        <button type="submit" class="btn btn-secondary">{{ 'Unblock' if u.blocked_at else 'Block' }}<span class="visually-hidden"> {{ u.name }}</span></button>
+        <button data-confirm="Change whether this account can sign in?" type="submit" class="btn btn-secondary">{{ 'Unblock' if u.blocked_at else 'Block' }}<span class="visually-hidden"> {{ u.name }}</span></button>
       </form>
       {% endif %}
     </td></tr>{% endfor %}</tbody>

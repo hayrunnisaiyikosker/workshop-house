@@ -7,6 +7,7 @@
   <header class="mysess-header">
     <div class="mysess-header__text">
       <h1 class="mysess-header__title">My Workshop Sessions</h1>
+  <p class="pf-saved">Your balance: <strong>{% if wallet %}{{ wallet | price }}{% else %}₺0.00{% endif %}</strong> · <a href="/policy">Cancellation and refunds</a></p>
       <p class="mysess-header__lead">
         Your studio passes, check-in codes, and workshop materials in one place.
       </p>
@@ -165,7 +166,7 @@
 
                 <form action="/sessions/{{ e.session_id }}/cancel" method="POST" class="mysess-inline-form">
                   <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
-                  <button type="submit" class="btn btn-secondary mysess-action-btn mysess-cancel-btn">
+                  <button data-confirm="Do you want to cancel this booking?" type="submit" class="btn btn-secondary mysess-action-btn mysess-cancel-btn">
                     Cancel
                   </button>
                 </form>

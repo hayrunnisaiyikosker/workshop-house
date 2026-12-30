@@ -80,7 +80,7 @@
               <form method="post" action="/coordinator/sessions/{{ s.id }}/suspend">
                 <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
                 <label>Reason shown to learners (optional)<input name="reason" maxlength="300" class="form-input" /></label>
-                <button type="submit" class="btn btn-secondary">Confirm suspension</button>
+                <button data-confirm="Suspend this workshop? Booking will be paused." type="submit" class="btn btn-secondary">Confirm suspension</button>
               </form>
             </details>
           {% endif %}

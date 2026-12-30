@@ -1,3 +1,4 @@
+import { splitRefund, type RefundMethod } from './refunds.js';
 import { releaseExpiredHolds, HOLD_HOURS } from './payments.js';
 import crypto from 'node:crypto';
 import { getClient, query } from '../db/pool.js';
@@ -200,7 +201,11 @@ export async function enrollLearner(sessionId: string, learnerId: string): Promi
   }
 }
 
-export async function cancelEnrollment(sessionId: string, learnerId: string): Promise<CancelResult> {
+export async function cancelEnrollment(
+  sessionId: string,
+  learnerId: string,
+  refundTo: RefundMethod = 'card'
+): Promise<CancelResult> {
   const client = await getClient();
   try {
     await client.query('BEGIN');
@@ -259,9 +264,26 @@ export async function cancelEnrollment(sessionId: string, learnerId: string): Pr
       };
     }
 
+    // Refund a paid booking in the same transaction, so it can never be refunded twice
+    const paid = await client.query<{ amount: string; suspended: boolean }>(
+      `SELECT c.price_try AS amount, (s.suspended_at IS NOT NULL) AS suspended
+       FROM enrollments e JOIN sessions s ON s.id = e.session_id JOIN courses c ON c.id = s.course_id
+       WHERE e.id = $1 AND e.paid_at IS NOT NULL AND c.price_try > 0`,
+      [enrollment.id]
+    );
+    if (paid.rows[0]) {
+      const money = splitRefund(Number(paid.rows[0].amount), paid.rows[0].suspended);
+      await client.query('INSERT INTO refunds (enrollment_id, amount_try, fee_try, method) VALUES ($1, $2, $3, $4)', [
+        enrollment.id, money.refund, money.fee, refundTo,
+      ]);
+      if (refundTo === 'wallet') {
+        await client.query('UPDATE users SET wallet_try = wallet_try + $2 WHERE id = $1', [learnerId, money.refund]);
+      }
+    }
+
     await client.query(
       `UPDATE enrollments
-       SET status = 'cancelled', cancelled_at = NOW()
+       SET status = 'cancelled', cancelled_at = NOW(), paid_at = NULL, payment_due_at = NULL
        WHERE id = $1 AND status = 'active'`,
       [enrollment.id]
     );

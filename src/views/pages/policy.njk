@@ -1,0 +1,15 @@
+{% extends "layout.njk" %}
+{% block content %}
+<div class="auth-container">
+  <h1>Cancellation and refunds</h1>
+  {% if wallet !== null %}<p class="pf-saved">Your balance: <strong>{{ '₺0.00' if wallet == 0 else (wallet | price) }}</strong></p>{% endif %}
+  <ul>
+    <li>You can cancel until the session starts. Attended sessions cannot be cancelled.</li>
+    <li>For a paid booking a 5% fee is kept and 95% is returned.</li>
+    <li>When you press Cancel on a paid booking, you choose: back to your card, or to your balance.</li>
+    <li>If we have suspended the workshop, no fee is kept.</li>
+    <li>Your balance can pay for a booking when it covers the full price.</li>
+  </ul>
+  <p>This is a school project: no real money is charged or refunded.</p>
+</div>
+{% endblock %}

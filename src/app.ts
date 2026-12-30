@@ -1,4 +1,5 @@
 import { securityHeaders } from './middleware/securityHeaders.js';
+import { googleEnabled } from './services/google.js';
 import { parseCvUpload } from './middleware/uploadCv.js';
 import { parsePhotoUpload } from './middleware/uploadPhoto.js';
 import { materialsRouter } from './routes/materials.js';
@@ -198,6 +199,7 @@ export function createApp(): express.Application {
   app.use((req, res, next) => {
     res.locals['currentPath'] = req.path;
     res.locals['contactEmail'] = getContactEmail();
+    res.locals['googleEnabled'] = googleEnabled();
     if (
       req.currentUser ||
       req.path === '/' ||

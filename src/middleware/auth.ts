@@ -12,6 +12,7 @@ declare module 'express-session' {
     accountLink?: string;
     activeRole?: AuthenticatedUser['role'];
     csrfToken?: string;
+    google?: { state: string; nonce: string; verifier: string };
   }
 }
 

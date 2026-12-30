@@ -1,4 +1,5 @@
 import { COMMON_PASSWORD_MESSAGE, isCommonPassword } from '../validation/password.js';
+import { authorizeUrl, exchangeCode, googleEnabled, newFlow, resolveGoogleUser } from '../services/google.js';
 import { findLink, setPasswordFromLink } from '../services/account-links.js';
 import { Router, type Request, type Response } from 'express';
 import { loginSchema } from '../validation/auth.js';
@@ -150,5 +151,36 @@ authRouter.all('/set-password/:token', async (req: Request, res: Response) => {
     pageTitle: 'Set your password - Workshop House',
     email: link?.email,
     error,
+  });
+});
+
+authRouter.get('/google', (req: Request, res: Response) => {
+  if (!googleEnabled()) return res.redirect('/auth/login');
+  req.session.google = newFlow();
+  res.redirect(authorizeUrl(req.session.google));
+});
+
+authRouter.get('/google/callback', async (req: Request, res: Response, next) => {
+  const flow = req.session.google;
+  delete req.session.google; // each sign-in attempt works once
+  const signedInId = req.currentUser?.id;
+  const back = (message: string) => {
+    req.session.flashError = message;
+    res.redirect(signedInId ? '/profile' : '/auth/login');
+  };
+  const code = req.query['code'];
+  if (!googleEnabled() || !flow || req.query['state'] !== flow.state || typeof code !== 'string') {
+    return back('Google sign-in was not completed. Please try again.');
+  }
+  const profile = await exchangeCode(code, flow).catch(() => null);
+  if (!profile) return back('We could not confirm your Google account. Please try again.');
+  const result = await resolveGoogleUser(profile, signedInId);
+  if ('error' in result) return back(result.error);
+  req.session.regenerate((err) => {
+    if (err) return next(err);
+    req.session.userId = result.userId;
+    req.session.flashSuccess = signedInId ? 'Google is now connected to your account.' : 'You are signed in with Google.';
+    rotateCsrfToken(req);
+    req.session.save((saveErr) => (saveErr ? next(saveErr) : res.redirect(signedInId ? '/profile' : '/home')));
   });
 });

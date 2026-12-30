@@ -113,8 +113,8 @@ export async function listAllEnrollments(filters: { q: string; status: string; s
 }
 
 export async function listUsers(q = '') {
-  const res = await query<{ id: string; name: string; email: string; roles: string[]; created_at: Date; blocked_at: Date | null }>(
-    `SELECT u.id, u.name, u.email, u.created_at, u.blocked_at, array_agg(r.role) AS roles
+  const res = await query<{ id: string; name: string; email: string; roles: string[]; created_at: Date; blocked_at: Date | null; google: boolean }>(
+    `SELECT u.id, u.name, u.email, u.created_at, u.blocked_at, (u.google_sub IS NOT NULL) AS google, array_agg(r.role) AS roles
      FROM users u JOIN user_roles r ON r.user_id = u.id
      WHERE $1 = '' OR u.name ILIKE '%' || $1 || '%' OR u.email ILIKE '%' || $1 || '%'
      GROUP BY u.id ORDER BY u.name`,

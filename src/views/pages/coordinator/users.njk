@@ -10,8 +10,8 @@
 </form>
 <div class="table-responsive" tabindex="0" role="region" aria-label="User table">
   <table>
-    <thead><tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Registered</th><th scope="col">Roles</th></tr></thead>
-    <tbody>{% for u in users %}<tr><td>{{ u.name }}</td><td>{{ u.email }}{% if u.blocked_at %} <strong>(Blocked)</strong>{% endif %}</td><td>{{ u.created_at | formatDate }}</td><td>
+    <thead><tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Registered</th><th scope="col">Sign-in</th><th scope="col">Roles</th></tr></thead>
+    <tbody>{% for u in users %}<tr><td>{{ u.name }}</td><td>{{ u.email }}{% if u.blocked_at %} <strong>(Blocked)</strong>{% endif %}</td><td>{{ u.created_at | formatDate }}</td><td>{{ 'Google connected' if u.google else 'Password' }}</td><td>
       <form method="post" action="/coordinator/users/{{ u.id }}/roles" class="admin-roles">
         <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
         {% for r in allRoles %}

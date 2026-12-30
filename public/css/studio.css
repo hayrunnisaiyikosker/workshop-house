@@ -360,3 +360,8 @@ img.account-avatar { object-fit: cover; }
 .rec li { border-top: 1px solid var(--color-border); padding-top: .75rem; }
 .rec p { margin: 0; }
 .dash-cal { margin: 0 0 2.5rem; }
+
+/* Pause control stays out of sight until someone reaches it with the keyboard */
+.slider-btn--keyboard:not(:focus-visible) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.google-btn { display: flex; align-items: center; justify-content: center; gap: 10px; }

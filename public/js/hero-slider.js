@@ -1,6 +1,6 @@
 /**
  * Hero photo slider for Workshop House homepage.
- * Supports autoplay (6s), pause/play (WCAG 2.2.2), reduced-motion respect,
+ * Supports autoplay (6s), a pause button shown on keyboard focus (WCAG 2.2.2),
  * hover/focus pause, prev/next buttons, dot indicators, keyboard arrows, and touch swipe.
  */
 (function () {
@@ -24,12 +24,11 @@
   var mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   var currentIndex = 0;
-  var userPaused = isReducedMotion();
+  var userPaused = false; // the slideshow runs from the moment the page opens
   var pointerInside = false;
   var focusInside = false;
   var timerId = null;
-  var forced = false; // an explicit Play click wins over reduced motion
-  var touchStartX = null;
+    var touchStartX = null;
   var touchStartY = null;
 
   function isReducedMotion() {
@@ -98,7 +97,8 @@
     if (
       slides.length <= 1 ||
       userPaused ||
-      (!forced && (pointerInside || focusInside)) ||
+      pointerInside ||
+      focusInside ||
       document.hidden
     ) {
       return;
@@ -112,7 +112,6 @@
   if (toggleBtn) {
     toggleBtn.addEventListener('click', function () {
       userPaused = !userPaused;
-      forced = !userPaused;
       syncTimer();
     });
   }
@@ -174,18 +173,19 @@
     }
   }, { passive: true });
 
-  hero.addEventListener('mouseenter', function () {
+  hero.addEventListener('pointerenter', function (e) {
+    if (e.pointerType !== 'mouse') return;
     pointerInside = true;
     syncTimer();
   });
 
-  hero.addEventListener('mouseleave', function () {
+  hero.addEventListener('pointerleave', function () {
     pointerInside = false;
     syncTimer();
   });
 
-  hero.addEventListener('focusin', function () {
-    focusInside = true;
+  hero.addEventListener('focusin', function (e) {
+    focusInside = e.target.matches(':focus-visible');
     syncTimer();
   });
 
@@ -200,18 +200,11 @@
 
   if (typeof mediaQuery.addEventListener === 'function') {
     mediaQuery.addEventListener('change', function () {
-      if (isReducedMotion()) {
-        userPaused = true;
-        forced = false;
-      }
       syncTimer();
     });
   }
 
   var observer = new MutationObserver(function () {
-    if (isReducedMotion()) {
-      userPaused = true;
-    }
     syncTimer();
   });
   observer.observe(document.documentElement, {

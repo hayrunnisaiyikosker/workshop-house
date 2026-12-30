@@ -34,6 +34,10 @@
         </li>
       {% endfor %}
     </ul>
+    {% if currentUser.role == 'coordinator' and currentUser.roles and 'learner' not in currentUser.roles %}<form method="post" action="/profile/activate-learner">
+                  <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
+                  <button type="submit" class="btn btn-secondary">Activate learner profile</button>
+                </form>{% endif %}
   </section>
 
   {% include "components/error-summary.njk" %}

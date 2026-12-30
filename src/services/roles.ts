@@ -49,3 +49,8 @@ export async function setRoles(actorId: string, userId: string, roles: UserRole[
     client.release();
   }
 }
+
+/** Adds the learner role to the given account. Nothing else can be self-granted. */
+export async function activateLearner(userId: string): Promise<void> {
+  await query("INSERT INTO user_roles (user_id, role) VALUES ($1, 'learner') ON CONFLICT DO NOTHING", [userId]);
+}

@@ -1,3 +1,5 @@
+import { requireRole } from '../middleware/requireRole.js';
+import { activateLearner } from '../services/roles.js';
 import { getPhoto, photoType, savePhoto, removePhoto } from '../services/photos.js';
 import { Router, type Request, type Response, type NextFunction } from 'express';
 import { requireAuth } from '../middleware/auth.js';
@@ -12,6 +14,15 @@ import { formatZodErrors, type FormErrors } from '../a11y/errors.js';
 export const profileRouter = Router();
 
 const HOME = { learner: '/my-sessions', trainer: '/dashboard', coordinator: '/dashboard' };
+
+// A coordinator may add a learner profile to their own account; the id comes from the session
+profileRouter.post('/profile/activate-learner', requireRole('coordinator'), async (req: Request, res: Response) => {
+  const userId = req.currentUser!.id;
+  await activateLearner(userId);
+  await audit(userId, 'learner_activate', userId);
+  req.session.flashSuccess = 'Learner profile activated. You can switch to it from your profile menu.';
+  res.redirect('/profile');
+});
 
 profileRouter.post('/profile/switch', requireAuth, (req: Request, res: Response, next: NextFunction) => {
   const user = req.currentUser!;

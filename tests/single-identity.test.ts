@@ -94,9 +94,9 @@ describe('One identity, several roles', () => {
     const _csrf = await token(a, '/auth/register');
     await a.post('/auth/register').type('form').send({
       _csrf, name: 'New Person', email: 'identity@example.test', role: 'coordinator',
-      password: 'Password123!', confirm_password: 'Password123!',
+      password: 'Maple-river-42', confirm_password: 'Maple-river-42',
     });
     expect(await rolesOf(await userId('identity@example.test'))).toEqual(['learner']);
-    expect((await signIn('identity@example.test')).res.status).toBe(302);
+    expect((await signIn('identity@example.test', 'Maple-river-42')).res.status).toBe(302);
   });
 });

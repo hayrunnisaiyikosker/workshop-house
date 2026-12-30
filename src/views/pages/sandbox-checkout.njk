@@ -1,13 +1,23 @@
 {% extends "layout.njk" %}
 {% block content %}
 <div class="auth-container">
-  <p class="pf-saved"><strong>TEST MODE. No real payment is made and no card details are collected.</strong></p>
-  <h1>Test checkout</h1>
+  <h1>Payment</h1>
   <p>Amount: <strong>{{ payment.amount_try | price }}</strong></p>
-  <form method="post" action="/payments/sandbox/{{ payment.reference }}" class="ed-actions">
+  <p class="pf-saved">School project demo: no money is taken. Do not enter a real card; use 4242 4242 4242 4242. Nothing you type here is sent or saved.</p>
+  <form method="post" action="/payments/sandbox/{{ payment.reference }}" autocomplete="off">
     <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
-    <button type="submit" name="result" value="success" class="btn btn-primary">Simulate successful payment</button>
-    <button type="submit" name="result" value="failure" class="btn btn-secondary">Simulate failed payment</button>
+    <input type="hidden" name="result" value="success" />
+    {# The card fields have no name on purpose: the browser checks them but never sends them #}
+    <div class="form-group"><label class="form-label" for="card-name">Name on card</label>
+      <input class="form-input" id="card-name" required minlength="2" maxlength="60" /></div>
+    <div class="form-group"><label class="form-label" for="card-number">Card number (16 digits)</label>
+      <input class="form-input" id="card-number" inputmode="numeric" required minlength="19" maxlength="19" pattern="([0-9]{4} ){3}[0-9]{4}" placeholder="4242 4242 4242 4242" data-format="card" /></div>
+    <div class="form-group"><label class="form-label" for="card-expiry">Expiry (MM/YY)</label>
+      <input class="form-input" id="card-expiry" inputmode="numeric" required maxlength="5" pattern="(0[1-9]|1[0-2])/[0-9]{2}" placeholder="12/29" data-format="expiry" /></div>
+    <div class="form-group"><label class="form-label" for="card-cvc">CVV (3 digits)</label>
+      <input class="form-input" id="card-cvc" inputmode="numeric" required minlength="3" maxlength="3" pattern="[0-9]{3}" data-format="cvc" /></div>
+    <button type="submit" class="btn btn-primary">Complete payment</button>
+    <a href="/bookings/{{ payment.enrollment_id }}">Cancel</a>
   </form>
 </div>
 {% endblock %}

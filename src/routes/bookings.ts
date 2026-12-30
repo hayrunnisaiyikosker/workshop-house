@@ -34,6 +34,13 @@ bookingsRouter.get('/bookings/:id', learner, async (req: Request, res: Response)
   });
 });
 
+bookingsRouter.get('/bookings/:id/paid', learner, async (req: Request, res: Response) => {
+  const booking = await getBooking(req.params['id'] as string, req.currentUser!.id);
+  if (!booking) return notFound(res);
+  if (booking.payment_status !== 'paid') return res.redirect(`/bookings/${booking.id}`);
+  res.render('pages/payment-success.njk', { pageTitle: 'Payment received - Workshop House', booking });
+});
+
 bookingsRouter.post('/bookings/:id/pay', learner, async (req: Request, res: Response) => {
   const id = req.params['id'] as string;
   const provider = getPaymentProvider();
@@ -61,14 +68,14 @@ bookingsRouter.post('/payments/sandbox/:reference', learner, async (req: Request
   if (!payment) return notFound(res);
   const outcome = await completePayment(payment.reference, req.body.result === 'success');
   const messages = {
-    paid: ['flashSuccess', 'Test payment successful. Your enrollment is confirmed.'],
+    paid: ['flashSuccess', 'Payment received.'],
     failed: ['flashError', 'Test payment unsuccessful. You can try again before the hold ends.'],
     too_late: ['flashError', 'The hold has ended, so the booking was not confirmed. Reserve again if seats remain.'],
     ignored: ['flashError', 'This payment was already processed.'],
   } as const;
   const [kind, text] = messages[outcome];
   req.session[kind] = text;
-  res.redirect(`/bookings/${payment.enrollment_id}`);
+  res.redirect(`/bookings/${payment.enrollment_id}${outcome === 'paid' ? '/paid' : ''}`);
 });
 
 const FILTERS: Record<string, { label: string; kinds: string[] }> = {

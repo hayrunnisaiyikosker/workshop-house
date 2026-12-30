@@ -1,0 +1,9 @@
+{% extends "layout.njk" %}
+{% block content %}
+<div class="auth-container">
+  <h1>Your payment was received</h1>
+  <p>Your seat in <strong>{{ booking.title }}</strong> is confirmed.</p>
+  <p>Demo payment: no money was taken.</p>
+  <p><a class="btn btn-primary" href="/bookings/{{ booking.id }}">View my booking</a></p>
+</div>
+{% endblock %}

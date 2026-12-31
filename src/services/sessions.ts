@@ -1,3 +1,4 @@
+import { fromZonedInput } from '../lib/dates.js';
 import { getPaymentState } from './payments.js';
 import type { SessionFilters } from '../validation/sessionFilters.js';
 import { query, getClient } from '../db/pool.js';
@@ -275,8 +276,8 @@ export async function createSession(data: SessionInput): Promise<Session> {
   return sessionRepository.create({
     courseId: data.course_id,
     trainerId: data.trainer_id,
-    startsAt: new Date(data.starts_at),
-    endsAt: new Date(data.ends_at),
+    startsAt: fromZonedInput(data.starts_at),
+    endsAt: fromZonedInput(data.ends_at),
     room: data.room ?? '',
     capacity: data.capacity,
     resourceUrl: data.resource_url || null,
@@ -327,8 +328,8 @@ export async function updateSession(id: string, data: SessionInput): Promise<Upd
       [
         data.course_id,
         data.trainer_id,
-        new Date(data.starts_at),
-        new Date(data.ends_at),
+        fromZonedInput(data.starts_at),
+        fromZonedInput(data.ends_at),
         data.room ?? '',
         data.capacity,
         data.resource_url || null,

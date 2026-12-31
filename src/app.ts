@@ -147,6 +147,7 @@ export function createApp(): express.Application {
   const lira = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'TRY', currencyDisplay: 'narrowSymbol' });
   nunjucksEnv.addFilter('price', (val: unknown) => (Number(val) > 0 ? lira.format(Number(val)) : 'Free'));
 
+  nunjucksEnv.addGlobal('appTimezone', env.APP_TIMEZONE);
   nunjucksEnv.addFilter('googleCalendar', googleCalendarUrl);
 
   app.set('view engine', 'njk');

@@ -65,25 +65,34 @@
       </select>
     </div>
 
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
-      {{ forms.input(
-        name="starts_at",
-        label="Start Date & Time",
-        type="datetime-local",
-        value=values.starts_at if values else "",
-        error=errors.byField.starts_at if errors else null,
-        required=true
-      ) }}
-
-      {{ forms.input(
-        name="ends_at",
-        label="End Date & Time",
-        type="datetime-local",
-        value=values.ends_at if values else "",
-        error=errors.byField.ends_at if errors else null,
-        required=true
-      ) }}
-    </div>
+    <p class="form-hint">Times are on the 24-hour clock ({{ appTimezone }} time), for example 13:00 for 1 pm.</p>
+    {% for part in [["starts", "Start"], ["ends", "End"]] %}
+      {% set key = part[0] + "_at" %}
+      {% set saved = (values[key] if values else "") or "" %}
+      {% set day = (values[part[0] + "_date"] if values else "") or saved.slice(0, 10) %}
+      {% set clock = (values[part[0] + "_time"] if values else "") or saved.slice(11, 16) %}
+      {% set problem = errors.byField[key] if errors else null %}
+      <div class="form-group">
+        {% if problem %}<span id="{{ key }}-error" class="field-error" role="alert"><span aria-hidden="true">&#9888; </span>{{ problem.message }}</span>{% endif %}
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <div>
+            <label for="{{ key }}" class="form-label">{{ part[1] }} date <span aria-hidden="true">*</span></label>
+            <input type="date" id="{{ key }}" name="{{ part[0] }}_date" value="{{ day }}" class="form-input" required{% if problem %} aria-invalid="true" aria-describedby="{{ key }}-error"{% endif %} />
+          </div>
+          <div>
+            <label for="{{ part[0] }}_time" class="form-label">{{ part[1] }} time <span aria-hidden="true">*</span></label>
+            <select id="{{ part[0] }}_time" name="{{ part[0] }}_time" class="form-select" required>
+              <option value="">--:--</option>
+              {% if clock and clock.slice(3) not in ["00", "15", "30", "45"] %}<option value="{{ clock }}" selected>{{ clock }}</option>{% endif %}
+              {% for h in range(0, 24) %}{% for m in ["00", "15", "30", "45"] %}
+                {% set t = ("0" + h if h < 10 else "" + h) + ":" + m %}
+                <option value="{{ t }}"{% if t == clock %} selected{% endif %}>{{ t }}</option>
+              {% endfor %}{% endfor %}
+            </select>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
 
     <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1rem;">
       {{ forms.input(

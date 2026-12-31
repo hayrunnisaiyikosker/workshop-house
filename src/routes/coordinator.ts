@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { listTrainerOverview, updateTrainer } from '../services/trainers.js';
+import { toZonedInput } from '../lib/dates.js';
 import { createAccountLink, createInvitedUser } from '../services/account-links.js';
 import { photoType, savePhoto } from '../services/photos.js';
 import { ALL_ROLES, setRoles } from '../services/roles.js';
@@ -239,17 +240,14 @@ coordinatorRouter.get('/sessions/:id/edit', async (req: Request, res: Response) 
     return res.redirect('/coordinator/sessions');
   }
 
-  // Format dates for datetime-local input (YYYY-MM-DDTHH:mm)
-  const formatForInput = (d: Date) => d.toISOString().slice(0, 16);
-
   res.render('pages/coordinator/session-form.njk', {
     pageTitle: `Edit Session - Coordinator`,
     courses,
     trainers,
     values: {
       ...session,
-      starts_at: formatForInput(session.starts_at),
-      ends_at: formatForInput(session.ends_at),
+      starts_at: toZonedInput(session.starts_at),
+      ends_at: toZonedInput(session.ends_at),
     },
     isEdit: true,
     sessionId: session.id,

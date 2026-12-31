@@ -9,8 +9,8 @@
 {% endmacro %}
 
 {% block content %}
-<h1>Trainers</h1>
 {% include "components/coord-nav.njk" %}
+<h1>Trainers</h1>
 {% include "components/account-link.njk" %}
 <details class="tr-add"><summary class="btn btn-primary">Add trainer</summary>
   <form method="post" action="/coordinator/trainers" enctype="multipart/form-data" class="mat-form">

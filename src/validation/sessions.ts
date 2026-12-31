@@ -54,7 +54,21 @@ const meetingUrlField = z
       .optional()
   );
 
-export const sessionSchema = z
+// The form sends a date and a 24-hour time separately; join them into "YYYY-MM-DDTHH:mm"
+function joinDateAndTime(body: unknown): unknown {
+  if (!body || typeof body !== 'object') return body;
+  const data = { ...(body as Record<string, unknown>) };
+  for (const key of ['starts', 'ends']) {
+    const date = data[`${key}_date`];
+    const time = data[`${key}_time`];
+    if (date !== undefined || time !== undefined) {
+      data[`${key}_at`] = date && time ? `${String(date)}T${String(time)}` : '';
+    }
+  }
+  return data;
+}
+
+const sessionFields = z
   .object({
     course_id: z.string().uuid('Please select a valid course'),
     trainer_id: z.string().uuid('Please select a valid trainer'),
@@ -95,6 +109,8 @@ export const sessionSchema = z
     }
     return { ...data };
   });
+
+export const sessionSchema = z.preprocess(joinDateAndTime, sessionFields);
 
 export type SessionInput = z.infer<typeof sessionSchema>;
 

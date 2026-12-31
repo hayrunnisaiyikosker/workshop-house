@@ -82,6 +82,7 @@ See `docs/architecture.md`, `docs/data-model.md` and `docs/bugs.md`.
 
 - **Learner:** register or continue with Google, reserve a seat (24-hour hold), demo payment, cancel with a confirmation step, QR check-in code, notifications, access needs.
 - **Trainer:** profile with photo and PDF CV, course materials, announcements, attendance, check-in and completion.
+- **QR check-in:** the trainer scans the learner's QR with the device camera or types the code. The camera needs `localhost` or HTTPS.
 - **Coordinator:** courses, sessions, prices, trainers, users and roles, blocking accounts, suspending sessions, enrolments.
 - **Refunds:** a paid booking returns 95% to the card (demo) or to an in-app balance; no fee if the workshop is suspended. See `/policy`.
 - **Security:** see `docs/security.md`.
@@ -169,9 +170,9 @@ The seed also creates three more learners (Evan, Fiona, George).
 
 ## 9. Design system
 
-- **Design tokens (`public/css/theme.css`)**: Centralized CSS custom properties for light (`:root`) and dark (`[data-theme="dark"]`) themes (`--bg`, `--surface`, `--ink`, `--primary`, `--primary-contrast`, `--footer-bg`, `--footer-ink`) plus decorative soft card tints (`--tint-sage`, `--tint-blush`, `--tint-lavender`). Typography pairs self-hosted **Playfair Display** (headings `H1`/`H2`, weight `600`, `line-height: 1.1`) with **Inter** (body/UI, `font-display: swap`, `font-synthesis: none`).
+- **Design tokens (`public/css/theme.css`)**: Centralized CSS custom properties for light (`:root`) and dark (`[data-theme="dark"]`) themes (`--bg`, `--surface`, `--ink`, `--primary`, `--primary-contrast`, `--footer-bg`, `--footer-ink`) plus decorative soft card tints (`--tint-sage`, `--tint-blush`, `--tint-lavender`). Typography pairs self-hosted **DM Serif Display** (headings) with **Source Sans 3** (body/UI), set in `public/css/studio.css`.
 - **Dark mode (`public/js/theme-toggle.js`, `src/views/components/theme-toggle.njk`)**: Defaults to `prefers-color-scheme`, persists user selection in `localStorage` (`wh-theme`), and applies `data-theme` in `<head>` before first paint to prevent a flash of unstyled content.
-- **Hero slider (`src/views/components/hero.njk`, `public/js/hero-slider.js`)**: 3-slide image carousel under `public/images/hero/` (`hero-1.jpg`, `hero_2.jpg`, `hero_3.jpg`) with overhanging caption card on desktop, 6-second autoplay, pause/play control (WCAG 2.2.2), hover/focus pause, `prefers-reduced-motion` respect, prev/next arrows, dot pagination, keyboard arrow navigation, and touch swipe.
+- **Hero slider (`src/views/components/hero.njk`, `public/js/hero-slider.js`)**: 3-slide image carousel under `public/images/hero/` (`hero-1.jpg`, `hero_2.jpg`, `hero_3.jpg`) with overhanging caption card on desktop, 5-second autoplay, pause/play control (WCAG 2.2.2), hover/focus pause, `prefers-reduced-motion` respect, prev/next arrows, dot pagination, keyboard arrow navigation, and touch swipe.
 - **Site photography**: Site photography under `public/images/` is AI-generated for demonstration purposes. Missing image files fall back to tinted placeholders or initials without broken image icons.
 
 ---

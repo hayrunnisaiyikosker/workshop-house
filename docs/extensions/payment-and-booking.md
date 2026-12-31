@@ -19,6 +19,9 @@ Payment (separate): not_required, unpaid, processing, failed, paid.
 - A real provider plugs into `src/services/payment-provider.ts` and must verify callback signatures
   before calling `completePayment`, which applies each reference only once.
 
+## Refunds
+Cancelling a paid booking returns 95% to the card (demo) or to the in-app balance; there is no fee when the workshop is suspended. See `/policy`.
+
 ## Not covered
-Refunds after cancelling a paid booking, invoices, and email notifications (no email provider configured).
+Invoices and email notifications (no email provider configured).
 Notifications are in-app only.

@@ -23,7 +23,13 @@
     <h2>Scan or Enter Learner Check-in Code</h2>
     <p>Scan learner's QR code or manually enter their 8-character alphanumeric check-in code.</p>
 
-    <form action="/trainer/sessions/{{ session.id }}/checkin" method="POST" novalidate style="margin-top: 1.5rem;">
+    <div data-qr-scanner style="margin-top: 1rem;" hidden>
+      <button type="button" class="btn btn-secondary" data-qr-start style="width: 100%;">Scan QR with camera</button>
+      <video data-qr-video playsinline muted aria-label="Camera preview" style="width: 100%; margin-top: 0.75rem; border-radius: var(--border-radius);" hidden></video>
+      <p data-qr-status role="status" class="form-hint"></p>
+    </div>
+
+    <form data-qr-form action="/trainer/sessions/{{ session.id }}/checkin" method="POST" novalidate style="margin-top: 1.5rem;">
       <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
       <div class="form-group">
         <label for="checkin-code-input" class="form-label" style="font-size: 1.1rem; font-weight: 700;">
@@ -57,4 +63,9 @@
     </form>
   </div>
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/js/vendor/jsQR.js"></script>
+<script src="/js/qr-scanner.js"></script>
 {% endblock %}

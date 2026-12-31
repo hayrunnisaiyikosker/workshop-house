@@ -16,7 +16,7 @@
   </dl>
 
   {% if booking.booking_state == 'held' or booking.booking_state == 'payment_pending' or booking.booking_state == 'payment_failed' %}
-    <p class="pf-saved">Your seat is held until {{ booking.payment_due_at | formatDate }}.
+    <p class="pf-saved">Your seat is held until {{ booking.payment_due_at | formatDate }} (24 hours, or until the session starts if that is sooner).
       <strong data-deadline="{{ booking.payment_due_at.toISOString() }}" role="timer"></strong></p>
     {% if wallet >= booking.price_try %}
       <form method="post" action="/bookings/{{ booking.id }}/pay-balance">

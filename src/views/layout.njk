@@ -29,10 +29,11 @@
   <script src="/js/account-menu.js" defer></script>
   <script src="/js/header-height.js" defer></script>
   <script src="/js/onboarding-tour.js" defer></script>
+  <script src="/js/number-inputs.js" defer></script>
   <script src="/js/welcome-toast.js" defer></script>
   {% block head %}{% endblock %}
 </head>
-<body data-shortcuts-enabled="{{ 'false' if currentUser and currentUser.preferences and currentUser.preferences.shortcuts_enabled == false else 'true' }}" data-user-role="{{ currentUser.role if currentUser else '' }}">
+<body data-shortcuts-enabled="{{ 'false' if currentUser and currentUser.preferences and currentUser.preferences.shortcuts_enabled == false else 'true' }}" data-user-role="{{ currentUser.role if currentUser else '' }}" data-user-id="{{ currentUser.id if currentUser else '' }}">
   <!-- Skip to main content link (WCAG 2.4.1) -->
   <a href="#main-content" class="skip-link">Skip to main content</a>
 

@@ -1,6 +1,7 @@
 // Guided tour over the real pages: highlights actual elements and carries on across page loads.
 (function () {
-  var DONE_KEY = 'wh_tour_done';
+  // Remembered per account, so a shared browser still offers the tour to the next person
+  var DONE_KEY = 'wh_tour_done:' + (document.body ? document.body.dataset.userId : '');
   var STATE_KEY = 'wh_tour_state';
   var role = document.body ? document.body.dataset.userRole : '';
   if (!role) return;

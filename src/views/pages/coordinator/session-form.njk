@@ -70,7 +70,8 @@
       {% set key = part[0] + "_at" %}
       {% set saved = (values[key] if values else "") or "" %}
       {% set day = (values[part[0] + "_date"] if values else "") or saved.slice(0, 10) %}
-      {% set clock = (values[part[0] + "_time"] if values else "") or saved.slice(11, 16) %}
+      {% set hour = (values[part[0] + "_hour"] if values else "") or saved.slice(11, 13) %}
+      {% set minute = (values[part[0] + "_minute"] if values else "") or saved.slice(14, 16) %}
       {% set problem = errors.byField[key] if errors else null %}
       <div class="form-group">
         {% if problem %}<span id="{{ key }}-error" class="field-error" role="alert"><span aria-hidden="true">&#9888; </span>{{ problem.message }}</span>{% endif %}
@@ -80,15 +81,18 @@
             <input type="date" id="{{ key }}" name="{{ part[0] }}_date" value="{{ day }}" class="form-input" required{% if problem %} aria-invalid="true" aria-describedby="{{ key }}-error"{% endif %} />
           </div>
           <div>
-            <label for="{{ part[0] }}_time" class="form-label">{{ part[1] }} time <span aria-hidden="true">*</span></label>
-            <select id="{{ part[0] }}_time" name="{{ part[0] }}_time" class="form-select" required>
-              <option value="">--:--</option>
-              {% if clock and clock.slice(3) not in ["00", "15", "30", "45"] %}<option value="{{ clock }}" selected>{{ clock }}</option>{% endif %}
-              {% for h in range(0, 24) %}{% for m in ["00", "15", "30", "45"] %}
-                {% set t = ("0" + h if h < 10 else "" + h) + ":" + m %}
-                <option value="{{ t }}"{% if t == clock %} selected{% endif %}>{{ t }}</option>
-              {% endfor %}{% endfor %}
-            </select>
+            <span class="form-label" id="{{ part[0] }}-time-label">{{ part[1] }} time <span aria-hidden="true">*</span></span>
+            <div role="group" aria-labelledby="{{ part[0] }}-time-label" style="display: flex; gap: 0.5rem; align-items: center;">
+              <select id="{{ part[0] }}_hour" name="{{ part[0] }}_hour" class="form-select" aria-label="{{ part[1] }} hour" required>
+                <option value="">Hour</option>
+                {% for h in range(0, 24) %}{% set v = ("0" + h) if h < 10 else ("" + h) %}<option value="{{ v }}"{% if v == hour %} selected{% endif %}>{{ v }}</option>{% endfor %}
+              </select>
+              <span aria-hidden="true">:</span>
+              <select id="{{ part[0] }}_minute" name="{{ part[0] }}_minute" class="form-select" aria-label="{{ part[1] }} minute" required>
+                <option value="">Min</option>
+                {% for m in range(0, 60) %}{% set v = ("0" + m) if m < 10 else ("" + m) %}<option value="{{ v }}"{% if v == minute %} selected{% endif %}>{{ v }}</option>{% endfor %}
+              </select>
+            </div>
           </div>
         </div>
       </div>
@@ -109,6 +113,7 @@
         name="capacity",
         label="Capacity",
         type="number",
+        min=1,
         value=values.capacity if values else "",
         error=errors.byField.capacity if errors else null,
         required=true,

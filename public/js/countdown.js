@@ -6,7 +6,8 @@
   const pad = (n) => String(n).padStart(2, '0');
   const tick = () => {
     const s = Math.max(0, Math.floor((end - Date.now()) / 1000));
-    el.textContent = `${pad(Math.floor(s / 3600))}:${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)} left`;
+    const h = Math.floor(s / 3600);
+    el.textContent = `${h ? `${h} h ` : ''}${pad(Math.floor(s / 60) % 60)} min ${pad(s % 60)} s left`;
     if (s === 0) {
       clearInterval(timer);
       window.location.reload();

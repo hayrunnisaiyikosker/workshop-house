@@ -146,7 +146,7 @@
 
                 {% if e.status == 'active' and not e.payment_pending %}
                   <a href="{{ e | googleCalendar }}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary mysess-action-btn">Add to Google Calendar <span class="visually-hidden">(opens in new tab)</span></a>
-                  <a href="/sessions/{{ e.session_id }}/materials" class="btn btn-secondary mysess-action-btn">Access course materials</a>
+                  <a href="/sessions/{{ e.session_id }}/materials" class="btn btn-secondary mysess-action-btn">View course materials</a>
                 {% endif %}
                 {% if e.can_view_resource %}
                   {% if e.resource_url_is_safe %}
@@ -265,7 +265,7 @@
 
               <div class="mysess-card__actions">
                 {% if e.status == 'active' and not e.payment_pending %}
-                  <a href="/sessions/{{ e.session_id }}/materials" class="btn btn-secondary mysess-action-btn">Access course materials</a>
+                  <a href="/sessions/{{ e.session_id }}/materials" class="btn btn-secondary mysess-action-btn">View course materials</a>
                 {% endif %}
                 {% if e.can_view_resource %}
                   {% if e.resource_url_is_safe %}

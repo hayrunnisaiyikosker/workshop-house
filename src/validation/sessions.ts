@@ -60,7 +60,9 @@ function joinDateAndTime(body: unknown): unknown {
   const data = { ...(body as Record<string, unknown>) };
   for (const key of ['starts', 'ends']) {
     const date = data[`${key}_date`];
-    const time = data[`${key}_time`];
+    const hour = data[`${key}_hour`];
+    const minute = data[`${key}_minute`];
+    const time = hour !== undefined || minute !== undefined ? hour && minute && `${String(hour)}:${String(minute)}` : data[`${key}_time`];
     if (date !== undefined || time !== undefined) {
       data[`${key}_at`] = date && time ? `${String(date)}T${String(time)}` : '';
     }

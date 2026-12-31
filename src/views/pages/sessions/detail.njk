@@ -36,7 +36,7 @@
     <div style="margin-top: 2rem; padding-top: 1rem; border-top: 2px solid var(--color-border);">
       <h3>Course Materials & Resources</h3>
       {% if session.can_open_materials %}
-        <p><a href="/sessions/{{ session.id }}/materials" class="btn btn-secondary">Access course materials</a></p>
+        <p><a href="/sessions/{{ session.id }}/materials" class="btn btn-secondary">View course materials</a></p>
       {% endif %}
       {% if session.can_view_resource %}
         {% if session.resource_url_is_safe %}

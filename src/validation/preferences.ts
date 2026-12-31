@@ -9,7 +9,7 @@ const checkbox = z
 
 export const preferencesSchema = z.object({
   text_scale: z.enum(['100', '125', '150'], {
-    errorMap: () => ({ message: 'Text scale must be 100%, 125%, or 150%' }),
+    message: 'Text scale must be 100%, 125%, or 150%',
   }),
   high_contrast: checkbox,
   reduced_motion: checkbox,

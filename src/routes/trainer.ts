@@ -54,7 +54,7 @@ trainerRouter.post('/sessions/:id/resource', async (req: Request, res: Response)
 
   const parseResult = trainerResourceSchema.safeParse(req.body);
   if (!parseResult.success) {
-    req.session.flashError = 'Please provide a valid web address (URL) for the resource link.';
+    req.session.flashError = 'Enter a full link starting with https://';
     return res.redirect('/trainer/sessions');
   }
 
@@ -79,7 +79,7 @@ trainerRouter.post('/sessions/:id/resource', async (req: Request, res: Response)
     return res.redirect('/trainer/sessions');
   }
 
-  req.session.flashSuccess = 'Session resource URL updated successfully!';
+  req.session.flashSuccess = 'Session link saved.';
   res.redirect('/trainer/sessions');
 });
 
@@ -154,7 +154,7 @@ trainerRouter.post('/sessions/:id/attendance/:enrollmentId', async (req: Request
     return res.redirect(`/trainer/sessions/${sessionId}/attendance`);
   }
 
-  req.session.flashSuccess = `Attendance status updated to ${parseResult.data.status}.`;
+  req.session.flashSuccess = `Marked as ${parseResult.data.status}.`;
   res.redirect(`/trainer/sessions/${sessionId}/attendance`);
 });
 
@@ -274,7 +274,7 @@ trainerRouter.post('/sessions/:id/announcements', async (req: Request, res: Resp
     }
     req.session.flashError = result.message;
   } else {
-    req.session.flashSuccess = 'Announcement published!';
+    req.session.flashSuccess = 'Announcement published.';
   }
 
   res.redirect(`/trainer/sessions/${sessionId}/attendance`);

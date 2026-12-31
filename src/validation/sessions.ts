@@ -9,7 +9,7 @@ const resourceUrlField = z
   .pipe(
     z
       .string()
-      .url('Resource URL must be a valid web address (e.g. https://...)')
+      .url('Enter a full link starting with https://')
       .refine(
         (val) => {
           try {
@@ -19,10 +19,10 @@ const resourceUrlField = z
             return false;
           }
         },
-        { message: 'Resource URL must use http:// or https://' }
+        { message: 'The link must start with http:// or https://' }
       )
       .refine((val) => val.length <= 2048, {
-        message: 'Resource URL must not exceed 2048 characters',
+        message: 'The link cannot be longer than 2048 characters',
       })
       .optional()
   );
@@ -63,7 +63,7 @@ export const sessionSchema = z
     delivery_mode: z.enum(['in_person', 'online']).default('in_person'),
     room: z.string().trim().max(100, 'Room cannot exceed 100 characters').optional(),
     capacity: z.coerce
-      .number({ invalid_type_error: 'Capacity must be a valid number' })
+      .number({ message: 'Capacity must be a valid number' })
       .int('Capacity must be an integer')
       .positive('Capacity must be greater than 0'),
     resource_url: resourceUrlField,

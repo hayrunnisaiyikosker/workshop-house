@@ -78,6 +78,8 @@ test.describe('Homepage Stitch Hero, Footer, About & Community', () => {
   });
 
   test('Home, About, and Community have zero axe-core violations in light and dark modes and work authenticated', async ({ page }) => {
+    // Measure settled colors: axe must not run in the middle of a theme transition
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     for (const route of ['/', '/about', '/community']) {
       await page.goto(route);
       const lightResults = await new AxeBuilder({ page }).analyze();

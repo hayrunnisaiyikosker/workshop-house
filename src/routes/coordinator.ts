@@ -96,7 +96,7 @@ coordinatorRouter.post('/courses/new', async (req: Request, res: Response) => {
 
   const created = await createCourse({ ...parseResult.data, image_url: savedImageUrl });
   await setCoursePrice(created.id, parseResult.data.price_try);
-  req.session.flashSuccess = 'Course successfully created!';
+  req.session.flashSuccess = 'Course created.';
   res.redirect('/coordinator/courses');
 });
 
@@ -109,7 +109,7 @@ coordinatorRouter.post('/courses/:id/delete', async (req: Request, res: Response
     req.session.flashError = 'Course not found.';
   } else {
     await audit(req.currentUser!.id, 'course_delete', courseId);
-    req.session.flashSuccess = 'Course deletion completed.';
+    req.session.flashSuccess = 'Course deleted.';
   }
   res.redirect('/coordinator/courses');
 });
@@ -175,7 +175,7 @@ coordinatorRouter.post('/courses/:id/edit', async (req: Request, res: Response) 
   }
 
   await setCoursePrice(courseId, parseResult.data.price_try);
-  req.session.flashSuccess = 'Course successfully updated!';
+  req.session.flashSuccess = 'Course updated.';
   res.redirect('/coordinator/courses');
 });
 
@@ -222,7 +222,7 @@ coordinatorRouter.post('/sessions/new', async (req: Request, res: Response) => {
   }
 
   await createSession(parseResult.data);
-  req.session.flashSuccess = 'Session successfully created!';
+  req.session.flashSuccess = 'Session created.';
   res.redirect('/coordinator/sessions');
 });
 
@@ -295,7 +295,7 @@ coordinatorRouter.post('/sessions/:id/edit', async (req: Request, res: Response)
     });
   }
 
-  req.session.flashSuccess = 'Session successfully updated!';
+  req.session.flashSuccess = 'Session updated.';
   res.redirect('/coordinator/sessions');
 });
 

@@ -96,7 +96,11 @@ See `docs/architecture.md`, `docs/data-model.md` and `docs/bugs.md`.
 
 To create your own coordinator: `npm run account -- coordinator you@example.com "Your Name"` and open the printed link.
 
-**Not included:** real payment provider, email delivery, Google Calendar sync.
+**E-mail reminders:** set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` and `MAIL_FROM` in `.env`, then check with `npm run mail:test -- you@example.com`. Confirmed learners get one message within 24 hours before the start. Demo (`.test`) addresses are skipped.
+
+**Calendar:** learners can add a confirmed session with an "Add to Google Calendar" link.
+
+**Not included:** real payment provider, two-way Google Calendar sync.
 
 ---
 
@@ -144,6 +148,19 @@ The seed also creates three more learners (Evan, Fiona, George).
 | `npm run db:up` | Starts the Docker PostgreSQL container. |
 
 ---
+
+### Running the browser tests safely
+
+Use a separate database, because the tests expect the `npm run seed` data, which **deletes everything** in the database it runs on. Stop `npm run dev` first. PowerShell:
+
+```powershell
+docker compose exec -T postgres createdb -U postgres workshop_house_test
+$env:DATABASE_URL="postgresql://postgres:postgrespassword@127.0.0.1:5435/workshop_house_test"
+npm run migrate
+npm run seed
+npm run test:a11y
+Remove-Item Env:DATABASE_URL
+```
 
 ## 7. Core business rules
 

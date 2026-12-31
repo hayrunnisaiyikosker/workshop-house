@@ -23,5 +23,5 @@ Payment (separate): not_required, unpaid, processing, failed, paid.
 Cancelling a paid booking returns 95% to the card (demo) or to the in-app balance; there is no fee when the workshop is suspended. See `/policy`.
 
 ## Not covered
-Invoices and email notifications (no email provider configured).
+Invoices.
 Notifications are in-app only.

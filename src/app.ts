@@ -19,6 +19,7 @@ import connectPgSimple from 'connect-pg-simple';
 import nunjucks from 'nunjucks';
 import { pool } from './db/pool.js';
 import { env } from './config/env.js';
+import { googleCalendarUrl } from './lib/google-calendar.js';
 import { populateUser } from './middleware/auth.js';
 import { csrfProtection } from './middleware/csrf.js';
 import { parseCourseImageMultipart } from './middleware/uploadCourseImage.js';
@@ -145,6 +146,8 @@ export function createApp(): express.Application {
   // Prices are stored in Turkish lira on the course
   const lira = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'TRY', currencyDisplay: 'narrowSymbol' });
   nunjucksEnv.addFilter('price', (val: unknown) => (Number(val) > 0 ? lira.format(Number(val)) : 'Free'));
+
+  nunjucksEnv.addFilter('googleCalendar', googleCalendarUrl);
 
   app.set('view engine', 'njk');
 

@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 export const manualAttendanceSchema = z.object({
   status: z.enum(['attended', 'absent'], {
-    errorMap: () => ({ message: 'Status must be either attended or absent' }),
+    message: 'Status must be either attended or absent',
   }),
 });
 

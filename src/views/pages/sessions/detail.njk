@@ -153,6 +153,9 @@
             </p>
           {% endif %}
           {% if session.my_checkin_code %}
+            {% if not ended and not suspension and not payment.pending %}
+              <p><a href="{{ session | googleCalendar }}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">Add to Google Calendar <span class="visually-hidden">(opens in new tab)</span></a></p>
+            {% endif %}
             <div style="display: flex; align-items: flex-start; gap: 1rem; flex-wrap: wrap; margin-top: 0.75rem;">
               {% if qrSvg %}
                 <div class="qr-code mysess-qr-frame" aria-label="QR Code for check-in code {{ session.my_checkin_code }}" role="img">

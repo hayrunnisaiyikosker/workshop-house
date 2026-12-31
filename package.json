@@ -16,7 +16,8 @@
     "seed:catalog": "tsx src/db/seed-catalog.ts",
     "account": "tsx src/db/accounts.ts",
     "db:up": "docker compose up -d",
-    "db:generate": "prisma generate"
+    "db:generate": "prisma generate",
+    "mail:test": "tsx src/db/mail-test.ts"
   },
   "keywords": [],
   "author": "",
@@ -31,10 +32,11 @@
     "express": "^5.0.1",
     "express-session": "^1.18.1",
     "multer": "^2.5.0",
+    "nodemailer": "^10.6.7",
     "nunjucks": "^3.2.4",
     "pg": "^8.13.1",
     "qrcode": "^1.5.4",
-    "zod": "^3.24.1"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.10.1",
@@ -51,6 +53,10 @@
     "supertest": "^7.0.0",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2",
-    "vitest": "^2.1.8"
+    "vitest": "4.1.12"
+  },
+  "overrides": {
+    "effect": "3.22.6",
+    "mysql2": "3.27.0"
   }
 }

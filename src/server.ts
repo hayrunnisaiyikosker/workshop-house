@@ -1,8 +1,11 @@
 import { releaseExpiredHolds } from './services/payments.js';
+import { startReminderJob } from './services/reminders.js';
 import { app } from './app.js';
 import { env } from './config/env.js';
 
 const port = env.PORT;
+
+startReminderJob();
 
 // Expired holds are also released while nobody is browsing
 setInterval(() => {

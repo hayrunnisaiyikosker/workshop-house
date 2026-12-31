@@ -13,7 +13,7 @@
   <button type="submit" class="btn btn-primary">Filter</button>
   <a href="/coordinator/enrollments" class="btn btn-secondary">Clear</a>
 </form>
-<p>{{ rows.length }} record(s)</p>
+<p>{{ pager.total }} record(s)</p>
 <div class="table-responsive" tabindex="0" role="region" aria-label="Enrollment table">
   <table>
     <thead><tr><th scope="col">Learner</th><th scope="col">Workshop</th><th scope="col">Session date</th><th scope="col">Enrolled</th><th scope="col">Status</th><th scope="col">Attendance</th><th scope="col">Seats left</th></tr></thead>
@@ -32,4 +32,5 @@
     </tbody>
   </table>
 </div>
+{% include "components/pagination.njk" %}
 {% endblock %}

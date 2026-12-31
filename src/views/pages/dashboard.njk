@@ -78,7 +78,7 @@
       </div>
     {% else %}
       <div class="dash-session-list">
-        {% for s in metrics.sessions %}
+        {% for s in breakdown %}
           <article class="dash-session-row">
             <div class="dash-session-row__main">
               <h3 class="dash-session-row__title">
@@ -131,6 +131,7 @@
         {% endfor %}
       </div>
     {% endif %}
+    {% include "components/pagination.njk" %}
   </section>
 </div>
 {% endblock %}

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { listTrainerOverview, updateTrainer } from '../services/trainers.js';
+import { paginate } from '../lib/paginate.js';
 import { toZonedInput } from '../lib/dates.js';
 import { createAccountLink, createInvitedUser } from '../services/account-links.js';
 import { photoType, savePhoto } from '../services/photos.js';
@@ -46,11 +47,12 @@ coordinatorRouter.use(requireRole('coordinator'));
 
 // ================= Courses CRUD =================
 
-coordinatorRouter.get('/courses', async (_req: Request, res: Response) => {
-  const courses = await listCourses();
+coordinatorRouter.get('/courses', async (req: Request, res: Response) => {
+  const pager = paginate(await listCourses(), req.query, '/coordinator/courses', 8);
   res.render('pages/coordinator/courses.njk', {
     pageTitle: 'Manage Courses - Coordinator',
-    courses,
+    courses: pager.items,
+    pager,
   });
 });
 
@@ -182,16 +184,27 @@ coordinatorRouter.post('/courses/:id/edit', async (req: Request, res: Response) 
 
 // ================= Sessions CRUD =================
 
-coordinatorRouter.get('/sessions', async (_req: Request, res: Response) => {
+coordinatorRouter.get('/sessions', async (req: Request, res: Response) => {
   const info = await getSessionAdminInfo();
   const sessions = (await listSessions()).map((s) => ({
     ...s,
     ...info.get(s.id),
     category: deriveCategory(s.course_title),
   }));
+  // Upcoming sessions first (soonest on top), then the ended ones (latest on top)
+  const now = Date.now();
+  const time = (d: Date) => new Date(d).getTime();
+  sessions.sort((a, b) => {
+    const aEnded = time(a.ends_at) < now;
+    const bEnded = time(b.ends_at) < now;
+    if (aEnded !== bEnded) return aEnded ? 1 : -1;
+    return aEnded ? time(b.starts_at) - time(a.starts_at) : time(a.starts_at) - time(b.starts_at);
+  });
+  const pager = paginate(sessions, req.query, '/coordinator/sessions', 8);
   res.render('pages/coordinator/sessions.njk', {
     pageTitle: 'Manage Sessions - Coordinator',
-    sessions,
+    sessions: pager.items,
+    pager,
   });
 });
 
@@ -372,10 +385,12 @@ coordinatorRouter.get('/enrollments', async (req: Request, res: Response) => {
     status: ['active', 'cancelled'].includes(String(req.query['status'])) ? String(req.query['status']) : '',
     session: String(req.query['session'] ?? ''),
   };
+  const pager = paginate(await listAllEnrollments(filters), req.query, '/coordinator/enrollments', 15);
   res.render('pages/coordinator/enrollments.njk', {
     pageTitle: 'Enrollments - Coordinator',
     filters,
-    rows: await listAllEnrollments(filters),
+    rows: pager.items,
+    pager,
   });
 });
 
@@ -383,7 +398,8 @@ coordinatorRouter.get('/users', async (req: Request, res: Response) => {
   const link = req.session.accountLink;
   delete req.session.accountLink;
   const q = String(req.query['q'] ?? '').trim().slice(0, 100);
-  res.render('pages/coordinator/users.njk', { pageTitle: 'Users and roles - Coordinator', users: await listUsers(q), q, allRoles: ALL_ROLES, link });
+  const pager = paginate(await listUsers(q), req.query, '/coordinator/users', 15);
+  res.render('pages/coordinator/users.njk', { pageTitle: 'Users and roles - Coordinator', users: pager.items, pager, q, allRoles: ALL_ROLES, link });
 });
 
 coordinatorRouter.post('/users/:id/roles', async (req: Request, res: Response) => {

@@ -78,6 +78,27 @@ See `docs/architecture.md`, `docs/data-model.md` and `docs/bugs.md`.
 
 ---
 
+## Features
+
+- **Learner:** register or continue with Google, reserve a seat (24-hour hold), demo payment, cancel with a confirmation step, QR check-in code, notifications, access needs.
+- **Trainer:** profile with photo and PDF CV, course materials, announcements, attendance, check-in and completion.
+- **Coordinator:** courses, sessions, prices, trainers, users and roles, blocking accounts, suspending sessions, enrolments.
+- **Refunds:** a paid booking returns 95% to the card (demo) or to an in-app balance; no fee if the workshop is suspended. See `/policy`.
+- **Security:** see `docs/security.md`.
+
+## Optional settings (`.env`)
+
+| Variable | Effect |
+| :--- | :--- |
+| `PAYMENT_MODE=sandbox` | Shows the demo payment screen. No money moves and card fields are never sent to the server. |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Enables Google sign-in. Redirect URI: `http://localhost:3000/auth/google/callback`. |
+
+To create your own coordinator: `npm run account -- coordinator you@example.com "Your Name"` and open the printed link.
+
+**Not included:** real payment provider, email delivery, Google Calendar sync.
+
+---
+
 ## 4. Demo accounts
 
 All demo accounts share the password **`Password123!`**.
@@ -96,7 +117,7 @@ The seed also creates three more learners (Evan, Fiona, George).
 
 ## 5. Project structure
 
-- `db/migrations/`: numbered SQL migrations (001, 002, 003)
+- `db/migrations/`: numbered SQL migrations
 - `db/seed.sql`: re-runnable demo data
 - `prisma/schema.prisma`, `src/db/prisma.ts`: Prisma schema and client (the generated client in `src/generated/` is git-ignored)
 - `src/lib/repositories/`: data access (course, session, user)

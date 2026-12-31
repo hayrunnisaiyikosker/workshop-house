@@ -119,3 +119,11 @@ erDiagram
 - **NOT NULL:** Column cannot be NULL
 - **UNIQUE:** Column or compound constraint must contain unique values
 - **CHECK:** Domain constraint on allowed values or range
+## Later additions (migrations 004 onwards)
+
+- `users`: trainer profile and photo, access needs, `cv_data`, `blocked_at`, `google_sub`, `wallet_try`.
+- `user_roles`: one account can hold several roles.
+- `payments` and `refunds`: demo payment attempts and refunds (amount, fee, card or balance). No card data is stored.
+- `notifications`, `account_tokens`, `audit_log` and course materials support messages, one-time password links, admin history and files.
+
+The SQL files in `db/migrations` are the source of truth.

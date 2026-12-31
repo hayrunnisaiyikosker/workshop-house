@@ -48,3 +48,18 @@ document.addEventListener('input', function (e) {
   if (field.dataset.format === 'expiry') field.value = digits.slice(0, 4).replace(/(..)(?=.)/, '$1/');
   if (field.dataset.format === 'cvc') field.value = digits.slice(0, 3);
 });
+
+// The expiry date must be this month or later, and not absurdly far ahead
+document.addEventListener('input', function (e) {
+  var field = e.target;
+  if (!(field instanceof HTMLInputElement) || field.dataset.format !== 'expiry') return;
+  var parts = /^(0[1-9]|1[0-2])\/(\d{2})$/.exec(field.value);
+  var message = '';
+  if (parts) {
+    var now = new Date();
+    var months = (2000 + Number(parts[2]) - now.getFullYear()) * 12 + Number(parts[1]) - 1 - now.getMonth();
+    if (months < 0) message = 'This card has expired. Enter a future date.';
+    else if (months > 240) message = 'Please check the year.';
+  }
+  field.setCustomValidity(message);
+});
